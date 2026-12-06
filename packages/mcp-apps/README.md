@@ -55,6 +55,15 @@ npm run example:mcp
 npx @modelcontextprotocol/inspector node examples/mcp-server.mjs
 ```
 
+For a ChatGPT developer-mode probe, run the HTTP endpoint and expose it with a tunnel. ChatGPT needs a public HTTPS `/mcp` URL or an OpenAI Secure MCP Tunnel.
+
+```bash
+npm run example:mcp:http
+ngrok http 8787
+```
+
+Then add `https://<tunnel-host>/mcp` as a custom MCP server in ChatGPT. Stop the tunnel after the probe. The local endpoint has no authentication.
+
 After a local package install, run the bundled server:
 
 ```bash

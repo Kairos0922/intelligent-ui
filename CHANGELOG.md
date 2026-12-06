@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- AG-UI 1.0 event adapter in the core agent entry (`opsToAguiEvents`, interrupt and resume helpers) plus narrow `./agui` and `./a2ui` package entries.
+- A2UI 1.0 message exporter (`opsToA2uiMessages`) with domain catalog packs for day plan, data analysis, and travel.
+- Compact line-format compiler (`compileExpressLines`, `expressToOps`) that lowers short model lines to ops for the standard exporters.
+- Compact prompt option and `IUI_SYSTEM_PROMPT_COMPACT` (3,263 characters against the 13,141 character default) and `repairPromptForIssues` for the validation-feedback retry loop.
+- `del` op end to end (protocol, validator, compiler, prompt, text fallback, AG-UI and A2UI export).
+- Visual density modes (`rich`, `simple`, `text`), reserved streaming layout heights, remote-image source chips, formula assumptions, input preservation across updates, and persistence disclosure.
+- Scoped standing grants in four tiers with risk text, re-ask counting, and audit-derived receipts. Grants can come only from a user decision or a host setting.
+- Scoped proactive trigger evaluator (`report`, `defer`, `suppress`) with quiet hours.
+- HTTP MCP endpoint example (`npm run example:mcp:http`) for ChatGPT developer-mode probes, verified locally with MCP Inspector.
+- Six-question Intelligent UI benchmark suite mirroring the ChatGPT hands-on set, with numeric assertions.
+
 - The optional `answer` op adds answer-level locale, slots, actions, provenance, and assumptions. Answers without this op stay in legacy mode.
 - The host capability manifest drives the prompt, the validator, and the answer action bar from one source.
 - `createActionRuntime()` provides a host-side action state machine. It covers authorization, confirmation, idempotency, timeout, reconciliation, compensation, and an audit hash chain.

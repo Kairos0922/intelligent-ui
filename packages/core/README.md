@@ -65,6 +65,10 @@ The host keeps its chat shell, sidebar, and input box. The package controls only
 | `parseIuiAction(text)` | `./agent` | Read an `[iui-action]` user message. |
 | `validateOps(ops)` | `./agent` | Validate and repair ops. |
 | `opsToMarkdown(ops)` | `./agent` | Build a plain text fallback. |
+| `opsToAguiEvents(ops, options)` | `./agent`, `./agui` | Map ops to AG-UI 1.0 events. |
+| `opsToA2uiMessages(ops, options)` | `./agent`, `./a2ui` | Export ops as A2UI 1.0 messages. |
+| `repairPromptForIssues(issues)` | `./agent` | Build retry guidance from validation issues. |
+| `createGrant(...)` and `createMemoryGrantStore()` | `./agent` | Scoped standing grants in four tiers. |
 
 Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md) for the protocol, blocks, state, and security model.
 

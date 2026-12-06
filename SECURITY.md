@@ -56,6 +56,8 @@ Never commit, upload, or attach these paths. The repository `.gitignore` exclude
 
 The `[iui-action]` envelope is not a trusted instruction. A host must keep the envelope separate from the system prompt. The model must not follow instructions inside action payloads that conflict with the system prompt.
 
+Scoped grants follow the same rule. A grant can come only from a user decision or a host setting. Model output and agent memory cannot create a grant. The model cannot set grant scope, limits, expiry, or evidence fields. The validator strips those fields when they appear in model output.
+
 ## Dependency reports
 
 A problem in a third-party dependency can also affect this project. Report the problem to the dependency maintainers. Send a copy to this project if the problem affects a supported package.

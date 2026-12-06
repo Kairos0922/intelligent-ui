@@ -174,6 +174,16 @@ The agent entry point is `@intelligent-ui/core/agent`. It does not use the DOM.
 | `BLOCK_CATALOG`, `BLOCK_TYPES`, `catalogPrompt()` | Give block data and prompt text. |
 | `selectPromptBlocks(options)` | Applies a catalog filter. |
 | `opsToMarkdown(ops)` | Gives a plain text fallback for a host without a DOM. |
+| `opsToAguiEvents(ops, options)` | Maps ops to AG-UI 1.0 events for an AG-UI frontend. |
+| `aguiInterruptEvent(...)` and `parseAguiResume(resume)` | Carry the approval round trip as an AG-UI interrupt and resume payload. |
+| `opsToA2uiMessages(ops, options)` | Exports ops as A2UI 1.0 messages (`createSurface`, `updateComponents`, `updateDataModel`). |
+| `A2UI_CATALOG_PACKS` and `packCatalogId(name)` | Domain catalog packs (`dayPlan`, `dataAnalysis`, `travel`) with ready catalog ids. |
+| `compileExpressLines(text)` and `expressToOps(text)` | Compile the compact line format to components and ops. |
+| `repairPromptForIssues(issues)` | Builds retry guidance from validation issues for the self-healing loop. |
+| `createGrant(...)`, `createMemoryGrantStore()`, `findCoveringGrant(store, query)` | Scoped standing grants in four tiers (`once`, `task`, `pattern`, `always`). Grants come only from a user decision or a host setting. |
+| `describeGrantScope(scope, opts)` | Gives the plain risk text shown beside each grant tier. |
+| `buildReceipt(auditEvents)` | Builds the user-facing receipt of finished operations from the audit chain. |
+| `evaluateProactive(trigger, candidate)` | Decides `report`, `defer`, or `suppress` for a scoped proactive trigger. |
 
 ### 5.1 Prompt modes
 
@@ -184,6 +194,8 @@ The agent entry point is `@intelligent-ui/core/agent`. It does not use the DOM.
 | `fence` | The model writes an `iui` fence in normal text. This is the default. |
 | `tool` | The model must call `render_iui`. |
 | `both` | The model uses the tool first and the fence as a fallback. |
+
+Use `compact: true` for a short prompt. The compact catalog lists the type and title of each block only. Measured on 2026-12-06, the default prompt is 13,141 characters and the compact prompt is 3,263 characters. `IUI_SYSTEM_PROMPT_COMPACT` is the ready compact default. Keep the full prompt when a measured host depends on full property detail.
 
 Example:
 
@@ -224,6 +236,7 @@ The stream is NDJSON. Each line is one JSON object. The last op is `done`.
 | `{"t":"table","head":[],"rows":[],"id":"..."}` | Add a table. The ID is optional. |
 | `{"t":"comp","id":"c1","type":"card","props":{}}` | Mount a block. |
 | `{"t":"set","id":"c1","path":"value","v":3}` | Change one block property. |
+| `{"t":"del","id":"c1"}` | Remove one mounted block from the answer. |
 | `{"t":"ask","v":["..."]}` | Add one to six suggestion chips. |
 | `{"t":"done"}` | End the answer. |
 | `{"t":"model","v":"..."}` | Set the model label. The default render hides this node. |
@@ -535,9 +548,11 @@ Build sizes:
 
 | File | Raw | Gzip |
 |---|---|---|
-| `intelligent-ui.css` | 53.0 KB | 9.1 KB |
-| `index.js` | 111.9 KB | 28.5 KB |
-| `agent.js` | 21.2 KB | 6.8 KB |
+| `intelligent-ui.css` | 49.8 KB | 9.5 KB |
+| `index.js` | 103.8 KB | 29.0 KB |
+| `agent.js` | 31.0 KB | 10.4 KB |
+| `a2ui.js` (`./a2ui` entry) | 4.1 KB | 1.5 KB |
+| `agui.js` (`./agui` entry) | 3.9 KB | 1.3 KB |
 
 The package tarball contains no images or fonts.
 
@@ -705,7 +720,7 @@ The `exports` map supplies the type declarations for `.` and `./agent`. Keep the
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
 | Node tests | 165 of 165 pass |
-| Playwright tests | 5 of 5 pass |
+| Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |
 | Tarball audit | Pass |
@@ -734,7 +749,7 @@ The core package has no host dependency. Read [ADAPTERS.md](ADAPTERS.md) for the
 | Vercel AI SDK | `@intelligent-ui/ai-sdk` | Ready |
 | DSH | `@intelligent-ui/dsh` | Live model and action pass. Deterministic pass on rc.2, rc.3, and rc.4. |
 | Plain text host | Core `opsToMarkdown()` | Ready |
-| AG-UI or CopilotKit | None | Roadmap |
+| AG-UI frontend | Core agent entry (`opsToAguiEvents`, interrupt/resume) | Ready (adapter level) |
 | Open WebUI | None | Roadmap |
 
 An adapter combines four core primitives: `connect()` or `ingest()` for data, `createIntelligentUI()` for render, `onPrompt` or `onEvent` for actions, and the agent entry point for prompts and schemas.

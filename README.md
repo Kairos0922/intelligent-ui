@@ -16,6 +16,7 @@ The name separates two responsibilities. The model supplies the intelligence. Th
 - The agent contract supplies a system prompt and the `render_iui` tool.
 - The adapter layer gives one action format and one lifecycle to all hosts.
 - The host adapters connect MCP Apps, React, the Vercel AI SDK, and DeepSeek Harness (DSH).
+- The core agent entry also exports an AG-UI event adapter and an A2UI 1.0 message exporter. It also exports a compact prompt option, repair guidance, scoped grant helpers, and a proactive trigger evaluator.
 - A 25-task benchmark and a 60-task three-scenario suite measure the model-facing contract.
 
 The core does not depend on DSH or on a browser chat shell. The agent entry point can operate on a server.
@@ -226,7 +227,7 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 | Check | Result |
 |---|---|
 | Unit tests | 165 of 165 pass |
-| Playwright host tests | 5 of 5 pass |
+| Playwright host tests | 19 of 19 pass |
 | P0-1 pass-spike evidence | 41 of 41 checks pass with `npm run verify:spike` in CI |
 | SDK browser self-test | 30 of 30 pass |
 | Benchmark harness self-check | 25 of 25 tasks pass with the mock provider |

@@ -18,6 +18,7 @@ Version 0.2.2 is a source release. It contains:
 - A DSH `0.2.2-rc.1` bundle patch. A hosted-provider web smoke passed with an explicit complete-ops second-turn recovery.
 - Deterministic DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` validation with a local Messages server.
 - A self-contained DSH tarball with the core and adapter in the bundles.
+- Phase 9 mainline alignment. The core agent entry exports AG-UI events and A2UI 1.0 messages with domain catalog packs. It also exports a compact line compiler, a compact prompt, repair guidance, scoped grants, and a proactive trigger evaluator. See `specs/HOST-MATRIX.md` for host evidence.
 
 ## Completed
 
@@ -38,8 +39,9 @@ Version 0.2.2 is a source release. It contains:
 
 ### 2. Remaining live host checks
 
-- Run the MCP App in the supported host applications.
-- Run a signed-in DSH `0.2.1-rc.4` test when an account is available.
+- The MCP Inspector simulator host passes end to end locally (connect, tool execute, Apps render). Recorded in `specs/HOST-MATRIX.md`.
+- Run the MCP App in ChatGPT and Claude when accounts with quota are available. Both rows are blocked on accounts today.
+- Run a signed-in DSH test for the current bundle when an account is available.
 - Test the DSH adapter after each DSH upgrade.
 - Record the host versions and results.
 

@@ -40,7 +40,7 @@ A host adapter must not change the core protocol. It can select a data path, map
 | DeepSeek Harness (DSH) | Keyed tool row | `@intelligent-ui/dsh` | Live model and action pass |
 | Custom web host | Core runtime and adapter | `@intelligent-ui/adapter` | Ready |
 | Plain text host | Markdown fallback | Core `opsToMarkdown()` | Ready |
-| AG-UI or CopilotKit | Custom event or tool call | None | Roadmap |
+| AG-UI frontend | AG-UI events with interrupt/resume, A2UI payloads as tool results | Core `./agent` (`opsToAguiEvents`), `./agui` and `./a2ui` entries | Ready (adapter level, simulator verified) |
 | Open WebUI | Iframe and `postMessage` | None | Roadmap |
 
 ## 3. Adapter contract
@@ -414,3 +414,18 @@ Use `formatIuiAction()` and `parseIuiAction()` from `@intelligent-ui/core/agent`
 - Do not put `recon/`, browser profile data, or third-party assets in an adapter package.
 
 Read [SECURITY.md](SECURITY.md).
+
+## 12. AG-UI and A2UI adapters
+
+The core agent entry maps ops to AG-UI 1.0 events and to A2UI 1.0 messages. A host that already speaks AG-UI can carry an Intelligent UI answer without a custom transport.
+
+```ts
+import { opsToAguiEvents, opsToA2uiMessages } from "@intelligent-ui/core/agent";
+
+const events = opsToAguiEvents(ops, { threadId: "t1", runId: "r1", surfaceTarget: "page:hero" });
+const messages = opsToA2uiMessages(ops, { surfaceId: "s1", target: "page:hero" });
+```
+
+Use `aguiInterruptEvent` when a run must wait for a human. Parse the resume payload with `parseAguiResume`. Use `surfaceTarget` and the A2UI `target` metadata when the surface belongs to a page region and not to the chat bubble. Use the `./agui` and `./a2ui` entries when the host needs only one adapter.
+
+Scoped grants live in the action runtime. A covering grant authorizes without a prompt. The host owns grant storage through `createMemoryGrantStore()` or a persisted store with the same shape. Grants come only from a user decision or a host setting. Model output cannot create a grant.

@@ -171,6 +171,7 @@ Real-host rows that need an external account stay blocked with the reason named.
 | P9-21 | Six-question Intelligent UI benchmark suite | Fixture run passes with numeric assertions | done | tests/six-question.test.mjs 6 pass (trip, heatpump, billsplit 95.04/23.76 recomputed, savings 82,207 recomputed, compare, capital text-only), formula markdown fallback fixed to carry result and assumptions, 2026-12-06 |
 | P9-22 | Name and endorsement hygiene in docs | Docs check and doc-claims check pass | done | README trademarks now state non-affiliation with OpenAI and standards alignment, stale 135 test claim synced to 165 in README and SDK, docs check and doc-claims pass, 2026-12-06 |
 | P9-23 | Full regression after Phase 9 | Build, typecheck, unit tests, docs check, lint exit 0 | done | build exit 0, root typecheck exit 0, unit tests 170 pass 0 fail, lint exit 0, docs check and bundle check pass, doc-claims counter at 165 static tests (six-question loop generates 6 runtime tests), 2026-12-06 |
+| P9-24 | Sync public docs with Phase 9 code | Docs check, doc-claims check, release check pass, stale-claim greps clean | done | README, SDK, ADAPTERS, ROADMAP, CHANGELOG, SECURITY, core and mcp-apps READMEs synced to Phase 9 code (exports, del op, bundle sizes, AG-UI status, test counts 19 browser and 165 static claims), docs check and doc-claims and release check pass, stale greps clean, 2026-12-06 |
 
 ## Ledger Check
 
