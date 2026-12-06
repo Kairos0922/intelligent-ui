@@ -20,6 +20,7 @@ export type {
 export {
   applyDayPlanPatch,
   applyOfflineQueue,
+  createBackendDayPlanStorage,
   createDshDayPlanHost,
   createLocalStorageDayPlanStorage,
   createMemoryDayPlanStorage,

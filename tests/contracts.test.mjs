@@ -10,7 +10,7 @@ import {
   validateAnswerOps,
   validateCapabilityManifest,
   validateJsonSchema,
-} from "../clone/dist-lib/agent.js";
+} from "../packages/core/dist-lib/agent.js";
 
 const manifest = validateCapabilityManifest({
   schemaVersion: "1.0",

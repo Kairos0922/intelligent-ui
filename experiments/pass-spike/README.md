@@ -5,7 +5,7 @@ part of the default `npm run build` / `npm test` pipeline. CI runs its
 reproducible evidence verification through the root `npm run verify:spike`
 command.
 
-This directory answers one question from `INTELLIGENT-UI-PLAN.md` §8.2 P0-1:
+This directory answers one question from `specs/archive/INTELLIGENT-UI-PLAN.full.md` §8.2 P0-1:
 
 > Is the host really missing *copyable examples + data access*, or is it missing
 > *protocol contracts*?
@@ -37,7 +37,7 @@ npm run dev          # http://127.0.0.1:5180
 ```
 
 The app consumes `@intelligent-ui/core` from `../../clone` via `file:`, so
-`clone/dist-lib` must exist. The experiment does not import the adapter package;
+`packages/core/dist-lib` must exist. The experiment does not import the adapter package;
 it uses the core event bridge directly to make the missing action lifecycle
 visible.
 
@@ -51,7 +51,10 @@ npm run verify:spike
 The root command builds the core, installs the experiment dependencies, installs
 the matching Playwright Chromium, builds the experiment, and runs the checks.
 It writes screenshots and JSON to a temporary evidence directory, so the
-tracked `evidence/` files are not overwritten. CI runs the same command.
+tracked `evidence/verify.json` file is not overwritten. CI runs the same command.
+Screenshot PNG files are not tracked in this repository.
+The recorded PNG files are archived outside the repository.
+Run the verify command to regenerate screenshots locally.
 
 The script starts a local static server, launches Chrome (falling back to
 Playwright Chromium), and runs 41 checks:
@@ -95,7 +98,7 @@ it to a temporary directory to keep the worktree clean.
 | `src/main.ts` | Minimal host: ops, offline boot, adversarial controls, test hooks |
 | `src/qr.ts` | Real QR SVG from `qrcode-generator` |
 | `verify.mjs` | Reproducible Playwright + jsQR verification |
-| `evidence/` | Screenshots and `verify.json` |
+| `evidence/verify.json` | Recorded output of the 41 checks |
 | `DECISION-RULE.md` | Pre-registered judgment rule |
 | `BLOCKERS.md` | Blocker log and verdict |
 

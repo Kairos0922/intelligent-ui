@@ -13,7 +13,7 @@
 import {
   formatIuiAction,
   parseIuiAction,
-} from "../../clone/dist-lib/agent.js";
+} from "../../packages/core/dist-lib/agent.js";
 import {
   buildInteractionEnvelope,
   checkInteractionUpdate,

@@ -2,7 +2,7 @@
 
 > 本文件在写任何实验代码之前创建，用于防止事后调整通过标准。
 > 创建时间：2026-11-02（实验开始前）
-> 依据：`INTELLIGENT-UI-PLAN.md` §8.2 P0-1、§8.5 第 1 项
+> 依据：`specs/archive/INTELLIGENT-UI-PLAN.full.md` §8.2 P0-1、§8.5 第 1 项
 
 ## 要反证的中心假设
 

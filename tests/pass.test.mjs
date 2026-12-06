@@ -11,7 +11,7 @@ import {
   verifyPassSignature,
   verifySnapshotCredential,
   verifySnapshotMetadata,
-} from "../clone/dist-lib/agent.js";
+} from "../packages/core/dist-lib/agent.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { spawn } from "node:child_process";
 import { createDshPassHost, createPassActionRunner } from "../packages/dsh/lib/index.js";

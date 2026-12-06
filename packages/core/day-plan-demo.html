@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day plan playground</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 14px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        color: #171717;
+        background: #fff;
+      }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      p.sub { color: #666; margin: 0 0 16px; }
+      #controls { display: flex; gap: 8px; margin: 12px 0; }
+      button {
+        border: 1px solid #999;
+        border-radius: 8px;
+        padding: 6px 12px;
+        background: #fff;
+        cursor: pointer;
+      }
+      #last-event { color: #666; }
+    </style>
+    <link rel="stylesheet" href="/src/styles/sdk.css" />
+  </head>
+  <body>
+    <h1>Day plan loop playground</h1>
+    <p class="sub">Step 1 shows the morning plan. Step 2 completes a task.</p>
+    <div id="controls">
+      <button id="simulate-change" type="button">Simulate calendar change</button>
+      <span id="last-event">No events yet</span>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/playground/day-plan-demo.ts"></script>
+  </body>
+</html>

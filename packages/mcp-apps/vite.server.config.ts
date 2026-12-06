@@ -6,6 +6,7 @@ export default defineConfig({
     emptyOutDir: true,
     target: "node20",
     sourcemap: false,
+    minify: "esbuild",
     lib: {
       entry: {
         server: "src/server.ts",

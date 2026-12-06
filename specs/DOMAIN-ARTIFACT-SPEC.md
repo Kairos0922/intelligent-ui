@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 |---|---|
 | 版本 | 0.2-implemented-slice（2026-11-13） |
-| 状态 | **Stage 1b 垂直切片已实现；真实 issuer 未接入**。2026-11-13 用户指示继续，因此按显式 issuer-gate override 执行；这不等同于计划 §7.6.1 的门槛通过。详见 `STAGE-1B-IMPLEMENTATION-PLAN.md` |
-| 上游 | `INTELLIGENT-UI-PLAN.md` §6.4/§7.6.1；`specs/PROTOCOL-SPEC.md` §15（pass profile）、§8（状态机）、§14（provenance）；`experiments/pass-spike/`（字段与判定函数的原型） |
+| 状态 | **Stage 1b 垂直切片已实现；真实 issuer 未接入**。2026-11-13 用户指示继续，因此按显式 issuer-gate override 执行；这不等同于计划 §7.6.1 的门槛通过。详见 `specs/archive/STAGE-1B-IMPLEMENTATION-PLAN.md` |
+| 上游 | `specs/archive/INTELLIGENT-UI-PLAN.full.md` §6.4/§7.6.1；`specs/PROTOCOL-SPEC.en.md` §15（pass profile）、§8（状态机）、§14（provenance）；`experiments/pass-spike/`（字段与判定函数的原型） |
 | 从属关系 | 与计划冲突时以计划为准；与 Protocol Spec 冲突时以 Protocol Spec 为准 |
 | 语言 | 中文工作稿（check:docs 豁免）；英译随 Protocol Spec 在阶段 1 退出前完成 |
 
@@ -68,7 +68,7 @@ type Attestation = {
 
 ### 2.3 快照
 
-沿用 `PROTOCOL-SPEC.md` §15.3 的双层 seal（issuer 签名权威 + 宿主 HMAC 尽力）。**测试 issuer 的私钥必须独立于页面进程**——实验的本地 feed 即此形态，产品化时同样如此。
+沿用 `PROTOCOL-SPEC.en.md` §15.3 的双层 seal（issuer 签名权威 + 宿主 HMAC 尽力）。**测试 issuer 的私钥必须独立于页面进程**——实验的本地 feed 即此形态，产品化时同样如此。
 
 ## 3. 校验规则
 
@@ -87,7 +87,7 @@ type Attestation = {
 
 ## 4. 状态与可出示性
 
-双轴定义与判定函数以 `PROTOCOL-SPEC.md` §15.2 为准。pass 特有的判定表：
+双轴定义与判定函数以 `PROTOCOL-SPEC.en.md` §15.2 为准。pass 特有的判定表：
 
 | integrity | freshness | 可出示 | 级别 | UI 主线 |
 |---|---|---|---|---|

@@ -12,7 +12,7 @@
    separately and only a model run may claim the 90% target.
    ========================================================================= */
 
-import { parseIuiAction, formatIuiAction } from "../../clone/dist-lib/agent.js";
+import { parseIuiAction, formatIuiAction } from "../../packages/core/dist-lib/agent.js";
 
 const NOW = "2026-11-06T00:00:00Z";
 const IMG = "https://example.com/iui/scenario.jpg";

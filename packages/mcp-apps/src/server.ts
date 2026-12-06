@@ -54,7 +54,10 @@ let cachedAppHtml: string | undefined;
 
 /** Read the single-file iframe generated at build time. */
 export function iuiAppHtml(): string {
-  return (cachedAppHtml ??= readFileSync(new URL(/* @vite-ignore */ "./app.html", import.meta.url), "utf8"));
+  if (cachedAppHtml === undefined) {
+    cachedAppHtml = readFileSync(new URL(/* @vite-ignore */ "./app.html", import.meta.url), "utf8");
+  }
+  return cachedAppHtml;
 }
 
 /** Register `render_iui` and its iframe resource on an existing McpServer. */

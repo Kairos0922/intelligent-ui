@@ -358,41 +358,43 @@ The `createIuiExtractor()` `onIssue` callback does not stop the stream. Text out
 
 The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
 
-| Type | Kind | Function |
-|---|---|---|
-| `collage` | media | Asymmetric hero image group. |
-| `strip` | media | Equal-width image row. |
-| `rtHero` | media | Wide three-image hero. |
-| `pair` | media | Two images with a selectable ratio. |
-| `figure` | media | One large image with a caption. |
-| `mediaRow` | media | Image cards for products, places, or meals. |
-| `chips` | layout | Tag chip row. |
-| `card` | content | Summary card with an eyebrow, title, text, and list. |
-| `chart` | content | Line, area, or grouped bar chart with a data table. |
-| `stats` | content | Metric cards with a change value and trend. |
-| `timeline` | content | Date event axis with status points. |
-| `calendar` | interactive | Month view with a selected-day detail. |
-| `matrix` | content | Row and column comparison with value bars. |
-| `code` | content | Code block with a path, language, and line numbers. |
-| `diff` | content | Unified diff with hunk line numbers. |
-| `fileTree` | content | Indented file tree with change status. |
-| `formula` | content | Formula, values, result, and steps. |
-| `flashcards` | interactive | Flip cards. The flip event stays local. |
-| `menu` | domain | Restaurant menu with images and descriptions. |
-| `outfitGrid` | domain | Outfit grid with a lightbox. |
-| `dayList` | domain | Day-by-day list for a trip or wardrobe. |
-| `checklist` | interactive | Timed checklist with a live count. |
-| `packing` | interactive | Grouped packing list with progress. |
-| `form` | interactive | Option form with a call-to-action button. |
-| `calculator` | interactive | Quantity stepper, quantity table, and copy action. |
-| `tabs` | layout | Tabbed prose. |
-| `tiles` | layout | Color icon tile grid. |
-| `map` | interactive | Diagram map with group filter and detail. |
-| `bike` | domain | Annotated figure with an exploded view. |
-| `steps` | interactive | Step guide with progress and checks. |
-| `pass` | domain | Boarding pass with host-verified status, QR dialog, and refresh/verification actions. |
-| `taskList` | domain | Task list with status, edit, and complete-ops flows. |
-| `reminder` | domain | Day-plan reminder row for future tasks. |
+<!-- generated:catalog-table:start -->
+| Type | Kind | Title | Description |
+|---|---|---|---|
+| `collage` | media | Hero collage | 1–3 photos in an asymmetric hero grid. Use as the opening visual of a story/answer. |
+| `strip` | media | Image strip | 1–3 photos in an equal-width horizontal strip. Good for a compact mood board. |
+| `rtHero` | media | Wide mosaic hero | Three-photo mosaic (3fr/2fr) used as a wide story hero. |
+| `pair` | media | Image pair | Two photos side by side, optionally with a fixed aspect ratio. |
+| `figure` | media | Feature figure | One large photo with an optional caption and aspect ratio. |
+| `mediaRow` | media | Media row | A row of photo cards with a title and optional subtitle (products, recipes, places). |
+| `chips` | layout | Tag chips | A single row of small tag chips (dietary tags, categories, amenities). |
+| `card` | content | Summary card | A generic bordered card with an eyebrow, heading, body copy and a list. Use for tips, summaries, key facts. |
+| `chart` | content | Chart | Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions, keep it to one question per chart. |
+| `stats` | content | Metric stats | A compact grid of KPI cards: label, display value, optional change/trend and detail. Use for dashboards, summaries and before/after comparisons. |
+| `menu` | domain | Menu list | Restaurant-style menu: a photo, dish name and description per row. |
+| `outfitGrid` | domain | Outfit grid | Grid of outfit thumbnails that open in a lightbox, title + optional description per look. |
+| `dayList` | domain | Day-by-day list | Vertical day list: photo + day label + title + description + optional closing line. |
+| `timeline` | content | Timeline | Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history. |
+| `pass` | domain | Travel pass | A boarding pass with a host-owned trust/freshness status, a scannable code, and refresh/verification actions. The host verifies the issuer signature, model-supplied status fields are ignored. |
+| `taskList` | domain | Task list | Day plan task list with deadlines, reminders, completion state, and host actions. Host owns state, user state wins on conflicts. |
+| `reminder` | domain | Day reminder | A scheduled Day plan reminder. Host actions can open the task, calendar, or scheduler and request host notification. |
+| `calendar` | interactive | Month calendar | One-month calendar with dated events, event dots and a selected-day detail list. Users can pick a day, the selection returns as a select action. |
+| `checklist` | interactive | Timed checklist | Interactive checklist with a per-item time label and a live 'n of total' counter. Use for cooking steps, routines, procedures. |
+| `packing` | interactive | Packing list | Interactive grouped packing checklist with a progress bar and 'n/total packed' counter. |
+| `form` | interactive | Preference form | One or more radio groups plus a CTA that sends the chosen combination back as a follow-up prompt. |
+| `calculator` | interactive | Quantity stepper | Interactive guest/serving stepper with a live quantities table and an optional copy-to-clipboard list. Use for shopping lists and scaling recipes. |
+| `tabs` | layout | Tabbed prose | A tab bar that swaps a short markdown panel. Use for comparisons, systems, or alternate explanations. |
+| `tiles` | layout | Plan tiles | A titled card with a grid of coloured icon tiles and an optional footer arrow. Use for plans, zones, or grouped recommendations. |
+| `map` | interactive | Route map | Schematic interactive map with numbered stops, a group filter, a details panel and optional destination cards. |
+| `bike` | domain | Annotated figure + system tabs | Exploded technical illustration with system tabs (frame, wheels, drivetrain…) and a copy panel per system. |
+| `steps` | interactive | Step-by-step walkthrough | Illustrated multi-step guide with progress dots, assembled/exploded toggle and a per-step check-off. |
+| `matrix` | content | Comparison matrix | Rows × columns comparison matrix with numeric score bars, optional best-value highlighting and text cells. Use for product/job/option trade-offs. |
+| `code` | content | Code block | A file path, language badge and line-numbered code snippet. Use for implementation snippets, config and API examples. |
+| `diff` | content | Code diff | Unified diff with added/deleted/context lines, optional old/new line numbers and hunk headers. Use for reviews and proposed patches. |
+| `fileTree` | content | File tree | Repository file tree with directories, files, change status and notes. Use for codebase orientation, review scope and patch plans. |
+| `formula` | content | Formula / calculation | A formula with substituted variables, a result and optional steps. Use for budget math, unit conversion, sizing and quantitative explanations. |
+| `flashcards` | interactive | Flashcards | A grid of flip cards for studying, vocabulary, interview prep and quick recall. Each card flips locally and emits a non-agent flip event. |
+<!-- generated:catalog-table:end -->
 
 `BLOCK_CATALOG` contains the machine-readable schema for each block. Use `kind` to filter the catalog. The `domain` blocks are for travel, wardrobe, menu, and similar tasks.
 
@@ -688,11 +690,11 @@ Source entry points:
 
 | Path | Content |
 |---|---|
-| `clone/src/sdk/index.ts` | Runtime entry. |
-| `clone/src/sdk/agent.ts` | Agent entry. |
-| `clone/src/sdk/catalog.ts` | Block catalog. |
-| `clone/src/sdk/transport.ts` | Stream transport. |
-| `clone/src/styles/sdk.css` | CSS entry. |
+| `packages/core/src/sdk/index.ts` | Runtime entry. |
+| `packages/core/src/sdk/agent.ts` | Agent entry. |
+| `packages/core/src/sdk/catalog.ts` | Block catalog. |
+| `packages/core/src/sdk/transport.ts` | Stream transport. |
+| `packages/core/src/styles/sdk.css` | CSS entry. |
 
 The `exports` map supplies the type declarations for `.` and `./agent`. Keep the CSS and block registration side effects in the build. Do not mark all JavaScript as side-effect free. The block registry uses a module side effect.
 
@@ -702,7 +704,7 @@ The `exports` map supplies the type declarations for `.` and `./agent`. Keep the
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 90 of 90 pass |
+| Node tests | 135 of 135 pass |
 | Playwright tests | 5 of 5 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |

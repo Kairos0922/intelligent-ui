@@ -3,7 +3,7 @@
 **Status: Protocol 0.3-draft, Evaluation 0.2-draft, Domain 0.2-implemented-slice.**
 **Decision basis approved 2026-11-04** (user-delegated authority; adversarial
 review passed with all four findings dispositioned — see Plan §7.6.1).
-Stage 1a core contracts are implemented in `clone/src` (2026-11-04).
+Stage 1a core contracts are implemented in `packages/core/src` (2026-11-04).
 The Stage 1b pass vertical slice is implemented against a self-built test issuer
 (2026-11-13) under an explicit issuer-gate override. A follow-up implements
 C26, C29, C30, and C32 for this test-issuer slice. The hosted DSH pass smoke
@@ -13,7 +13,7 @@ IndexedDB snapshots/meta went from 1/2 to 0/0; a credential-restored re-login
 produced only a fresh verified/live snapshot. Remote provider revocation and a
 fresh device authorization were not exercised, and hosted `session/disposed`
 remains unproven. A real external issuer is still not connected and remains a
-Stage 2 gate. The plan remains the decision source of truth. A Stage 2
+Stage 2 gate. Decision history is in `docs/DECISION-LOG.md`. A Stage 2
 real-issuer integration readiness/outreach record is in
 `STAGE-2-ISSUER-INTEGRATION.md`. No real external issuer is connected;
 travel/pass remains mock-verified. Beachhead is switched to Day plan.
@@ -25,21 +25,21 @@ with data analysis, daily travel planning, and daily life on their own 20-task
 registries. It does not change the Stage 1b issuer gate.
 
 This directory contains the two beachhead-independent specifications called for by
-`INTELLIGENT-UI-PLAN.md` §8.5 and §9:
+`specs/archive/INTELLIGENT-UI-PLAN.full.md` §8.5 and §9:
 
 | File | Scope | Depends on |
 |---|---|---|
-| [`PROTOCOL-SPEC.md`](PROTOCOL-SPEC.md) | Chinese working draft: Answer Envelope, action lifecycle, authorization, idempotency, reconciliation, compensation, audit, provenance, capability manifest, pass/storage profiles | `INTELLIGENT-UI-PLAN.md` §6.3; `experiments/pass-spike/` |
-| [`PROTOCOL-SPEC.en.md`](PROTOCOL-SPEC.en.md) | English translation of the Protocol Spec (0.3-draft) | `PROTOCOL-SPEC.md`; `INTELLIGENT-UI-PLAN.md` §6.3 |
+| [`PROTOCOL-SPEC.en.md`](PROTOCOL-SPEC.en.md) | English normative protocol spec (0.3-draft): Answer Envelope, action lifecycle, authorization, idempotency, reconciliation, compensation, audit, provenance, capability manifest, pass/storage profiles | `specs/archive/INTELLIGENT-UI-PLAN.full.md` §6.3; `experiments/pass-spike/` |
 | [`STAGE-2-ISSUER-INTEGRATION.md`](STAGE-2-ISSUER-INTEGRATION.md) | Stage 2 real-issuer readiness and outreaching criteria | Plan §6.7/§7.6.1; `ADAPTERS.md` §7.2 |
 | [`DAY-PLAN-ARTIFACT-SPEC.md`](DAY-PLAN-ARTIFACT-SPEC.md) | Day plan artifact: tasks/reminders, host storage/calendar/notification, conflicts, offline queue | Plan §6.7/§7.6.1; Protocol Spec §16 |
 | [`EVALUATION-SPEC.md`](EVALUATION-SPEC.md) | L1–L4 + security metrics, gates, fixtures, evidence package, reporting | Plan §6.6–§6.7; Protocol Spec |
 | [`DOMAIN-ARTIFACT-SPEC.md`](DOMAIN-ARTIFACT-SPEC.md) | Travel/pass: fields, validation, two-axis states, actions, degradation, privacy, test-issuer spec, C26–C32 | Plan §6.4/§7.6.1; Protocol Spec §15; experiment pass-model |
-| [`STAGE-1A-IMPLEMENTATION-PLAN.md`](STAGE-1A-IMPLEMENTATION-PLAN.md) | Stage 1a contracts, tests, limits, and hosted scenario results | Plan §6.3/§6.5; Protocol Spec |
-| [`STAGE-1B-IMPLEMENTATION-PLAN.md`](STAGE-1B-IMPLEMENTATION-PLAN.md) | Stage 1b pass slice, issuer-gate override, test issuer, C26–C32 conformance | Plan §6.4/§6.7; Domain Artifact Spec; Protocol Spec §15 |
+| [`STAGE-1A-IMPLEMENTATION-PLAN.md`](archive/STAGE-1A-IMPLEMENTATION-PLAN.md) | Stage 1a contracts, tests, limits, and hosted scenario results (archived) | Plan §6.3/§6.5; Protocol Spec |
+| [`STAGE-1B-IMPLEMENTATION-PLAN.md`](archive/STAGE-1B-IMPLEMENTATION-PLAN.md) | Stage 1b pass slice, issuer-gate override, test issuer, C26–C32 conformance (archived) | Plan §6.4/§6.7; Domain Artifact Spec; Protocol Spec §15 |
 
-The plan remains the decision source of truth. These files are subordinate drafts:
-if they conflict with the plan, the plan wins until both are revised.
+Code and tests are the authority for current facts. These files are subordinate drafts.
+Decision history lives in `../docs/DECISION-LOG.md` and the archived plan text.
+If a draft conflicts with code, revise the draft to match the code and tests.
 
 ## What these drafts do not do
 
@@ -53,7 +53,7 @@ if they conflict with the plan, the plan wins until both are revised.
 These are Chinese working drafts. `npm run check:docs` enforces English prose and
 will flag CJK characters. A documented exception exists as of 2026-11-03:
 `scripts/check-docs.mjs` skips `specs/`, `experiments/`, and the root
-`INTELLIGENT-UI-PLAN.md` (see the exempt list in that script). Translate these
+`specs/archive/INTELLIGENT-UI-PLAN.full.md` (see the exempt list in that script). Translate these
 files before promoting them to product documentation; the exception is a
 working-draft allowance, not a permanent status.
 

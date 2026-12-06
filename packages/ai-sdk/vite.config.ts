@@ -9,6 +9,7 @@ export default defineConfig({
     emptyOutDir: true,
     target: "es2022",
     sourcemap: false,
+    minify: "esbuild",
     lib: {
       entry: "src/index.tsx",
       formats: ["es"],

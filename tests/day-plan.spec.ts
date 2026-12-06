@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { IuiEvent, Op } from "../clone/dist-lib/index.js";
+import type { IuiEvent, Op } from "../packages/core/dist-lib/index.js";
 
 test("Day plan taskList/reminder render and emit host actions", async ({ page }) => {
   await page.goto("/");
@@ -106,6 +106,71 @@ test("Day plan taskList is keyboard accessible", async ({ page }) => {
   await page.keyboard.press("Enter");
   const events = await page.evaluate(() => window.__dayPlanEvents);
   expect(events.some((event) => event.name === "complete_task")).toBe(true);
+});
+
+test("stale host freshness marks the task after a calendar change", async ({ page }) => {
+  await page.goto("/");
+  const ops: Op[] = [
+    {
+      t: "comp",
+      id: "task-list",
+      type: "taskList",
+      props: {
+        payload: {
+          kind: "day-plan",
+          version: "1.0",
+          tasks: [{ id: "task-1", title: "Buy milk", status: "pending" }],
+        },
+      },
+    },
+    { t: "done" },
+  ];
+
+  await page.evaluate(async (appliedOps) => {
+    const mod = await import("/src/sdk/index.ts");
+    const ui = mod.createIntelligentUI({
+      container: document.body,
+      theme: "light",
+      taskFreshness: (taskId: string) => (taskId === "task-1" ? "stale" : undefined),
+    });
+    ui.apply(appliedOps);
+  }, ops);
+
+  const row = page.getByRole("group", { name: "Buy milk" });
+  await expect(row).toContainText("Changed");
+  await expect(row).toHaveAttribute("data-iui-freshness", "stale");
+  await expect(page.locator(".iui-day-plan-stale")).toBeVisible();
+});
+
+test("partial chunks do not schedule scrolls", async ({ page }) => {
+  await page.goto("/");
+  const counts = await page.evaluate(async () => {
+    const mod = await import("/src/sdk/index.ts");
+    let rafCount = 0;
+    const original = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      rafCount += 1;
+      return original(callback);
+    };
+    const ui = mod.createIntelligentUI({
+      container: document.body,
+      theme: "light",
+      scroll: "window",
+    });
+    ui.ingest("");
+    rafCount = 0;
+    const line = JSON.stringify({ t: "p", v: "Hello scroll" });
+    for (let i = 0; i < line.length; i += 4) {
+      ui.ingest(line.slice(i, i + 4));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const partial = rafCount;
+    ui.ingest("\n");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return { partial, total: rafCount };
+  });
+  expect(counts.partial).toBe(0);
+  expect(counts.total).toBeGreaterThan(0);
 });
 
 declare global {

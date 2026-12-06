@@ -226,6 +226,7 @@ function errorMessage(error: unknown): string {
 }
 
 function createToolView(ctx: Context) {
+  // biome-ignore lint/correctness/noComponentHookFactories: DSH factory API requires a component closed over ctx
   return function IuiToolView(props: ToolViewProps): React.ReactElement {
     const mountRef = React.useRef<HTMLDivElement>(null);
     const hostRef = React.useRef<IuiHost | null>(null);
@@ -247,6 +248,7 @@ function createToolView(ctx: Context) {
         animate: true,
         capabilities: DSH_MANIFEST,
         passHost: getPassHost(),
+        taskFreshness: (taskId: string) => getDayPlanHost().taskFreshness?.(taskId),
         onAction: async (action) => {
           try {
             // Answer actions are confirmed by the core runtime's dialog before
@@ -396,6 +398,7 @@ function createToolView(ctx: Context) {
       };
     }, [props.callId, props.sessionId]);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: serialized payload keys are the intended deps
     React.useEffect(() => {
       const host = hostRef.current;
       if (!host) return;

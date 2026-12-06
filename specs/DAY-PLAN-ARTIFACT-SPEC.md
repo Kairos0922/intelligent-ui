@@ -4,7 +4,7 @@
 |---|---|
 | 版本 | 0.3-implemented-slice |
 | 状态 | **Day plan Beachhead 已完成实现（2026-11-20）**；Travel/pass 仍保留 mock/fallback；真实 issuer 不在 Day plan 验收依赖。核心/DSH 已实现 payload 验证、PII、overdue reconcile、存储/offline、a11y/键盘/focus、Notification/Calendar host execution 与 acceptance A1–A12；`filterDayPlanTasks()` 支持大数据筛选；Playwright 5/5、Node 86/86、CI 通过。Stage 2 real issuer、npm publishing 仍按先前约定等待外部条件。 |
-| 上游 | `INTELLIGENT-UI-PLAN.md` §6.7/§7.6.1；`specs/Protocol-Spec.md` §16；`ADAPTERS.md` §7.2 |
+| 上游 | `specs/archive/INTELLIGENT-UI-PLAN.full.md` §6.7/§7.6.1；`specs/Protocol-Spec.md` §16；`ADAPTERS.md` §7.2 |
 | 语言 | 中文工作稿（check:docs 豁免） |
 
 ---

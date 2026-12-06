@@ -4,7 +4,7 @@
 |---|---|
 | 状态 | **草案 0.1，待审；未批准、未实现、不是产品承诺** |
 | 适用范围 | Protocol Spec、beachhead recipe、宿主集成、布局/无障碍、安全与证据包的评估框架 |
-| 依据 | `INTELLIGENT-UI-PLAN.md` §6.6、§6.7、§7.8、§8.2；`experiments/pass-spike/` 的 41 项检查与 B1–B7 |
+| 依据 | `specs/archive/INTELLIGENT-UI-PLAN.full.md` §6.6、§6.7、§7.8、§8.2；`experiments/pass-spike/` 的 41 项检查与 B1–B7 |
 | 代码基线 | `dcd1cc6`（`v0.2.2-3-gdcd1cc6`） |
 | 规范用语 | **MUST** = 必须；**SHOULD** = 除非有记录的理由，否则必须；**MAY** = 可选 |
 

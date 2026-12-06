@@ -9,6 +9,7 @@ export default defineConfig({
     emptyOutDir: true,
     target: "es2022",
     sourcemap: false,
+    minify: "esbuild",
     cssCodeSplit: false,
     assetsInlineLimit: 100_000_000,
     rollupOptions: {

@@ -11,7 +11,7 @@ import {
   reconcileDayPlanTask,
   reconcileDayPlanTasks,
   filterDayPlanTasks,
-} from "../clone/dist-lib/agent.js";
+} from "../packages/core/dist-lib/agent.js";
 
 test("Day plan catalog and component-registry types are present", () => {
   const catalogTypes = BLOCK_CATALOG.map((block) => block.type);

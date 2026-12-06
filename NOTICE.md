@@ -8,7 +8,7 @@ Intelligent UI is an independent implementation of the interactive answer-surfac
 
 The MIT License in [LICENSE](LICENSE) applies to the host-neutral SDK and its support code:
 
-- `clone/` source code, except the paths in the next section
+- `packages/core/` source code, except the paths in the next section
 - `packages/adapter/`
 - `packages/react/`
 - `packages/ai-sdk/`
@@ -25,7 +25,7 @@ These paths are not part of the MIT grant:
 - `recon/` contains local reverse-engineering evidence. It is ignored by Git. It can contain browser profile data, cookies, and login data. Never commit, publish, or send this path.
 - `rea/` contains local analysis output. It is ignored by Git and is not published.
 - `report/` contains local research material. It is ignored by Git and is not published.
-- `clone/public/` contains third-party research media. It is ignored by Git and is not published.
+- `packages/core/public/` contains third-party research media. It is ignored by Git and is not published.
 - The three demo blocks `billSplitter`, `rothCalc`, and `retroGame` recreate third-party demo artifacts. They use the `UNLICENSED` license. They are not in this public repository, the SDK, or a package tarball.
 
 The three demo blocks are also absent from the default prompt and the default tool schema.

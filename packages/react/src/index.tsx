@@ -84,6 +84,7 @@ export const IntelligentUI = forwardRef<IntelligentUIHandle, IntelligentUIProps>
     const callbacks = useRef({ onAction, onEvent, onError, onReady, actionPolicy });
     callbacks.current = { onAction, onEvent, onError, onReady, actionPolicy };
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: mount-once host creation, updates flow through refs and setters
     useEffect(() => {
       const container = containerRef.current;
       if (!container) return;
@@ -109,7 +110,6 @@ export const IntelligentUI = forwardRef<IntelligentUIHandle, IntelligentUIProps>
         host.destroy();
         hostRef.current = null;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {

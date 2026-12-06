@@ -1,12 +1,12 @@
 # Intelligent UI Protocol Spec
 
-**Status:** 0.3-draft English translation (2026-11-19) of [`PROTOCOL-SPEC.md`](PROTOCOL-SPEC.md). The Chinese working draft remains available for cross-checking.
+**Status:** 0.3-draft, English normative text (2026-11-19). This file is the single protocol spec text.
 
 | Item | Content |
 |---|---|
 | Status | **Draft 0.3; Phase 1a core contracts implemented (2026-11-04); pass/storage profile not implemented; not a product commitment** |
 | Scope | The answer / action / provenance / capability contracts on top of the IUI-1 op stream; the public portion unrelated to the beachhead |
-| Basis | `INTELLIGENT-UI-PLAN.md` §6.3, §6.3.1–6.3.4, §6.4, §8.2; B1–B7 from `experiments/pass-spike/` |
+| Basis | `specs/archive/INTELLIGENT-UI-PLAN.full.md` §6.3, §6.3.1–6.3.4, §6.4, §8.2; B1–B7 from `experiments/pass-spike/` |
 | Code baseline | `dcd1cc6` (`v0.2.2-3-gdcd1cc6`) |
 | Normative terminology | **MUST** = required; **SHOULD** = required unless there is a documented reason to the contrary; **MAY** = optional |
 
@@ -1129,7 +1129,7 @@ type ActionState = {
 |---|---|---|
 | 2026-11-03 | 0.1-draft | First draft; 12 protocol contracts, pass/storage profiles, conformance matrix |
 | 2026-11-04 | 0.2-draft | Adversarial review disposition (signed by the user-authorized decision maker): F4—unify the `authorize` event (deprecate `auto-authorize`), add the `reconcile_timeout` event and transition; F3—snapshot seal changed to two layers (issuer signature authoritative + host HMAC best-effort, non-extractable keys, same-origin compromise boundary entered into the threat model); §20-5 adds host intent-merging responsibility, §20-6 adds `retryWindow=1h`; add C25; P0 subset Travel column activated |
-| 2026-11-04 | 0.3-draft | Phase 1a implementation write-back: `answer` op and slots, capability manifest, read-only/reversible action runtime, answer-level i18n, `answer.fieldProvenance` carrier, compensation failure `manual_review`; implementation details and tests in `specs/STAGE-1A-IMPLEMENTATION-PLAN.md`. pass/storage profile still not implemented |
+| 2026-11-04 | 0.3-draft | Phase 1a implementation write-back: `answer` op and slots, capability manifest, read-only/reversible action runtime, answer-level i18n, `answer.fieldProvenance` carrier, compensation failure `manual_review`; implementation details and tests in `specs/archive/STAGE-1A-IMPLEMENTATION-PLAN.md`. pass/storage profile still not implemented |
 
 ## Appendix D: Correspondence with the Plan/Experiments
 

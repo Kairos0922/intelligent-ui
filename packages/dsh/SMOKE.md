@@ -178,7 +178,7 @@ temporary client test plugin, had cleared 8 mounted blocks. A hosted
 This is **hosted pass-path and cleanup evidence only**. There is no real
 airline, Google Wallet, Apple Wallet, or airport scanner. The issuer-gate
 override and the remaining conformance gaps are recorded in
-[`specs/STAGE-1B-IMPLEMENTATION-PLAN.md`](../../specs/STAGE-1B-IMPLEMENTATION-PLAN.md).
+[`specs/STAGE-1B-IMPLEMENTATION-PLAN.md`](../../specs/archive/STAGE-1B-IMPLEMENTATION-PLAN.md).
 
 The sanitized evidence is in
 [specs/evidence/pass-host.json](../../specs/evidence/pass-host.json).

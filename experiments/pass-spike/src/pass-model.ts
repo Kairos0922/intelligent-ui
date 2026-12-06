@@ -7,8 +7,21 @@
  * the same-named fields that arrive in model-generated props.
  */
 
-export type Integrity = "verified" | "unverified" | "invalid" | "revoked";
-export type Freshness = "live" | "stale" | "expired" | "unknown";
+import {
+  evaluatePass,
+  freshnessForPass,
+  type PassAttestation,
+  type PassFreshness,
+  type PassIntegrity,
+} from "@intelligent-ui/core";
+
+/**
+ * Evaluation delegates to the core pass presentability logic.
+ * This file owns only the experiment data shapes, the snapshot
+ * storage format, and the spike presentation strings below.
+ */
+export type Integrity = PassIntegrity;
+export type Freshness = PassFreshness;
 
 export interface PassRoute {
   from: { code: string; city: string };
@@ -80,68 +93,46 @@ export function evaluate(
   now = Date.now(),
   validUntil?: string,
 ): Presentability {
-  const reasons: string[] = [];
-  let level: Presentability["level"] = "ok";
+  const core = evaluatePass(integrity, freshness, validUntil, now);
+  if (!core.canShowCode) {
+    if (integrity === "revoked") {
+      return {
+        ...core,
+        headline: "Pass revoked",
+        detail: "The issuer revoked this credential. Do not present this code.",
+      };
+    }
+    if (integrity === "invalid") {
+      return {
+        ...core,
+        headline: "Signature invalid",
+        detail: "This pass failed the issuer signature check. Do not present this code.",
+      };
+    }
+    return {
+      ...core,
+      headline: "Pass expired",
+      detail: "The credential is outside its validity window. Get a new pass from the issuer.",
+    };
+  }
+  let level = core.level;
   let headline = "Ready to present";
   let detail = "Signature checked and the latest issuer update is live.";
-  let canShowCode = true;
-
-  if (integrity === "revoked") {
-    return {
-      canShowCode: false,
-      level: "danger",
-      headline: "Pass revoked",
-      detail: "The issuer revoked this credential. Do not present this code.",
-      reasons: ["integrity=revoked"],
-    };
-  }
-  if (integrity === "invalid") {
-    return {
-      canShowCode: false,
-      level: "danger",
-      headline: "Signature invalid",
-      detail: "This pass failed the issuer signature check. Do not present this code.",
-      reasons: ["integrity=invalid"],
-    };
-  }
-  if (freshness === "expired") {
-    return {
-      canShowCode: false,
-      level: "danger",
-      headline: "Pass expired",
-      detail: "The credential is outside its validity window. Get a new pass from the issuer.",
-      reasons: ["freshness=expired"],
-    };
-  }
-  if (validUntil && Date.parse(validUntil) <= now) {
-    return {
-      canShowCode: false,
-      level: "danger",
-      headline: "Pass expired",
-      detail: "The credential is outside its validity window. Get a new pass from the issuer.",
-      reasons: ["validUntil passed"],
-    };
-  }
-
   if (integrity === "unverified") {
     level = "warning";
     headline = "Issuer not verified";
     detail = "The code can be shown, but the issuer signature has not been checked.";
-    reasons.push("integrity=unverified");
   }
   if (freshness === "stale") {
     level = "warning";
     headline = "Shown from a saved copy";
     detail = "This pass is valid but not live. Check the gate before you rely on it.";
-    reasons.push("freshness=stale");
   } else if (freshness === "unknown") {
     level = "warning";
     headline = "Live status unknown";
     detail = "The issuer could not be reached. The code is still shown, but the gate may have changed.";
-    reasons.push("freshness=unknown");
   }
-
-  return { canShowCode, level, headline, detail, reasons };
+  return { canShowCode: core.canShowCode, level, headline, detail, reasons: core.reasons };
 }
 
 export function freshnessFor(
@@ -150,10 +141,8 @@ export function freshnessFor(
   online = true,
 ): Freshness {
   if (!attestation) return "unknown";
-  if (Date.parse(attestation.validUntil) <= now) return "expired";
-  if (!online) return "stale";
-  if (Date.parse(attestation.staleAfter) <= now) return "stale";
-  return "live";
+  const coreAttestation: PassAttestation = attestation;
+  return freshnessForPass(coreAttestation, { now, online });
 }
 
 export function saveSnapshot(pass: PassData, attestation: Attestation, now = new Date()): Snapshot {

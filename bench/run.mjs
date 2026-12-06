@@ -20,7 +20,7 @@ import {
   createIuiExtractor,
   iuiSystemPrompt,
   iuiTool,
-} from "../clone/dist-lib/agent.js";
+} from "../packages/core/dist-lib/agent.js";
 import { BENCH_TASKS, filterTasks } from "./tasks.mjs";
 import {
   aggregate,

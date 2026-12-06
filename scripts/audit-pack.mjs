@@ -29,7 +29,7 @@ const forbiddenPaths = [
   "chrome-profile",
   "cookies",
   "login data",
-  "clone/public/",
+  "packages/core/public/",
   "src/demo/",
   "billsplitter",
   "rothcalc",

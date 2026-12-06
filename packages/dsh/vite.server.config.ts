@@ -12,7 +12,7 @@ export default defineConfig({
     outDir: "lib",
     emptyOutDir: true,
     target: "es2022",
-    minify: false,
+    minify: "esbuild",
     sourcemap: false,
     lib: {
       entry: "src/index.ts",

@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+/**
+ * Bundle size budget check (task P6-05).
+ *
+ * Measures gzip sizes of the built artifacts and fails when a
+ * file exceeds its recorded budget. Run after `npm run build`.
+ * Budgets are set at roughly 115 percent of the 2026-12-06
+ * minified baseline. Raise a budget only with a recorded reason.
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+
+const targets = [
+  { path: "packages/core/dist-lib/index.js", budget: 33792 },
+  { path: "packages/core/dist-lib/agent.js", budget: 9216 },
+  { path: "packages/core/dist-lib/intelligent-ui.css", budget: 11264 },
+  { path: "packages/adapter/dist/index.js", budget: 2048 },
+  { path: "packages/react/dist/index.js", budget: 2048 },
+  { path: "packages/ai-sdk/dist/index.js", budget: 2048 },
+  { path: "packages/mcp-apps/dist/server.js", budget: 2048 },
+  { path: "packages/mcp-apps/dist/app.html", budget: 148480 },
+  { path: "packages/dsh/lib/index.js", budget: 43008 },
+  { path: "packages/dsh/lib/client.js", budget: 92160 },
+];
+
+const i18nDir = "packages/core/dist-lib";
+const i18nFiles = existsSync(i18nDir)
+  ? readdirSync(i18nDir).filter((name) => name.startsWith("i18n-") && name.endsWith(".js"))
+  : [];
+for (const name of i18nFiles) {
+  targets.push({ path: `${i18nDir}/${name}`, budget: 38912 });
+}
+
+let failures = 0;
+for (const target of targets) {
+  if (!existsSync(target.path)) {
+    console.error(`MISSING ${target.path}`);
+    failures += 1;
+    continue;
+  }
+  const raw = readFileSync(target.path);
+  const gz = gzipSync(raw, { level: 9 }).length;
+  const ok = gz <= target.budget;
+  if (!ok) failures += 1;
+  console.log(
+    `${ok ? "ok " : "OVER"} ${target.path} raw=${raw.length} gzip=${gz} budget=${target.budget}`,
+  );
+}
+
+if (failures > 0) {
+  process.stderr.write(`\ncheck-bundle-size found ${failures} problem(s).\n`);
+  process.exit(1);
+}
+process.stdout.write("\ncheck-bundle-size passed all budgets.\n");

@@ -17,7 +17,7 @@ import {
   parseAgentText,
   validateAnswerOps,
   validateOps,
-} from "../../clone/dist-lib/agent.js";
+} from "../../packages/core/dist-lib/agent.js";
 
 const isArray = (value) => Array.isArray(value);
 const isNonEmptyString = (value) => typeof value === "string" && value.trim().length > 0;

@@ -102,7 +102,7 @@
 ## 7. 复现
 
 ```bash
-# 1. build the core package once (the experiment consumes clone/dist-lib)
+# 1. build the core package once (the experiment consumes packages/core/dist-lib)
 npm ci
 npm run build:core
 

@@ -15,7 +15,7 @@ const workspaces = [
 ];
 
 for (const workspace of workspaces) {
-  const result = spawnSync("npm", ["pack", "-w", workspace, "--pack-destination", out], {
+  const result = spawnSync("npm", ["pack", "-w", workspace, "--ignore-scripts", "--pack-destination", out], {
     stdio: "inherit",
     shell: process.platform === "win32",
   });

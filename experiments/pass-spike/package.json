@@ -11,7 +11,7 @@
     "verify": "node verify.mjs"
   },
   "dependencies": {
-    "@intelligent-ui/core": "file:../../clone",
+    "@intelligent-ui/core": "file:../../packages/core",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {

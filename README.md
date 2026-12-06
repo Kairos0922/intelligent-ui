@@ -182,7 +182,7 @@ await ui.connect("/api/chat/stream");
 
 | Host | Guide | Minimum steps |
 |---|---|---|
-| Core runtime | [clone/README.md](clone/README.md) | Install, mount, connect a stream |
+| Core runtime | [packages/core/README.md](packages/core/README.md) | Install, mount, connect a stream |
 | React | [packages/react/README.md](packages/react/README.md) | Install, import the styles, render the component |
 | Vercel AI SDK | [packages/ai-sdk/README.md](packages/ai-sdk/README.md) | Register `render_iui`, render the tool part, send actions |
 | MCP Apps | [packages/mcp-apps/README.md](packages/mcp-apps/README.md) | Install, create the server, connect a transport |
@@ -225,7 +225,7 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 
 | Check | Result |
 |---|---|
-| Unit tests | 90 of 90 pass |
+| Unit tests | 135 of 135 pass |
 | Playwright host tests | 5 of 5 pass |
 | P0-1 pass-spike evidence | 41 of 41 checks pass with `npm run verify:spike` in CI |
 | SDK browser self-test | 30 of 30 pass |
@@ -247,7 +247,7 @@ The DSH live test checks a signed-in model call, a keyed tool row, and a same-bl
 ## Repository layout
 
 ```text
-clone/             Core package source and browser self-test
+packages/core/             Core package source and browser self-test
 packages/          Adapter and host packages
 tests/             Node and Playwright tests
 bench/             25-task benchmark and 60-task scenario suite

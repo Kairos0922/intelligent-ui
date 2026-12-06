@@ -170,7 +170,7 @@ function chip(
 }
 
 export function mountPass(el: HTMLElement, initial: PassBlockProps, ctx: Ctx) {
-  let props: PassBlockProps = structuredClone(initial);
+  const props: PassBlockProps = structuredClone(initial);
   let dialog: HTMLDialogElement | null = null;
   let opener: HTMLButtonElement | null = null;
 

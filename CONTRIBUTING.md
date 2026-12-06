@@ -67,7 +67,7 @@ Do not commit these items:
 
 - API keys, tokens, cookies, or browser profile data.
 - `recon/`, `rea/`, or `bench/results/` content.
-- Third-party research assets under `clone/public/`.
+- Third-party research assets under `packages/core/public/`.
 - Files from `report/` or other research material.
 
 Read [SECURITY.md](SECURITY.md) to report a vulnerability.

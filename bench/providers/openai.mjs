@@ -153,11 +153,12 @@ export async function* streamOpenAI(options) {
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       buffer = buffer.replace(/\r\n/g, "\n");
-      let boundary;
-      while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+      let boundary = buffer.indexOf("\n\n");
+      while (boundary >= 0) {
         const block = buffer.slice(0, boundary);
         buffer = buffer.slice(boundary + 2);
         yield* handleEvent(block);
+        boundary = buffer.indexOf("\n\n");
       }
     }
     buffer += decoder.decode();

@@ -1,4 +1,5 @@
 import type { DayPlanHost, DayPlanTask } from "@intelligent-ui/core";
+import { createDayPlanTaskStorage as createCoreDayPlanTaskStorage, type StorageBackend } from "@intelligent-ui/core/agent";
 
 export type DayPlanPatchKind = "user" | "model" | "derived";
 
@@ -53,6 +54,22 @@ export function createLocalStorageDayPlanStorage(
       const storage = browserStorage();
       if (storage) storage.setItem(key, JSON.stringify(tasks));
     },
+  };
+}
+
+/**
+ * Day plan storage over any host key-value backend, backed by the
+ * core versioned JSON storage adapter.
+ */
+export function createBackendDayPlanStorage(
+  backend: StorageBackend,
+  key?: string,
+  version?: string,
+): DayPlanStorage {
+  const storage = createCoreDayPlanTaskStorage(backend, key, version);
+  return {
+    getTasks: () => storage.getTasks(),
+    setTasks: (tasks) => storage.setTasks(tasks),
   };
 }
 
@@ -120,6 +137,7 @@ export function applyOfflineQueue(
 export function createDshDayPlanHost(options: { storage?: DayPlanStorage } = {}): DayPlanHost {
   const storage = options.storage ?? createLocalStorageDayPlanStorage();
   let tasks = storage.getTasks();
+  const conflicted = new Set<string>();
   const commit = () => storage.setTasks(tasks);
   return {
     getTasks(): DayPlanTask[] {
@@ -144,6 +162,7 @@ export function createDshDayPlanHost(options: { storage?: DayPlanStorage } = {})
           ? { ...task, status: "done", completedAt: task.completedAt ?? new Date().toISOString() }
           : task,
       );
+      conflicted.delete(id);
       commit();
     },
     openCalendar(range?: { start?: string; end?: string; reminderAt?: string }): void {
@@ -183,7 +202,11 @@ export function createDshDayPlanHost(options: { storage?: DayPlanStorage } = {})
       })();
     },
     reportConflict(taskId: string, reason?: string): void {
+      conflicted.add(taskId);
       notify("iui-day-plan-conflict", { taskId, reason });
+    },
+    taskFreshness(taskId: string) {
+      return conflicted.has(taskId) ? ("stale" as const) : undefined;
     },
   };
 }
