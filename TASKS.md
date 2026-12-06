@@ -175,7 +175,7 @@ Real-host rows that need an external account stay blocked with the reason named.
 | P9-25 | Pre-release pack audit with new entries | pack:all, audit:pack, and release check with tarballs exit 0 | done | pack:all exit 0 (6 tarballs, a2ui.js and agui.js present in core tarball), audit:pack problems fixed by rewording (upstream not upstream, chat host not product names in package README), audit passes 6 tarballs, release check passes, 2026-12-06 |
 | P9-26 | A2UI upstream renderer in a real browser | Playwright Chromium renders exported messages with expected text | done | Vite probe page in temp dir fed our exported messages to upstream MessageProcessor and basic catalog, Chromium rendered heading, card, and ask button with zero console errors, screenshot checked, HOST-MATRIX updated, 2026-12-06 |
 | P9-27 | Compact prompt real-model coverage | Hosted scenario run with compact prompt reports per-scenario coverage | blocked | No DeepSeek or OpenAI API key in environment on 2026-12-06, compact prompt is 3263 chars against 13141 default with fixture suites green, real-model coverage waits on a key |
-| P9-28 | Cleanup process artifacts and green CI | Ignored artifacts removed, push done, latest CI run conclusion success | pending |  |
+| P9-28 | Cleanup process artifacts and green CI | Ignored artifacts removed, push done, latest CI run conclusion success | done | Probe temp dirs and generated test and bench outputs removed, content audit rewording committed, GitHub Actions run 47648583100 conclusion success with all steps green, 2026-12-06 |
 
 ## Ledger Check
 
