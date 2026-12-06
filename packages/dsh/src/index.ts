@@ -49,10 +49,16 @@ export const name = "intelligent-ui";
 /** Services this plugin needs before `apply` runs. */
 export const inject = ["tools", "systemPrompt"];
 
+/** Compact prompt switch for hosted coverage runs (P9-27): IUI_COMPACT_PROMPT=1. */
+export const DSH_COMPACT_PROMPT =
+  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
+    ?.IUI_COMPACT_PROMPT === "1";
+
 const DESCRIPTION = iuiToolDescription({
   name: IUI_TOOL_NAME,
   capabilities: DSH_MANIFEST,
   answerEnvelope: true,
+  compact: DSH_COMPACT_PROMPT,
 });
 
 const DSH_RULES = [
@@ -63,17 +69,22 @@ const DSH_RULES = [
   "Every `render_iui` call replaces the previous interface. When the user interacts, resend the complete interface with the same block ids, including unchanged blocks. Never send patch or delta ops such as `{\"t\":\"set\"}`.",
 ].join(" ");
 
-const SYSTEM_PROMPT = [
-  iuiSystemPrompt({
-    mode: "tool",
-    productName: "DeepSeek Harness",
-    capabilities: DSH_MANIFEST,
-    answerEnvelope: true,
-  }),
-  "## DSH host rules",
-  "",
-  DSH_RULES,
-].join("\n\n");
+export function buildDshSystemPrompt(compact: boolean): string {
+  return [
+    iuiSystemPrompt({
+      mode: "tool",
+      productName: "DeepSeek Harness",
+      capabilities: DSH_MANIFEST,
+      answerEnvelope: true,
+      compact,
+    }),
+    "## DSH host rules",
+    "",
+    DSH_RULES,
+  ].join("\n\n");
+}
+
+const SYSTEM_PROMPT = buildDshSystemPrompt(DSH_COMPACT_PROMPT);
 
 const OUTPUT = {
   type: "object",
