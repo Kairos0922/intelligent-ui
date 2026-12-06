@@ -258,3 +258,16 @@ export const DSH_ALLOWED_RISKS = new Set(["read", "reversible"]);
 export function dshAction(name: string) {
   return DSH_MANIFEST.actions.find((action) => action.name === name) ?? null;
 }
+
+/**
+ * Local-only block events in DSH (desktop fix, 2026-12-07). Tab and step
+ * selections are view state the card handles itself. Sending them back
+ * costs a full model turn and a duplicate card, and the raw envelope
+ * leaked into the transcript. Manifest-declared actions always forward.
+ */
+export const DSH_LOCAL_EVENTS = new Set(["select", "step", "view", "filter", "change", "copy", "flip"]);
+
+export function dshForwardBlockEvent(name: string): boolean {
+  if (dshAction(name)) return true;
+  return !DSH_LOCAL_EVENTS.has(name);
+}

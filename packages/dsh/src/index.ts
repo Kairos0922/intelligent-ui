@@ -9,7 +9,7 @@ import {
 } from "@intelligent-ui/core/agent";
 import { DSH_MANIFEST } from "./manifest.js";
 
-export { DSH_ALLOWED_RISKS, DSH_MANIFEST, dshAction } from "./manifest.js";
+export { DSH_ALLOWED_RISKS, DSH_LOCAL_EVENTS, DSH_MANIFEST, dshAction, dshForwardBlockEvent } from "./manifest.js";
 export { createDshPassHost } from "./pass.js";
 export type {
   DshPassHost,
@@ -62,11 +62,13 @@ const DESCRIPTION = iuiToolDescription({
 });
 
 const DSH_RULES = [
-  "The DSH web host renders the tool result inline. After the user interacts, the next user message begins with `[iui-action]`; block interactions carry the block id and a payload, while a suggestion chip or form CTA arrives as `{\"action\":\"prompt\",\"payload\":{\"text\":\"…\"}}`. Resend the complete interface with a new `render_iui` call and stable block ids.",
+  "The DSH host renders the tool result inline as one card. Call `render_iui` exactly once per turn. Calling it again in the same turn stacks duplicate cards in the DSH host, so one call then brief text is the whole answer.",
+  "Use at most 3 blocks in one DSH answer. Put the main content first and any form last. Do not use the `ask` op in DSH; put choices in a form block instead.",
+  "Suggestion chips and form CTAs arrive as normal user text. Declared action results arrive as context reminders. Tab, step, and calendar selections stay in the UI and are not sent to you; do not treat a missing selection message as a missing answer.",
   "Only propose actions declared in the host capability manifest. The host confirms every reversible action before sending it back to the session; never invent an action or describe an irreversible operation.",
   "A request for an interface, dashboard, comparison, plan, chart, form, itinerary, or interactive tool is answered by calling `render_iui` immediately. Do not call `working_directory`, `read`, `glob`, `grep`, shell, or other tools first; they are unnecessary for a self-contained interface answer.",
   "Host runtime-context and time-context messages are metadata, not user requests. Ignore their contents when deciding what to answer; the last actual human message is the task.",
-  "Every `render_iui` call replaces the previous interface. When the user interacts, resend the complete interface with the same block ids, including unchanged blocks. Never send patch or delta ops such as `{\"t\":\"set\"}`.",
+  "Every `render_iui` call replaces the previous interface. When the user interacts through a declared action, resend the complete interface with the same block ids, including unchanged blocks. Never send patch or delta ops such as `{\"t\":\"set\"}`.",
 ].join(" ");
 
 export function buildDshSystemPrompt(compact: boolean): string {
@@ -171,7 +173,12 @@ export function apply(ctx: Context): void {
               },
             ];
           }
-          return [{ type: "text", text: `Rendered ${count} IUI op(s) in ${mode}.` }];
+          return [
+            {
+              type: "text",
+              text: `Rendered ${count} IUI op(s) in ${mode}. The interface is now visible to the user. Do not call render_iui again unless the user asks for a change.`,
+            },
+          ];
         },
         presentationMeta(_args: unknown, value: IuiToolValue) {
           return value;

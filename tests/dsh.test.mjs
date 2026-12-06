@@ -8,6 +8,7 @@ import {
   applyOfflineQueue,
   createDshDayPlanHost,
   createMemoryDayPlanStorage,
+  dshForwardBlockEvent,
   installPassLifecycleCleanup,
   isSignedOutAccountState,
 } from "../packages/dsh/lib/index.js";
@@ -285,4 +286,14 @@ test("DSH tells the model to resend a complete interface after an empty or inval
   assert.match(text, /No interface was rendered/);
   assert.match(text, /Resend the complete interface/);
   assert.match(text, /do not send patch or delta ops/);
+});
+
+test("desktop fix: local view events stay local, manifest actions forward", () => {
+  assert.equal(dshForwardBlockEvent("select"), false);
+  assert.equal(dshForwardBlockEvent("step"), false);
+  assert.equal(dshForwardBlockEvent("view"), false);
+  assert.equal(dshForwardBlockEvent("filter"), false);
+  assert.equal(dshForwardBlockEvent("complete_task"), true);
+  assert.equal(dshForwardBlockEvent("refresh"), true);
+  assert.equal(dshForwardBlockEvent("save_note"), true);
 });

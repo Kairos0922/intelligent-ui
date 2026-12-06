@@ -6,9 +6,8 @@ import {
   type IuiHost,
 } from "@intelligent-ui/adapter";
 import type { DayPlanHost, Op } from "@intelligent-ui/core";
-import { formatIuiAction } from "@intelligent-ui/core/agent";
 import coreCss from "@intelligent-ui/core/styles.css?raw";
-import { DSH_MANIFEST, dshAction } from "./manifest.js";
+import { DSH_MANIFEST, dshAction, dshForwardBlockEvent } from "./manifest.js";
 import { createDshDayPlanHost } from "./day-plan.js";
 import { createDshPassHost, type DshPassHost } from "./pass.js";
 import {
@@ -33,6 +32,14 @@ type EventContext = Context & {
 
 const TOOL_NAME = "render_iui";
 const STYLE_ID = "iui-dsh-styles";
+
+/**
+ * Latest card per session (desktop fix, 2026-12-07). The desktop host
+ * renders one toolview per call, so repeated render_iui calls stack
+ * duplicate cards. The client keeps only the newest mount per session
+ * visible and destroys the previous host.
+ */
+const latestBySession = new Map<string, { root: HTMLElement; destroy: () => void }>();
 
 let sharedPassHost: DshPassHost | null = null;
 let sharedPassActions: PassActionRunner | null = null;
@@ -160,6 +167,10 @@ const VIEW_CSS = `
   font-size: 12px;
   line-height: 1.5;
 }
+.iui-dsh-tool .iui-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
 `;
 
 /** Core CSS is written for a standalone page; scope its root tokens to the view. */
@@ -247,6 +258,7 @@ function createToolView(ctx: Context) {
         scroll: "none",
         animate: true,
         capabilities: DSH_MANIFEST,
+        actionPolicy: (event) => dshForwardBlockEvent(event.name),
         passHost: getPassHost(),
         taskFreshness: (taskId: string) => getDayPlanHost().taskFreshness?.(taskId),
         onAction: async (action) => {
@@ -356,19 +368,14 @@ function createToolView(ctx: Context) {
                 window.localStorage.setItem(key, JSON.stringify(notes));
               }
             }
-            // DSH teaches the model that every interaction arrives as an
-            // `[iui-action]` envelope, including suggestion chips and form
-            // CTAs, so keep prompts structured instead of sending raw text.
+            // Prompt choices (chips, form CTAs) are real user intent: send
+            // them as plain user text. Block actions travel as a context
+            // reminder so the raw envelope never renders as a user bubble
+            // (desktop fix, 2026-12-07: the transcript showed the JSON).
             const text =
               action.kind === "prompt"
-                ? formatIuiAction({
-                    action: "prompt",
-                    ...(action.answerId === undefined
-                      ? {}
-                      : { answerId: action.answerId }),
-                    payload: { text: action.text },
-                  })
-                : formatIuiActionMessage(action);
+                ? action.text
+                : `<system-reminder>\n${formatIuiActionMessage(action)}\n</system-reminder>`;
             const binding = ctx.sessions.binding(props.sessionId);
             if (!binding) throw new Error("This session is no longer available.");
             const result = await binding.session.prompt([{ type: "text", text }], "queue");
@@ -382,6 +389,13 @@ function createToolView(ctx: Context) {
         },
       });
       hostRef.current = host;
+      const wrapper = container.parentElement ?? container;
+      const previous = latestBySession.get(props.sessionId);
+      if (previous && previous.root !== wrapper) {
+        previous.root.style.display = "none";
+        try { previous.destroy(); } catch { /* already destroyed */ }
+      }
+      latestBySession.set(props.sessionId, { root: wrapper, destroy: () => host.destroy() });
       const syncTheme = () => host.ui.setTheme("inherit");
       syncTheme();
       const observer = new MutationObserver(syncTheme);
@@ -393,6 +407,9 @@ function createToolView(ctx: Context) {
       if (document.body) observer.observe(document.body, options);
       return () => {
         observer.disconnect();
+        if (latestBySession.get(props.sessionId)?.root === wrapper) {
+          latestBySession.delete(props.sessionId);
+        }
         host.destroy();
         hostRef.current = null;
       };
