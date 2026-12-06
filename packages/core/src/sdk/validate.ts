@@ -815,6 +815,15 @@ export function validateOp(input: unknown, options: ValidateOptions = {}): Valid
       op = { t: "set", id, path, v };
       break;
     }
+    case "del": {
+      const id = str(input.id, 100);
+      if (!id) {
+        issue(issues, "$", "del requires id");
+        break;
+      }
+      op = { t: "del", id };
+      break;
+    }
     case "ask": {
       const v = strArray(input.v, 6, 120);
       if (!v || v.length === 0) {

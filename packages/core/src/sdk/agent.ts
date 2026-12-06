@@ -249,6 +249,66 @@ export function opsFromToolCall(
   return { ops: result.ops, issues: result.issues };
 }
 
+function strField(props: Record<string, unknown>, key: string): string {
+  const v = props[key];
+  return typeof v === "string" ? v : "";
+}
+
+function compMarkdownFallback(type: string, props: Record<string, unknown>): string {
+  const title = strField(props, "title") || strField(props, "heading") || strField(props, "label");
+  const head = title ? `**${title}**` : "";
+  const lines: string[] = [];
+  if (type === "chart" && Array.isArray(props.series)) {
+    for (const s of props.series as Array<Record<string, unknown>>) {
+      const name = typeof s?.name === "string" ? s.name : "Series";
+      const values = Array.isArray(s?.values) ? (s.values as unknown[]).map(String).join(", ") : "";
+      if (values) lines.push(`- ${name}: ${values}`);
+    }
+  } else if (
+    (type === "checklist" || type === "packing") &&
+    Array.isArray(props.items)
+  ) {
+    for (const item of props.items as Array<Record<string, unknown>>) {
+      const label =
+        (typeof item?.label === "string" && item.label) ||
+        (typeof item?.text === "string" && item.text) ||
+        (typeof item?.title === "string" && item.title) ||
+        "";
+      if (label) lines.push(`- [${item.done ? "x" : " "}] ${label}`);
+    }
+  } else if (type === "formula") {
+    const expression = strField(props, "expression");
+    if (expression) lines.push(expression);
+    const result = strField(props, "result");
+    if (result) lines.push(`Result: ${result}`);
+    const assumptions = Array.isArray(props.assumptions) ? (props.assumptions as unknown[]) : [];
+    for (const item of assumptions) {
+      if (typeof item === "string" && item) lines.push(`- Assumption: ${item}`);
+    }
+  } else if (type === "code") {
+    const code = strField(props, "code");
+    if (code) lines.push("```\n" + code + "\n```");
+  } else if (type === "taskList") {
+    const payload = (props.payload ?? props) as Record<string, unknown>;
+    const tasks = Array.isArray(payload.tasks) ? (payload.tasks as Array<Record<string, unknown>>) : [];
+    for (const t of tasks) {
+      const tTitle = typeof t?.title === "string" ? t.title : "";
+      if (tTitle) lines.push(`- [${t.status === "done" ? "x" : " "}] ${tTitle}`);
+    }
+  } else if (type === "calculator") {
+    const rows = Array.isArray(props.rows) ? (props.rows as Array<Record<string, unknown>>) : [];
+    for (const r of rows) {
+      const name = typeof r?.name === "string" ? r.name : "";
+      const per = r?.per;
+      if (name && typeof per === "number") lines.push(`- ${name}: ${per} each`);
+    }
+  }
+  const body = strField(props, "body") || strField(props, "caption") || strField(props, "note");
+  const parts = [head, body, ...lines].filter(Boolean);
+  const marker = `> [Interactive ${type}${title && type !== "chart" ? `: ${title}` : ""}]`;
+  return parts.length && lines.length ? `${marker}\n\n${parts.join("\n")}` : parts.length ? `${marker}\n\n${parts.join("\n")}` : marker;
+}
+
 /**
  * Best-effort plain-Markdown fallback for a completed op list. Hosts that
  * cannot render interactive components (CLI, plain chat, logs) can still show
@@ -256,6 +316,7 @@ export function opsFromToolCall(
  */
 export function opsToMarkdown(ops: Op[], options: { components?: boolean } = {}): string {
   const out: string[] = [];
+  const deletedIds = new Set(ops.filter((o) => o.t === "del").map((o) => (o as { id: string }).id));
   let prose = "";
   let heading: 0 | 2 | 3 | 4 = 0;
 
@@ -281,12 +342,8 @@ export function opsToMarkdown(ops: Op[], options: { components?: boolean } = {})
       out.push(`| ${head.join(" | ")} |\n| ${head.map(() => "---").join(" | ")} |\n${rows.map((row) => `| ${row.join(" | ")} |`).join("\n")}`);
     } else if (op.t === "comp") {
       flush();
-      if (options.components !== false) {
-        const title =
-          (typeof op.props?.title === "string" && op.props.title) ||
-          (typeof op.props?.heading === "string" && op.props.heading) ||
-          "";
-        out.push(`> [Interactive ${op.type}${title ? `: ${title}` : ""}]`);
+      if (options.components !== false && !deletedIds.has(op.id)) {
+        out.push(compMarkdownFallback(op.type, (op.props ?? {}) as Record<string, unknown>));
       }
     } else if (op.t === "ask") {
       flush();
@@ -529,6 +586,12 @@ export interface PromptOptions {
   capabilities?: HostCapabilityManifest;
   /** Teach the `answer` op and slots. Defaults to true when a manifest exists. */
   answerEnvelope?: boolean;
+  /**
+   * Compact prompt (P9-05): catalog lists type + title only, the example
+   * and the actions section shrink to a few lines. Default prompt stays
+   * full for hosts whose measured coverage depends on prop detail.
+   */
+  compact?: boolean;
 }
 
 /** Demo-only blocks are fixed recreations, not general-purpose components. */
@@ -565,7 +628,7 @@ export interface IuiToolParameters {
           t: {
             type: "string";
             enum: Array<
-              "model" | "p" | "md" | "table" | "comp" | "set" | "ask" | "answer" | "done"
+              "model" | "p" | "md" | "table" | "comp" | "set" | "del" | "ask" | "answer" | "done"
             >;
           };
           type: { type: "string"; enum?: string[] };
@@ -579,7 +642,7 @@ export interface IuiToolParameters {
   additionalProperties: false;
 }
 
-const BASE_OPS = ["model", "p", "md", "table", "comp", "set", "ask", "done"] as const;
+const BASE_OPS = ["model", "p", "md", "table", "comp", "set", "del", "ask", "done"] as const;
 
 function buildParameters(blockTypes: string[], answerEnvelope = false): IuiToolParameters {
   const ops = answerEnvelope ? [...BASE_OPS, "answer"] : [...BASE_OPS];
@@ -597,7 +660,7 @@ function buildParameters(blockTypes: string[], answerEnvelope = false): IuiToolP
             t: {
               type: "string",
               enum: ops as Array<
-                "model" | "p" | "md" | "table" | "comp" | "set" | "ask" | "answer" | "done"
+                "model" | "p" | "md" | "table" | "comp" | "set" | "del" | "ask" | "answer" | "done"
               >,
             },
             type: blockTypes.length
@@ -619,6 +682,7 @@ const BASE_WIRE_FORMAT = `- {"t":"p","lvl":0|2|3|4,"id":"…"} — start a parag
 - {"t":"table","head":["…"],"rows":[["…"]],"id":"…"} — render a table. Every row must have the same number of cells as the header.
 - {"t":"comp","id":"c1","type":"<block type>","props":{…}} — mount a catalog block.
 - {"t":"set","id":"c1","path":"value","v":…} — patch a mounted component (only for blocks that expose a state path).
+- {"t":"del","id":"c1"} — remove a mounted component from the answer.
 - {"t":"ask","v":["suggestion","suggestion"]} — follow-up suggestion chips (1–6).
 - {"t":"done"} — finish the answer.`;
 
@@ -732,17 +796,37 @@ This is an interaction with UI you rendered, not an ordinary chat request. Treat
 ${declared}${proposal}`;
 }
 
+function compactCatalog(blocks: BlockSpec[]): string {
+  return blocks.map((b) => `- ${b.type} — ${b.title}`).join("\n");
+}
+
+const COMPACT_EXAMPLE = `Example: {"t":"p","lvl":0} {"t":"md","v":"Short intro."} {"t":"comp","id":"c1","type":"card","props":{"title":"T","body":"B"}} {"t":"done"}`;
+
+function compactActionsSection(): string {
+  return `## UI actions
+
+User messages starting with \`[iui-action]\` are UI interactions, not chat requests. Resend the complete answer with the same block ids and the chosen value applied. Never emit patch ops.`;
+}
+
 /** System-prompt fragment that teaches a model the IUI contract. */
 export function iuiSystemPrompt(options: PromptOptions = {}): string {
   const product = options.productName ?? "the assistant";
   const mode = options.mode ?? "fence";
   const toolName = toolNameOf(options);
   const blocks = selectPromptBlocks(options);
-  const catalog = catalogPrompt({ include: blocks.map((b) => b.type) });
+  const catalog = options.compact
+    ? compactCatalog(blocks)
+    : catalogPrompt({ include: blocks.map((b) => b.type) });
   const count = blocks.length;
   const typeWord = count === 1 ? "type" : "types";
   const answerEnvelope = envelopeEnabled(options);
-  const example = mode === "tool" ? toolExample(toolName) : mode === "both" ? `${toolExample(toolName)}\n\nFallback if the tool is unavailable:\n\n${FENCE_EXAMPLE}` : FENCE_EXAMPLE;
+  const example = options.compact
+    ? COMPACT_EXAMPLE
+    : mode === "tool"
+      ? toolExample(toolName)
+      : mode === "both"
+        ? `${toolExample(toolName)}\n\nFallback if the tool is unavailable:\n\n${FENCE_EXAMPLE}`
+        : FENCE_EXAMPLE;
 
   return `# Intelligent UI
 
@@ -750,7 +834,7 @@ ${usageSection(mode, toolName, product)}
 
 ${wireSection(mode, answerEnvelope)}
 
-${actionsSection(options.capabilities, answerEnvelope)}
+${options.compact ? compactActionsSection() : actionsSection(options.capabilities, answerEnvelope)}
 
 ## Block catalog (${count} ${typeWord})
 
@@ -766,6 +850,9 @@ ${options.extraRules ? `## Host rules\n\n${options.extraRules}\n` : ""}`;
 }
 
 export const IUI_SYSTEM_PROMPT = iuiSystemPrompt();
+
+/** Compact prompt variant (P9-05): measured against the 13,141-char default. */
+export const IUI_SYSTEM_PROMPT_COMPACT = iuiSystemPrompt({ compact: true });
 
 export interface ToolOptions extends PromptOptions {
   /** Tool name (default: render_iui). */
@@ -793,6 +880,26 @@ ${wireFormat(envelopeEnabled(options))}
 Rules: put prose in \`md\` ops; use at most 6 components; give every component a unique id; use https image URLs; end with {"t":"done"}; never invent block types. After the user interacts, the host sends a message beginning with \`[iui-action]\`; resend the complete interface with all blocks and the same ids, including unchanged blocks. Never send a patch or delta op such as {"t":"set"}.${catalogText}`;
 }
 
+/**
+ * Self-healing guidance (P9-06): turn validation issues into a retry
+ * prompt the model can act on. Hosts send this back after a rejected
+ * render so the next attempt fixes the named problems and resends the
+ * complete op list. Users never see the rejected attempt.
+ */
+export function repairPromptForIssues(
+  issues: ValidationIssue[],
+  options: { blocks?: Iterable<string> } = {},
+): string {
+  const types = [...(options.blocks ?? selectPromptBlocks().map((b) => b.type))];
+  const lines = (issues ?? []).slice(0, 12).map((issue) => `- ${issue.path}: ${issue.message}`);
+  return [
+    "Your previous UI render was rejected by validation. Fix exactly these problems and resend the complete op list:",
+    ...lines,
+    `Valid block types: ${types.join(", ")}.`,
+    "Rules: every comp op needs a unique id and a catalog type; every table row must match the header length; props must match the block catalog; end with {\"t\":\"done\"}. Do not explain the errors to the user.",
+  ].join("\n");
+}
+
 /** Function/tool definition for non-streaming tool calls. */
 export function iuiTool(options: ToolOptions = {}) {
   const blocks = selectPromptBlocks(options);
@@ -811,6 +918,29 @@ export function iuiParameters(options: PromptOptions = {}) {
   return buildParameters(selectPromptBlocks(options).map((b) => b.type), envelopeEnabled(options));
 }
 
+export {
+  buildReceipt,
+  createGrant,
+  createMemoryGrantStore,
+  describeGrantScope,
+  findCoveringGrant,
+  grantCovers,
+} from "../iui/grants";
+export { evaluateProactive } from "../iui/proactive";
+export type {
+  ProactiveCandidate,
+  ProactiveDecision,
+  ProactiveEvaluation,
+  ProactiveTrigger,
+} from "../iui/proactive";
+export type {
+  GrantQuery,
+  GrantScope,
+  GrantSource,
+  ReceiptEntry,
+  ScopeGrant,
+  ScopeGrantStore,
+} from "../iui/grants";
 export { ActionRuntime, ActionRuntimeError, createActionRuntime, errorFor } from "../iui/action-machine";
 export type { ActionRuntimeOptions, AuditVerification, ProposalResult } from "../iui/action-machine";
 export {
@@ -858,5 +988,11 @@ export type {
   SurfaceRef,
   Verification,
 } from "../iui/contracts";
+export { compileExpressLines, expressToOps } from "./express";
+export type { ExpressComponent, ExpressProgram } from "./express";
+export { A2UI_CATALOG_PACKS, a2uiDeleteSurface, opsToA2uiMessages, packCatalogId } from "./a2ui";
+export type { A2uiCatalogPackName, A2uiExportOptions, A2uiMessage } from "./a2ui";
+export { actionToAguiResume, aguiInterruptEvent, opsToAguiEvents, parseAguiResume } from "./agui";
+export type { AguiEvent, AguiRunOptions } from "./agui";
 export { createI18n, formatCurrency, formatDate, formatNumber, resolveLocaleContext, translate } from "../iui/i18n";
 export type { I18n, LocaleContext, ResolvedLocaleContext } from "../iui/i18n";

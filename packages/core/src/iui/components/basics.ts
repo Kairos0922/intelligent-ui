@@ -6,8 +6,23 @@ import { enlargeButton } from "./lightbox";
 
 let blockSeq = 0;
 
-function imgEl(im: { src: string; alt?: string }): HTMLImageElement {
-  return h("img", { src: im.src, alt: im.alt ?? "", loading: "lazy" });
+/** Hostname for a remote http(s) image source, else null (P9-09). */
+export function sourceHost(src: string): string | null {
+  if (!/^https?:\/\//i.test(src)) return null;
+  try {
+    return new URL(src).hostname || null;
+  } catch {
+    return null;
+  }
+}
+
+function imgEl(im: { src: string; alt?: string }): HTMLElement {
+  const img = h("img", { src: im.src, alt: im.alt ?? "", loading: "lazy" });
+  const host = sourceHost(im.src);
+  if (!host) return img;
+  const wrap = h("span", { class: "iui-imgwrap", "data-iui-source": host });
+  wrap.append(img, h("span", { class: "iui-source-chip", text: host }));
+  return wrap;
 }
 
 function blockKey(el: HTMLElement): string {
@@ -115,7 +130,7 @@ defineBlock(
   "figure",
   (el, props: { img: string; alt?: string; ratio?: string; caption?: string }) => {
     const fig = h("figure", { class: "iui-figure" });
-    const im = h("img", { src: props.img, alt: props.alt ?? "", loading: "lazy" });
+    const im = imgEl({ src: props.img, alt: props.alt ?? "" });
     if (props.ratio) im.style.aspectRatio = props.ratio;
     fig.append(im);
     if (props.caption) fig.append(h("figcaption", { class: "iui-muted", text: props.caption }));

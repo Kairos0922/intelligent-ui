@@ -1,3 +1,4 @@
+import { buildReceipt, findCoveringGrant, type GrantQuery } from "./grants";
 import {
   canonicalJson,
   findAction,
@@ -46,6 +47,8 @@ export interface ActionRuntimeOptions {
     descriptor: ActionDescriptor,
   ) => AuthorizationDecision | Promise<AuthorizationDecision>;
   auditSink?: (event: AuditEvent) => void;
+  /** Standing-grant store (P9-15). Covering grants authorize without a prompt. */
+  grants?: import("./grants").ScopeGrantStore;
   /** Defaults: 24h retention, 1h reconciliation window, 1h retry window, 10m intent TTL. */
   idempotencyRetentionMs?: number;
   reconciliationWindowMs?: number;
@@ -134,6 +137,8 @@ export class ActionRuntime {
     { operationId: string; action: string; argsHash: string; createdAt: string }
   >();
   private audits: AuditEvent[] = [];
+  private grantsUsedCount = 0;
+  private reaskCount = 0;
   private operationSeq = 0;
   private auditSeq = 0;
   private idempotencyRetentionMs: number;
@@ -306,6 +311,17 @@ export class ActionRuntime {
     if (!descriptor || !isP0Risk(descriptor.risk)) {
       return this.reject(operationId, "permission_denied", "The host no longer allows this action");
     }
+    // P9-15: a covering standing grant authorizes without a prompt.
+    // Amounts and task ids come from action args by convention.
+    const hit = findCoveringGrant(this.options.grants, this.grantQueryFor(stored.intent));
+    if (hit) {
+      if (hit.scope === "once") this.options.grants?.consumeOnce(hit.id, this.now());
+      this.grantsUsedCount++;
+      return this.applyAndReturn(operationId, "authorize", {
+        policy: "grant",
+        policyVersion: hit.id,
+      });
+    }
     if (descriptor.requiresConfirmation) {
       return this.applyAndReturn(operationId, "request_confirmation", {
         policy: "manifest",
@@ -334,7 +350,32 @@ export class ActionRuntime {
   }
 
   async requestConfirmation(operationId: string): Promise<ActionState> {
+    const stored = this.require(operationId);
+    if (findCoveringGrant(this.options.grants, this.grantQueryFor(stored.intent))) {
+      this.reaskCount++;
+    }
     return this.applyAndReturn(operationId, "request_confirmation", { policy: "host" });
+  }
+
+  /** Grant usage counters (P9-15): reasks count prompts sent despite cover. */
+  grantStats(): { grantsUsed: number; reasks: number } {
+    return { grantsUsed: this.grantsUsedCount, reasks: this.reaskCount };
+  }
+
+  /** User-facing receipt of finished operations (P9-15). */
+  receipts() {
+    return buildReceipt(this.audits);
+  }
+
+  private grantQueryFor(intent: ActionIntent): GrantQuery {
+    const args = (intent.args ?? {}) as Record<string, unknown>;
+    return {
+      actionName: intent.name,
+      taskId: typeof args.taskId === "string" ? args.taskId : undefined,
+      amount: typeof args.amount === "number" ? args.amount : undefined,
+      currency: typeof args.currency === "string" ? args.currency : undefined,
+      at: this.now(),
+    };
   }
 
   async authorize(
@@ -631,6 +672,12 @@ export class ActionRuntime {
               ? { result: "unknown" as const }
               : {}),
       ...(stored.state.error ? { errorCode: stored.state.error.code } : {}),
+      ...(stored.state.authorization
+        ? {
+            policyVersion: stored.state.authorization.policyVersion,
+            decision: stored.state.authorization.decision,
+          }
+        : {}),
     });
     return clone(stored.state);
   }

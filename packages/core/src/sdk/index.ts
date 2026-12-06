@@ -51,6 +51,8 @@ export type IuiEvent =
 
 export type IuiAnswerAction = Extract<IuiEvent, { type: "action" }>;
 
+export type VisualDensity = "rich" | "simple" | "text";
+
 export interface IntelligentUIOptions {
   container: HTMLElement;
   /** colour scheme: follow the host (`auto`), force light/dark, or inherit CSS */
@@ -69,6 +71,12 @@ export interface IntelligentUIOptions {
   scroll?: "container" | "window" | "none";
   /** entry animation for blocks (default true; reduced-motion always disables) */
   animate?: boolean;
+  /**
+   * Visual density (P9-10): `rich` mounts every block, `simple` replaces
+   * photo/media blocks with a text line and disables entry animation,
+   * `text` replaces every block with a text fallback line. Default `rich`.
+   */
+  visualDensity?: VisualDensity;
   /** validate + sanitize model output at the compiler boundary (default true) */
   sanitize?: boolean;
   /** accessible label for the answer log */
@@ -87,6 +95,11 @@ export interface IntelligentUIOptions {
   passHost?: import("../iui/pass").PassHost;
   /** host-owned freshness per day plan task; stale marks row and conclusion */
   taskFreshness?: (taskId: string) => "live" | "stale" | "unknown" | undefined;
+  /**
+   * Storage disclosure shown on blocks (P9-13), e.g. "Saved on this
+   * device until you sign out". Omit when nothing is persisted.
+   */
+  persistenceNote?: string;
   /** suggestion chip / form CTA clicked */
   onPrompt?: (prompt: string, ui: IntelligentUI) => void;
   /** an answer action button was activated after host-side confirmation */
@@ -174,6 +187,7 @@ class AnswerImpl implements Answer {
         ui.emit({ type: "validation", answerId: id, issues: [{ path, message }] }),
       onError: (error, phase) => ui.reportError(id, phase, error),
       capabilities: ui.capabilities(),
+      visualDensity: ui.visualDensity(),
       onAction: (action, actionId) => ui.emitAnswerAction(id, action, actionId),
     });
     ui.emit({ type: "answer-start", answerId: id });
@@ -453,6 +467,11 @@ class IntelligentUIInternal implements IntelligentUI {
   }
 
   /** @internal */
+  visualDensity(): VisualDensity {
+    return this.opts.visualDensity ?? "rich";
+  }
+
+  /** @internal */
   emitAnswerAction(answerId: string, action: ProposedAction, actionId: string) {
     const event = {
       type: "action" as const,
@@ -541,6 +560,7 @@ class IntelligentUIInternal implements IntelligentUI {
       capabilities: this.opts.capabilities,
       passHost: this.opts.passHost,
       taskFreshness: this.opts.taskFreshness,
+      persistenceNote: this.opts.persistenceNote,
       scrollToBottom: () => this.scheduleScroll(),
       onPrompt: (prompt) => {
         this.emit({ type: "prompt", answerId, prompt });

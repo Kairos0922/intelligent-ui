@@ -925,6 +925,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
           ),
           "1–8 steps",
         ),
+        assumptions: arr(s("One assumption the result depends on, e.g. \"5% annual return, before tax\""), "Up to 6 assumptions, shown with the result"),
         note: s("Optional caveat or assumption"),
       },
     },

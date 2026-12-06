@@ -39,6 +39,14 @@
       "types": "./dist-lib/types/sdk/agent.d.ts",
       "import": "./dist-lib/agent.js"
     },
+    "./a2ui": {
+      "types": "./dist-lib/types/sdk/a2ui-entry.d.ts",
+      "import": "./dist-lib/a2ui.js"
+    },
+    "./agui": {
+      "types": "./dist-lib/types/sdk/agui-entry.d.ts",
+      "import": "./dist-lib/agui.js"
+    },
     "./styles.css": "./dist-lib/intelligent-ui.css",
     "./package.json": "./package.json"
   },

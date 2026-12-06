@@ -7,6 +7,7 @@ export type Op =
   | { t: "table"; head: string[]; rows: string[][]; id?: string }
   | { t: "comp"; id: string; type: string; props?: Record<string, unknown> }
   | { t: "set"; id: string; path: string; v: unknown }
+  | { t: "del"; id: string }
   | { t: "ask"; v: string[] }
   | AnswerOp
   | { t: "done" };
@@ -50,6 +51,7 @@ export const SET = (id: string, path: string, v: unknown): Op => ({
   path,
   v,
 });
+export const DEL = (id: string): Op => ({ t: "del", id });
 export const ASK = (v: string[]): Op => ({ t: "ask", v });
 export const ANSWER = (answer: AnswerOp): Op => ({ ...answer });
 export const DONE: Op = { t: "done" };

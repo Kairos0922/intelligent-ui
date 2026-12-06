@@ -6,13 +6,21 @@
  * file exceeds its recorded budget. Run after `npm run build`.
  * Budgets are set at roughly 115 percent of the 2026-12-06
  * minified baseline. Raise a budget only with a recorded reason.
+ *
+ * 2026-12-06 (Phase 9): agent budget raised 9216 -> 11264 because the
+ * agent entry now includes the AG-UI adapter, A2UI exporter, compact
+ * line compiler, grants, and proactive modules. Narrow ./a2ui and
+ * ./agui entries (raw about 4 KB each) got their own budgets so hosts
+ * can ship adapters without the full agent contract.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 const targets = [
   { path: "packages/core/dist-lib/index.js", budget: 33792 },
-  { path: "packages/core/dist-lib/agent.js", budget: 9216 },
+  { path: "packages/core/dist-lib/agent.js", budget: 11264 },
+  { path: "packages/core/dist-lib/a2ui.js", budget: 4096 },
+  { path: "packages/core/dist-lib/agui.js", budget: 4096 },
   { path: "packages/core/dist-lib/intelligent-ui.css", budget: 11264 },
   { path: "packages/adapter/dist/index.js", budget: 2048 },
   { path: "packages/react/dist/index.js", budget: 2048 },

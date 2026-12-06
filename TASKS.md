@@ -140,6 +140,38 @@ The north star is the Personal Agent scenario and the Day plan loop.
 | P8-07 | Tag the release and update generated install docs | Release check passes and docs check passes | blocked | blocked pending publish version decision at P8-04, no new tag created, 2026-12-06 |
 | P8-08 | Write the final scorecard against baselines | Every number traces to a script output | done | FINAL-SCORECARD.md in experiments/ablation with before and after metrics, 2026-12-06 |
 
+## Phase 9 Mainline Alignment (Items 1-22)
+
+Source plan: specs/OPTIMIZATION-ITEMS-VALUE-GAINS-2026-12-06.md.
+Rule: one task at a time. A task goes to done only after its gate passes.
+Real-host rows that need an external account stay blocked with the reason named.
+
+| ID | Task | Validation gate | Status | Evidence |
+|---|---|---|---|---|
+| P9-01 | A2UI mapping probe for all 33 blocks | Mapping script exits 0, covers 33 types, prints loss classes | done | node scripts/a2ui-mapping.mjs exit 0, 33 blocks basic 2 extension 6 composite 16 custom 9, specs/A2UI-MAPPING.md written, 2026-12-06 |
+| P9-02 | AG-UI event adapter in core agent entry | Build and typecheck exit 0, ag-ui tests pass | done | agui.ts opsToAguiEvents plus interrupt/resume, build and core typecheck exit 0, tests/agui.test.mjs 2 pass, 2026-12-06 |
+| P9-03 | A2UI message exporter from ops | Build exits 0, exporter tests pass on table, form, and card samples | done | a2ui.ts opsToA2uiMessages plus deleteSurface, tests/a2ui.test.mjs 3 pass with agui 5 total, build and typecheck exit 0, 2026-12-06 |
+| P9-04 | Compact line format compiler to ops | Compiler tests pass, sample sizes at or under research baselines | done | express.ts compileExpressLines plus expressToOps, tests/express.test.mjs 4 pass, fixed data-path lhs bug, samples table 351 and calc 294 baselines held, 2026-12-06 |
+| P9-05 | Prompt diet with presets and generated guide | Default prompt under 5000 chars, scenario fixture still passes | done | compact prompt option plus IUI_SYSTEM_PROMPT_COMPACT 3263 chars vs full 13141, tests/prompt-compact.test.mjs 3 pass, fixture bench exit 0, full prompt unchanged, 2026-12-06 |
+| P9-06 | Self-healing validation loop guidance | Repair guidance tests pass for unknown block and bad props | done | repairPromptForIssues exported, tests/repair.test.mjs 2 pass, unknown block and bad table produce guidance, 2026-12-06 |
+| P9-07 | Streaming layout reserve and text-first rule | Playwright or unit tests show reserved space and standalone text | done | compiler reserves min-height per block type with data-iui-reserve, tests/reserve.spec.ts 1 pass, standalone md text visible before chart, 2026-12-06 |
+| P9-08 | Deterministic numbers, assumptions, export in tools | Calculator and formula tests show computed values and assumptions | done | formula assumptions prop in catalog plus component render with data-iui-assumptions, tests/tools.spec.ts 2 pass (calculator code-computes 1.0L to 1.5L on plus), 2026-12-06 |
+| P9-09 | Source label on remote media | Tests show domain chip on remote images and none on generated ones | done | imgEl wraps remote http images with hostname chip data-iui-source, figure uses it, CSS chip added, tests/source.spec.ts 2 pass, data URI gets no chip, 2026-12-06 |
+| P9-10 | Visual density modes rich, simple, text | Runtime tests pass for all three modes | done | visualDensity option rich/simple/text in runtime and compiler, media fallback in simple, all-block fallback in text, tests/density.spec.ts 3 pass, 2026-12-06 |
+| P9-11 | Text fallback completeness for every block | Catalog fallback test passes for all 33 types | done | opsToMarkdown gains data-bearing fallbacks for chart, checklist, packing, code, taskList, calculator, tests/fallback.test.mjs 2 pass over all 33 types, 2026-12-06 |
+| P9-12 | Surface targeting beyond the chat bubble | Exporter tests show named-area targets | done | A2UI metadata target plus AG-UI surfaceTarget on tool args, tests/a2ui+agui 6 pass including page:hero named area, 2026-12-06 |
+| P9-13 | Input preservation and persistence disclosure | Tests show typed values survive updates and disclosure renders | done | registry captures and restores live inputs across remount, persistenceNote option renders disclosure, tests/preserve.spec.ts 2 pass, 2026-12-06 |
+| P9-14 | In-place update and surface deletion export | Exporter tests show update and delete messages | done | del op across protocol, validator, compiler, prompt enum, markdown fallback, AG-UI remove delta, A2UI updateComponents, a2ui/fallback/agui unit tests and tests/del.spec.ts pass, 2026-12-06 |
+| P9-15 | Scoped grant lifecycle with four tiers and receipts | Grant tests pass, re-ask count zero inside scope, receipt lists actions | done | grants.ts four scopes with risk notes, model-source creation rejected, runtime grant authorize plus reask counter plus receipts, audit now carries policyVersion, tests/grants.test.mjs 6 pass, 2026-12-06 |
+| P9-16 | Scoped proactive trigger model | Trigger tests pass, out-of-scope reads are zero | done | proactive.ts scoped trigger evaluation report/defer/suppress with quiet hours, tests/proactive.test.mjs 3 pass, 2026-12-06 |
+| P9-17 | Host matrix with local sims and honest blocked rows | Matrix doc exists, simulator suite passes, blocked rows name the account needed | done | specs/HOST-MATRIX.md written, conformance suite 12 pass, Claude/ChatGPT/DSH-rc3 rows blocked with named account needs, A2UI processor validation probe pass with jsdom render caveat, 2026-12-06 |
+| P9-18 | MCP Apps distribution app with official SDK | Simulator host renders the app, real-host rows stay blocked until probed | blocked | Browser simulator pass (tests/mcp-app-boot.spec.ts 1 pass) on the existing self-built MCP App helper. Official ext-apps SDK rebuild and Claude/ChatGPT real-host probe not done, needs host accounts, 2026-12-06 |
+| P9-19 | Domain catalog packs for day plan and data analysis | Pack manifest tests pass on the standard exporter | done | A2UI_CATALOG_PACKS dayPlan/dataAnalysis/travel with packCatalogId, exporter carries pack catalogId, tests/a2ui.test.mjs 5 pass, 2026-12-06 |
+| P9-20 | Narrow preset entry points and bundle budget | Bundle check passes with new entries recorded | done | ./a2ui and ./agui subpath entries built (gzip 1492 and 1255), agent budget raised 9216 to 11264 with reason recorded in check-bundle-size.mjs, bundle check passes, 2026-12-06 |
+| P9-21 | Six-question Intelligent UI benchmark suite | Fixture run passes with numeric assertions | done | tests/six-question.test.mjs 6 pass (trip, heatpump, billsplit 95.04/23.76 recomputed, savings 82,207 recomputed, compare, capital text-only), formula markdown fallback fixed to carry result and assumptions, 2026-12-06 |
+| P9-22 | Name and endorsement hygiene in docs | Docs check and doc-claims check pass | done | README trademarks now state non-affiliation with OpenAI and standards alignment, stale 135 test claim synced to 165 in README and SDK, docs check and doc-claims pass, 2026-12-06 |
+| P9-23 | Full regression after Phase 9 | Build, typecheck, unit tests, docs check, lint exit 0 | done | build exit 0, root typecheck exit 0, unit tests 170 pass 0 fail, lint exit 0, docs check and bundle check pass, doc-claims counter at 165 static tests (six-question loop generates 6 runtime tests), 2026-12-06 |
+
 ## Ledger Check
 
 Run this command after each status change to this file.

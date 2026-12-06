@@ -10,6 +10,12 @@ export interface Ctx {
   taskFreshness?: (
     taskId: string,
   ) => "live" | "stale" | "unknown" | undefined;
+  /**
+   * Host storage disclosure (P9-13). When set, each mounted block shows a
+   * one-line note with this text, e.g. "Saved on this device until you
+   * sign out", so saved state is never silent.
+   */
+  persistenceNote?: string;
   /** keep the conversation pinned to the newest content */
   scrollToBottom(): void;
   /** a follow-up suggestion was clicked (or a form CTA submitted) */
@@ -121,6 +127,49 @@ function patchPath(target: Record<string, unknown>, path: string, value: unknown
   return true;
 }
 
+interface InputSnapshot {
+  value: string;
+  checked: boolean;
+}
+
+/** Snapshot live form controls inside a block before a remount (P9-13). */
+function captureInputs(root: HTMLElement): Map<string, InputSnapshot> {
+  const saved = new Map<string, InputSnapshot>();
+  const controls = root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+    "input, textarea, select",
+  );
+  controls.forEach((control, index) => {
+    const key =
+      control.name ||
+      control.getAttribute("data-iui-preserve") ||
+      `idx-${index}`;
+    const input = control as HTMLInputElement;
+    saved.set(`${key}#${index}`, {
+      value: control.value,
+      checked: Boolean(input.checked),
+    });
+  });
+  return saved;
+}
+
+function restoreInputs(root: HTMLElement, saved: Map<string, InputSnapshot>) {
+  if (!saved.size) return;
+  const controls = root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+    "input, textarea, select",
+  );
+  controls.forEach((control, index) => {
+    const key =
+      control.name ||
+      control.getAttribute("data-iui-preserve") ||
+      `idx-${index}`;
+    const snapshot = saved.get(`${key}#${index}`);
+    if (!snapshot) return;
+    control.value = snapshot.value;
+    const input = control as HTMLInputElement;
+    if (input.type === "checkbox" || input.type === "radio") input.checked = snapshot.checked;
+  });
+}
+
 export function mountBlock(
   type: string,
   props: Record<string, any>,
@@ -144,8 +193,19 @@ export function mountBlock(
       }
     : ctx;
 
+  const appendDisclosure = () => {
+    const note = scoped.persistenceNote;
+    if (!note) return;
+    const div = document.createElement("div");
+    div.className = "iui-persistence-note iui-muted";
+    div.setAttribute("data-iui-persistence", "true");
+    div.textContent = note;
+    el.append(div);
+  };
+
   let currentProps = (clonePlain(props ?? {}) ?? {}) as Record<string, unknown>;
   let current = mount(el, currentProps, scoped) || {};
+  appendDisclosure();
   const api: BlockApi = {
     set(path, value) {
       if (current.set) {
@@ -154,10 +214,14 @@ export function mountBlock(
       }
       const next = clonePlain(currentProps) as Record<string, unknown>;
       if (!patchPath(next, path, value)) return;
+      // P9-13: a remount must not destroy what the user already typed.
+      const saved = captureInputs(el);
       current.finalize?.();
       currentProps = next;
       el.replaceChildren();
       current = mount(el, currentProps, scoped) || {};
+      restoreInputs(el, saved);
+      appendDisclosure();
     },
     finalize() {
       current.finalize?.();

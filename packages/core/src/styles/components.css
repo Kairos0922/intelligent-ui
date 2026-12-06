@@ -2119,6 +2119,34 @@ svg.iui-bike .callout text {
   margin-top: 6px;
 }
 
+.iui-imgwrap {
+  position: relative;
+  display: block;
+}
+
+.iui-imgwrap img {
+  width: 100%;
+  display: block;
+}
+
+.iui-source-chip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: 80%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--iui-bg, #fff);
+  color: var(--iui-text, #111);
+  border: 1px solid var(--iui-border-soft, #ddd);
+  opacity: 0.92;
+}
+
 .iui-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

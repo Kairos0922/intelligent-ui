@@ -225,7 +225,7 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 
 | Check | Result |
 |---|---|
-| Unit tests | 135 of 135 pass |
+| Unit tests | 165 of 165 pass |
 | Playwright host tests | 5 of 5 pass |
 | P0-1 pass-spike evidence | 41 of 41 checks pass with `npm run verify:spike` in CI |
 | SDK browser self-test | 30 of 30 pass |
@@ -287,3 +287,5 @@ The MIT grant does not cover the three demo blocks. The MIT grant also does not 
 ## Trademarks
 
 The MIT License does not give permission to use the Intelligent UI name or the `@intelligent-ui` npm scope to imply endorsement.
+
+Intelligent UI is the name of this project. It is not a product of OpenAI. ChatGPT and its Intelligent UI feature are products of OpenAI. This project is not affiliated with OpenAI and OpenAI does not endorse this project. The project follows the open AG-UI and A2UI standards so that any host can render the same answer surfaces.

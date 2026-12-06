@@ -487,6 +487,7 @@ defineBlock(
       unit?: string;
       vars?: FormulaVar[];
       steps?: FormulaStep[];
+      assumptions?: string[];
       note?: string;
     },
   ) => {
@@ -551,6 +552,19 @@ defineBlock(
         list.append(item);
       }
       section.append(list);
+    }
+
+    const assumptions = (Array.isArray(props.assumptions) ? props.assumptions : [])
+      .map((item) => text(item, 300))
+      .filter(Boolean)
+      .slice(0, 6);
+    if (assumptions.length) {
+      const box = h("div", { class: "iui-formula-assumptions", "data-iui-assumptions": "true" });
+      box.append(h("div", { class: "iui-eyebrow", text: "Assumptions" }));
+      const list = h("ul");
+      for (const item of assumptions) list.append(h("li", { text: item }));
+      box.append(list);
+      section.append(box);
     }
 
     const note = footnote(props.note);

@@ -25,6 +25,8 @@ export default defineConfig({
       entry: {
         index: "src/sdk/index.ts",
         agent: "src/sdk/agent.ts",
+        a2ui: "src/sdk/a2ui-entry.ts",
+        agui: "src/sdk/agui-entry.ts",
       },
       formats: ["es"],
       fileName: (_format, entry) => `${entry}.js`,

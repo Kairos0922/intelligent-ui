@@ -17,6 +17,29 @@ function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
+/** Reserved minimum heights (P9-07): blocks stream in without pushing
+ *  already-read text when imagery/charts settle. Falls back per type. */
+const RESERVE_PX: Record<string, number> = {
+  chart: 240,
+  map: 260,
+  calendar: 300,
+  collage: 210,
+  rtHero: 210,
+  strip: 180,
+  pair: 190,
+  figure: 220,
+  mediaRow: 180,
+  pass: 190,
+  taskList: 180,
+  dayList: 200,
+  bike: 280,
+  matrix: 220,
+};
+const RESERVE_DEFAULT_PX = 140;
+
+/** Media-kind blocks replaced by text in `simple` density (P9-10). */
+const MEDIA_BLOCK_TYPES = new Set(["collage", "strip", "rtHero", "pair", "figure", "mediaRow"]);
+
 function slotNames(envelope: AnswerOp | null, id: string, kind: "op" | "comp" | "action"): string[] {
   if (!envelope) return [];
   const slots = envelope.slots;
@@ -63,12 +86,15 @@ export class Compiler {
       onError?: (error: Error, phase: "mount" | "render") => void;
       /** answer actions are shown only when the host declares them */
       capabilities?: HostCapabilityManifest | null;
+      /** visual density: rich mounts all blocks, simple drops media, text drops all (P9-10) */
+      visualDensity?: "rich" | "simple" | "text";
       onAction?: (action: ProposedAction, actionId: string) => void;
     } = {},
   ) {
     this.prose = h("div", {
       class: `iui-prose ${opts.className ?? ""}`.trim(),
     });
+    this.prose.setAttribute("data-iui-density", opts.visualDensity ?? "rich");
     host.append(this.prose);
     // The pass block reports only host-owned trust state. The compiler never
     // accepts freshness from model props, so a stale snapshot can mark or
@@ -303,6 +329,22 @@ export class Compiler {
           this.opts.onIssue?.("id", `duplicate component id "${op.id}"`);
           break;
         }
+        const density = this.opts.visualDensity ?? "rich";
+        const isMediaBlock = MEDIA_BLOCK_TYPES.has(op.type);
+        if (density === "text" || (density === "simple" && isMediaBlock)) {
+          const title =
+            (typeof op.props?.title === "string" && op.props.title) ||
+            (typeof op.props?.heading === "string" && op.props.heading) ||
+            "";
+          const fallback = h("p", {
+            class: "iui-density-fallback iui-muted",
+            "data-iui-density-fallback": op.type,
+            text: `[Interactive ${op.type}${title ? `: ${title}` : ""}]`,
+          });
+          this.markSlot(fallback, op.id, "comp");
+          this.prose.append(fallback);
+          break;
+        }
         let mounted: ReturnType<typeof mountBlock>;
         try {
           mounted = mountBlock(op.type, op.props ?? {}, this.ctx, op.id);
@@ -315,9 +357,12 @@ export class Compiler {
           break;
         }
         this.markSlot(mounted.el, op.id, "comp");
+        const reservePx = RESERVE_PX[op.type] ?? RESERVE_DEFAULT_PX;
+        mounted.el.style.minHeight = `${reservePx}px`;
+        mounted.el.setAttribute("data-iui-reserve", String(reservePx));
         this.prose.append(mounted.el);
         this.blocks.set(op.id, mounted);
-        if (this.ctx.animate !== false) {
+        if (this.ctx.animate !== false && density === "rich") {
           mounted.el.animate?.(
             [
               { opacity: 0, transform: "translateY(6px)" },
@@ -335,6 +380,17 @@ export class Compiler {
           break;
         }
         b.api?.set?.(op.path, op.v);
+        break;
+      }
+      case "del": {
+        const b = this.blocks.get(op.id);
+        if (!b) {
+          this.opts.onIssue?.("id", `del targets unknown component "${op.id}"`);
+          break;
+        }
+        b.api?.finalize?.();
+        b.el.remove();
+        this.blocks.delete(op.id);
         break;
       }
       case "ask": {
