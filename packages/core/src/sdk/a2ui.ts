@@ -2,7 +2,7 @@ import type { Op } from "../iui/protocol";
 
 /**
  * A2UI 1.0 message exporter (P9-03, mainline item 2), aligned to the
- * official v1.0 wire shape verified against @a2ui/react:
+ * upstream v1.0 wire shape verified against @a2ui/react:
  *  - createSurface carries only { surfaceId, catalogId, metadata? }
  *  - updateComponents carries the flat component adjacency list
  *    (props are top-level fields, text binds via `{ "@path": "/key" }`)
