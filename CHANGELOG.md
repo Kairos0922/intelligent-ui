@@ -14,8 +14,8 @@ All notable changes to this project are documented in this file.
 - Visual density modes (`rich`, `simple`, `text`), reserved streaming layout heights, remote-image source chips, formula assumptions, input preservation across updates, and persistence disclosure.
 - Scoped standing grants in four tiers with risk text, re-ask counting, and audit-derived receipts. Grants can come only from a user decision or a host setting.
 - Scoped proactive trigger evaluator (`report`, `defer`, `suppress`) with quiet hours.
-- HTTP MCP endpoint example (`npm run example:mcp:http`) for ChatGPT developer-mode probes, verified locally with MCP Inspector.
-- Six-question Intelligent UI benchmark suite mirroring the ChatGPT hands-on set, with numeric assertions.
+- HTTP MCP endpoint example (`npm run example:mcp:http`) for the reference chat product developer-mode probes, verified locally with MCP Inspector.
+- Six-question Intelligent UI benchmark suite mirroring the the reference chat product hands-on set, with numeric assertions.
 
 - The optional `answer` op adds answer-level locale, slots, actions, provenance, and assumptions. Answers without this op stay in legacy mode.
 - The host capability manifest drives the prompt, the validator, and the answer action bar from one source.

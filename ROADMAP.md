@@ -40,7 +40,7 @@ Version 0.2.2 is a source release. It contains:
 ### 2. Remaining live host checks
 
 - The MCP Inspector simulator host passes end to end locally (connect, tool execute, Apps render). Recorded in `specs/HOST-MATRIX.md`.
-- Run the MCP App in ChatGPT and Claude when accounts with quota are available. Both rows are blocked on accounts today.
+- Run the MCP App in the reference chat product and Claude when accounts with quota are available. Both rows are blocked on accounts today.
 - Run a signed-in DSH test for the current bundle when an account is available.
 - Test the DSH adapter after each DSH upgrade.
 - Record the host versions and results.

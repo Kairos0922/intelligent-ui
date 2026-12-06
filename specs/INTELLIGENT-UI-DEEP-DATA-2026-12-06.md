@@ -1,6 +1,6 @@
 # 主线深挖（数据轮）：目录差多远、贵在哪、用户实际反应如何
 
-- 日期：2026-12-06（第五轮；主线 = AG-UI / A2UI / ChatGPT Intelligent UI）
+- 日期：2026-12-06（第五轮；主线 = AG-UI / A2UI / the reference chat product Intelligent UI）
 - 口径：只写能查证的数。本轮新增三组一手数据：
   npm 官方下载量接口（2026-11-05 至 12-05，30 天窗口）、
   A2UI 基础目录机器清单（GitHub 实查，共 18 件）、
@@ -21,7 +21,7 @@
 GitHub 星数（前轮实查）：AG-UI 22.7k、A2UI 19.4k。结论不是「下载多所以好」，
 而是**新用户写代码时，默认装的是这套管道**——对齐它是分发问题，不是信仰问题。
 
-## 2. 目录对比：ChatGPT 用什么、标准有什么、我们有什么
+## 2. 目录对比：the reference chat product 用什么、标准有什么、我们有什么
 
 ### 2.1 A2UI 基础目录（18 件，机器清单实查）
 Text、Image、Icon、Video、AudioPlayer、Row、Column、List、Card、Tabs、
@@ -30,7 +30,7 @@ Modal、Divider、Button、TextField、CheckBox、ChoicePicker、Slider、DateTi
 （CopilotKit 的标准目录 69 件 = 基础 18 + 扩展 51，含 Table、Chart、Map、
 Markdown、Math、Citation、FlashcardFlip、表单全家桶等）。
 
-### 2.2 ChatGPT 实测用过的部件（从官方演示+两家实测归纳，【推断】清单）
+### 2.2 the reference chat product 实测用过的部件（从官方演示+两家实测归纳，【推断】清单）
 照片墙与要点卡、每日行程卡、地图带评分、预算表、日期/预算表单、
 可拖滑杆的计算器与柱状图、比较表、成本小工具、解剖图可点部位、
 步骤流图、带来源域名的网络照片、带进度条的清单。
@@ -45,7 +45,7 @@ Markdown、Math、Citation、FlashcardFlip、表单全家桶等）。
 - **标准里没有、我们独有**：taskList、reminder、pass（日计划与通行证整套，
   含状态优先、过期标记、收据语义）；bike（带系统页签的图解件）；
   diff、fileTree（代码审阅件，标准目录无直接对应，需自定义组件）。
-- **ChatGPT 有、我们缺形态的**：可点部位的图解（我们有 bike 这一域实例，
+- **the reference chat product 有、我们缺形态的**：可点部位的图解（我们有 bike 这一域实例，
   无通用「标注图」件）；带来源标注的网络照片（CopilotKit 有 Citation 件，
   我们 figure 只有 caption）；步骤流横向图（我们有纵向 timeline/steps，横向流需补样式）。
 
@@ -105,7 +105,7 @@ json-render 10,180、YAML 9,122（60 token/秒下电商屏 19.4s vs 40.8s）—�
 ## 6. 还不够支撑决定的（需探针，不在本轮硬下结论）
 
 1. 33 件映射到 A2UI 目录的真实损耗率（需 M1 探针逐件试）；
-2. ChatGPT 组件库全貌（官方未公布，只能从演示归纳）；
+2. the reference chat product 组件库全貌（官方未公布，只能从演示归纳）；
 3. 视觉密度默认档对留存的真实影响（无公开数据，需宿主自测）；
 4. Express 式发送在本目录上（表格原生件）上的净收益（本测两屏方向已明，
    深嵌套仪表盘需另测）；
@@ -124,5 +124,5 @@ json-render 10,180、YAML 9,122（60 token/秒下电商屏 19.4s vs 40.8s）—�
 - 本轮 token 实测：脚本方法与样本在本文件第 3 节，字符数为 2026-12-06 自测。【中（小样本）】
 - OpenUI 基准（7 场景 4,800 vs 10,180 tokens）厂商自测。【中】
 - Google A2UI Express 发布（51 任务评测、至多 3 倍）官方。【强】
-- ChatGPT 实测与拆解、社区帖：见 `INTELLIGENT-UI-MAINLINE-RESEARCH` 第 6 节。【中】
+- the reference chat product 实测与拆解、社区帖：见 `INTELLIGENT-UI-MAINLINE-RESEARCH` 第 6 节。【中】
 - 台账基线（提示词 13,141 字符）：`TASKS.md` P0-05/P5-01 条目。【强，仓内】

@@ -7,7 +7,7 @@ import {
   validateOps,
 } from "../packages/core/dist-lib/agent.js";
 
-// Reference answers mirroring the ChatGPT Intelligent UI hands-on set
+// Reference answers mirroring the the reference chat product Intelligent UI hands-on set
 // (Not an AI App, 2026-10-08): six everyday questions, checked by hand.
 const CASES = [
   {

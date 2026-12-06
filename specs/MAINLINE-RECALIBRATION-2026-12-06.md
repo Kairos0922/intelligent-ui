@@ -1,9 +1,9 @@
-# 主线校正：AG-UI、A2UI、ChatGPT Intelligent UI 才是主线，授权只是一个场景
+# 主线校正：AG-UI、A2UI、the reference chat product Intelligent UI 才是主线，授权只是一个场景
 
 - 日期：2026-12-06（校正前两轮的跑偏：第二、三轮把「批准/授权」一个场景
   当成了定位与优化主线。本文件纠正主次，`POSITIONING-AND-PAIN-POINT` 已加注记。)
 - 用人话：一句话，**主线 = 界面怎么送到用户面前（AG-UI 管道）+
-  界面长什么样、由谁拼（A2UI 格式）+ 好体验长什么样（ChatGPT Intelligent UI）**。
+  界面长什么样、由谁拼（A2UI 格式）+ 好体验长什么样（the reference chat product Intelligent UI）**。
   授权只是这盘棋里的一个格子：在 AG-UI 里它叫「中断等人」，在 A2UI 里它是一个确认表单。
 
 ## 1. 主线三件，逐件说清
@@ -22,7 +22,7 @@ agent 只发一张「清单」：用哪些组件（限定的目录）、怎么�
 和宏（按编号从后台取真数据回填，敏感值不进模型）。
 对我们：33 个现成块就该映射成 A2UI 目录，而不是继续维护私有清单格式。
 
-### ChatGPT Intelligent UI：体验标杆（不是协议）
+### the reference chat product Intelligent UI：体验标杆（不是协议）
 它不开放，不能「遵循」它；它的价值是定标准：
 - 模型每轮自己判断用纯文字、图、表还是能用的小工具，按「每个想法选一种形态」拼；
 - 先给能独立看懂的文字答案，图和工具是加深，不是替代；
@@ -35,7 +35,7 @@ agent 只发一张「清单」：用哪些组件（限定的目录）、怎么�
 长回答没有导航。这几条不需要另起炉灶——在标准栈上做细就是差异化。
 
 ### 连接三者的市场动作（已发生）
-CopilotKit 2026-11-12 明卖「把 ChatGPT 的 Intelligent UI 搬进你的产品」：
+CopilotKit 2026-11-12 明卖「把 the reference chat product 的 Intelligent UI 搬进你的产品」：
 A2UI 1.0 当载荷、AG-UI 当管道、标准目录 70 个组件（A2UI 基础 18 个 + 自加 52 个）、
 两行代码接入、模型写错时校验后让它下一轮自己改（self-healing）。
 这句话了主线现状：**拼的不再是「谁也能生成界面」，而是目录好不好用、
@@ -60,7 +60,7 @@ A2UI 1.0 当载荷、AG-UI 当管道、标准目录 70 个组件（A2UI 基础 1
 1. **目录深度而非数量**：33 个块里有带状态的垂直件（日计划、数据分析件、通行证），
    且每个都有校验与测试；把它们做成 A2UI 混合目录里的「专业件」，
    卖场景深度（晨间计划整套、数据分析整套），不卖组件个数。
-2. **流式体验做细**：对标 ChatGPT 的强项（边生成边出、状态留住、工具自带导出）
+2. **流式体验做细**：对标 the reference chat product 的强项（边生成边出、状态留住、工具自带导出）
    并补它的弱项（预留空间防跳动、假设写在工具里、存了什么要告诉用户）。
    这是纯体验工程，标准栈上可做，证据是拆解报告逐条点的名。
 3. **自愈校验先行**：我们几年里已有的「校验能修则修、修不了丢弃并报告」，
@@ -85,22 +85,22 @@ A2UI 1.0 当载荷、AG-UI 当管道、标准目录 70 个组件（A2UI 基础 1
    含状态与回执——这是「深度」的证据面。
 5. **M5 授权模块（原 P0-2/P0-3 的位置）**：作为 AG-UI 中断场景的一个实现，
    含四档批准与风险说明（用户已拍板），不再统领全局顺序。
-6. **M6 真宿主矩阵**：Claude/ChatGPT（MCP Apps 分发面）+ AG-UI 客户端 + DSH，
+6. **M6 真宿主矩阵**：Claude/the reference chat product（MCP Apps 分发面）+ AG-UI 客户端 + DSH，
    版本化记录（纪律沿用现有 evidence 写法）。
 
 ## 5. 未决（需实测，沿用前文编号，不重复展开）
 
-- Q2 elicitation 在 Claude/ChatGPT 真宿主的可用形态；
+- Q2 elicitation 在 Claude/the reference chat product 真宿主的可用形态；
 - Q7 我们自然第二轮合规率基线（在新栈上重测，旧数只作参考）；
 - Express 与我们目录的映射损耗（M1 探针回答）；
 - CopilotKit 标准目录 70 件中我们 33 件的重合与缺口（M1 探针时盘点）。
 
 ## 6. 来源
 
-- CopilotKit《Bring ChatGPT's Intelligent UI to your app with A2UI 1.0》（2026-11-12）：
+- CopilotKit《Bring the reference product's Intelligent UI to your app with A2UI 1.0》（2026-11-12）：
   两行代码、70 组件目录、self-healing、双向函数、Express 3x。【中高】
-- AI UX Playground《ChatGPT Intelligent UI teardown》（2026-10）：形态选择、流式部件、
+- AI UX Playground《the reference chat product Intelligent UI teardown》（2026-10）：形态选择、流式部件、
   状态保持、弱项清单（跳动/假设/保存告知/无导航）。【中，第三方拆解】
-- OpenAI GPT-6 Intelligent UI 官方（2026-10-07）：原生组件库+编译器、按题选形态。【强】
+- OpenAI the new flagship model Intelligent UI 官方（2026-10-07）：原生组件库+编译器、按题选形态。【强】
 - Google A2UI 1.0（2026-11-11）与 Express（2026-10-27）：目录协商、混合目录、双向函数、3x。【强】
 - AG-UI 1.0（2026-09-30）：31 事件、中断/恢复、与 A2UI 的分工。【强】

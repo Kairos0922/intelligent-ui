@@ -15,7 +15,7 @@
    （含 elicitation 人类输入、MCP Apps 分发），AG-UI 管「agent ↔ 自有前端」
    的事件流与人类中断，A2UI 管原生声明式 UI 描述，ACP 管 code agent。
    对我们（personal agent、自有宿主 DSH/Day plan 形态）：主栈 = **AG-UI + A2UI
-   + MCP**；要进 Claude/ChatGPT 分发时加 **MCP Apps**。IUI-1 私有线协议
+   + MCP**；要进 Claude/the reference chat product 分发时加 **MCP Apps**。IUI-1 私有线协议
    应降级为内部实现细节，不再作为对外协议。
 2. **个人 agent 用户骂得最凶的不是「乱来」，而是「问太多 + 太安静」**
    （FeedbackBench 全量数据，见第 2 节）。第一性问题是**授权状态的保存与传递**：
@@ -39,7 +39,7 @@
 | 层 | 标准 | 治理 | 稳定版 | 与 personal agent 的关系 |
 |---|---|---|---|---|
 | 工具/数据 | MCP | Linux Foundation AAIF（2025-12 Anthropic 捐赠），MIT→Apache-2.0 | spec `2026-07-28`（无状态化；elicitation 改 MRTR `input_required`；Tasks 独立扩展） | agent  reaching 日历/邮件/任务的通道；elicitation 是「中途向人要输入」的标准通道 |
-| 第三方宿主 UI | MCP Apps（`io.modelcontextprotocol/ui`） | 同 MCP/AAIF，SEP-1865 | `2026-01-26` | 分发通道：同一 MCP server 在 Claude/ChatGPT/VS Code/Cursor/M365 Copilot/Goose/Kiro/Glean 渲染（官方 client matrix 口径） |
+| 第三方宿主 UI | MCP Apps（`io.modelcontextprotocol/ui`） | 同 MCP/AAIF，SEP-1865 | `2026-01-26` | 分发通道：同一 MCP server 在 Claude/the reference chat product/VS Code/Cursor/M365 Copilot/Goose/Kiro/Glean 渲染（官方 client matrix 口径） |
 | agent↔前端事件流 | AG-UI 1.0 | CopilotKit（MIT），**不在 AAIF** | 1.0（2026-09-30，31 事件；含 `interrupt` 人类中断、`STATE_*`、`SUBAGENT_*`） | 自有产品宿主的标准管道；HITL 中断/恢复是其核心卖点 |
 | 原生声明式 UI | A2UI 1.0 | `a2ui-project`（Google CLA），**不在 AAIF**（与 A2A 不同） | v1.0（2026-11-06）；渲染器 React/Angular/Lit/Flutter/SwiftUI 1.0，Jetpack Compose 仍 0.9.1 | 自有前端的描述格式：catalog 协商、data model `@path`、双向 function call |
 | agent↔agent | A2A | AAIF，9 席 TSC | v1.0.1 | 远程子 agent 给宿主投射表单（A2UI A2A extension）；个人 agent 若拆多 agent 才需要 |
@@ -56,7 +56,7 @@ AAIF；UI 层是两个合法选项按宿主归属分工——这正是 AG-UI 官
 
 - 我们预期的宿主是「宿主拥有任务/日历/通知执行权」（当前 Day plan 模型），
   属自有前端拓扑 → **AG-UI（事件/中断/共享状态）+ A2UI（卡片/表单/确认面）+ MCP（工具/elicitation）**。
-- 若要借 Claude/ChatGPT 的用户基数分发同一 agent → 加 **MCP Apps**，
+- 若要借 Claude/the reference chat product 的用户基数分发同一 agent → 加 **MCP Apps**，
   且注意其载荷是预声明 HTML 资源（非模型逐次生成），与 A2UI 是两种信任模型，
   可用 A2UI-in-MCP-App 桥接（第一轮报告模式 3）。
 - **IUI-1 的处置**：用户已定调不做私有协议。含义不是删代码，而是：
@@ -72,7 +72,7 @@ AAIF；UI 层是两个合法选项按宿主归属分工——这正是 AG-UI 官
 
 ### 2.1 头号语料：FeedbackBench（2026-10-17 发布，窗口 2026-08-31 至 10-18）
 
-方法：9 款个人 agent（ChatGPT Dots、Grok Bot、Muse、Hermes Agent、OpenClaw、
+方法：9 款个人 agent（the reference chat product Dots、Grok Bot、Muse、Hermes Agent、OpenClaw、
 Gemini Spark、Hark、Claude Duet 类），从 X/Reddit/YouTube/应用商店全量收集、
 两人称画面（编制者筛除卖家/机器人/员工帖）、AI 按预写规则通读分类，计数为**人头**而非帖数。
 
@@ -82,7 +82,7 @@ Gemini Spark、Hark、Claude Duet 类），从 X/Reddit/YouTube/应用商店全�
 - **「给过的 yes 会丢」是最大具体机制**：143 名嫌问太多者中 60 人已经给过权限；
   丢失点分布：单次任务内部 24 人（例：删 300 封垃圾邮件被逐封要求授权）、
   随时间失效 17 人（例 Grok Bot 批准约 10 分钟过期，Dots 设置不保持）、
-  交给子 agent 时丢失 15 人（全在 ChatGPT Dots：主 agent 的许可不随任务下放，
+  交给子 agent 时丢失 15 人（全在 the reference chat product Dots：主 agent 的许可不随任务下放，
   子 agent 自承「你的许可我无法覆盖该检查」）、定时运行时 4 人。
 - 反向失败也存在：「never」规则被违反（Grok Bot 占 6/11 例；但基数 14k+ 人中仅约千分之一，
   报告未夸大）；以及越权代价案例（Muse 自动以 $10 卖价成交并泄露家庭住址）。
@@ -107,7 +107,7 @@ Reddit r/ClaudeCode 大量同题：权限系统「exhausting」、auto 模式仍
   后宿主返回成功，但模型从未看到内容（Claude Desktop/web 均复现）。
 - `#1360`（OPEN）：模型不知道同轮已渲染 widget，把数据又写成一遍 markdown 表格；
   在工具描述里加一句「已在 widget 展示勿重复」即消失，证明缺的是宿主信号而非模型能力。
-- OpenAI 社区论坛同题帖（ChatGPT 侧 `updateModelContext` 同样被静默丢弃）。
+- OpenAI 社区论坛同题帖（the reference chat product 侧 `updateModelContext` 同样被静默丢弃）。
 - ext-apps 仓库另见：沙箱代理未应用 `_meta.ui.csp`（resourceDomains 无效）、
   多 server 宿主下裸工具名导致调用串扰、Claude Desktop 漏传 `_meta`、fullscreen 误拒等。
   → **凡是「静默上下文通道」在真实宿主上都不可靠；可见通道（用户消息/中断恢复载荷）才算数。**
@@ -165,7 +165,7 @@ MasDrift 给出目前最优已知防御：执行前向**原始用户请求** re-
 定时/触发型任务审批过期策略各家分歧极大。【方向已关闭；阈值【需实测】】
 
 **H5. 多宿主一致性与回归。**
-同一 MCP App 在 Claude/ChatGPT 的字段缺失、版本回退、沙箱 CSP 不生效（2.3/2.4）。
+同一 MCP App 在 Claude/the reference chat product 的字段缺失、版本回退、沙箱 CSP 不生效（2.3/2.4）。
 模拟器测不出，上架前真机矩阵不可省；宿主更新会随时打破已上线行为。
 这也是为什么 AG-UI/A2UI 都在建 conformance套件——我们 Day plan kit 的思路方向正确，
 但对象（私有宿主 fixture）需要换成真实宿主矩阵。【需实测】
@@ -190,7 +190,7 @@ MasDrift 给出目前最优已知防御：执行前向**原始用户请求** re-
 | 模型看见 UI 状态 | `[iui-action]` 作为用户消息回会话（可见通道），但第二轮自然合规未证（DSH hosted 曾 prose-only、靠完整 ops 回放） | **部分（通道对，合规率未证）** |
 | 主动性范围/分级/Now 时段 | reminder 为宿主调度；无触发作用域、无紧急度、无 quiet hours 模型 | **缺失** |
 | 标准互操作 | 私有 IUI-1；AG-UI 无、A2UI 无、MCP Apps 仅本机 stdio 测 | **缺失（按用户定调要换栈）** |
-| 真宿主 conformance | fixture 宿主 + DSH rc 系列；无 Claude/ChatGPT/Gemini 真机矩阵 | **缺失** |
+| 真宿主 conformance | fixture 宿主 + DSH rc 系列；无 Claude/the reference chat product/Gemini 真机矩阵 | **缺失** |
 | 部分渲染/token 成本 | fence extractor chunk-safe 有属性测试；prompt 13,141 字符、NDJSON 直发（第一轮 P0-3） | **部分** |
 
 一句话：**我们把「单次动作的安全」做完了（幂等/确认/对账/审计），
@@ -217,7 +217,7 @@ code agent 的语料是我们免费的难例库，不是要进入的市场。
 | # | 疑点 | 状态 | 依据/关闭方法 |
 |---|---|---|---|
 | Q1 | personal agent 该押哪套标准？ | ✅ 已关闭（方向） | 分层共识 + 宿主归属规则（1.1/1.2）：AG-UI+A2UI+MCP 主栈，MCP Apps 分发 |
-| Q2 | MCP elicitation/MRTR 在 Claude/ChatGPT 真宿主是否已可用、形态如何？ | 【需实测】 | spec 已定（2026-07-28）；宿主实现成熟度只能真机验，先做一个 elicitation 探针 app |
+| Q2 | MCP elicitation/MRTR 在 Claude/the reference chat product 真宿主是否已可用、形态如何？ | 【需实测】 | spec 已定（2026-07-28）；宿主实现成熟度只能真机验，先做一个 elicitation 探针 app |
 | Q3 | `ui/update-model-context` 静默丢失何时修？ | 【跟踪】 | Claude 侧 issue 仍 OPEN（#1217 等）；对策已定（H2 可见通道），不依赖其修复 |
 | Q4 | 用户真正接受的授权作用域粒度与过期策略？ | 【需实测】 | 公开先例（Meta 四档、Grok 10 分钟、Dots auto-review）互相矛盾；须用我们自己的宿主做小规模实测：复问率与通过率双指标 |
 | Q5 | 「主动抓真问题」的触发范围怎样划才不越隐私线？ | 【部分关闭】 | 原则已明（2.1 用户原话：限定范围监控 vs 全量扫描）；具体过滤器形态需按 Day plan 场景实测 |
@@ -247,7 +247,7 @@ code agent 的语料是我们免费的难例库，不是要进入的市场。
    分时段与紧急度、quiet hours），默认 catch-and-ask 而非 catch-and-act；
    与 grant 层共用作用域词汇。
 6. **真宿主验收探针（Q2/Q7，先于一切承诺）**：一个 elicitation 探针 MCP App
-   在 Claude 与 ChatGPT 真机验证 Q2；DSH/Day plan 宿主自然第二轮合规率计数（Q7）。
+   在 Claude 与 the reference chat product 真机验证 Q2；DSH/Day plan 宿主自然第二轮合规率计数（Q7）。
    两探针结果决定第 1、8 项的最终形态。
 7. **评估扩容（Q10）**：conformance 增加授权保真场景（交接丢失、定时复问、记忆污染、
    范围变化重问）与双指标（复问率、沉默投诉），移植 MasDrift 形制、只取与 Day plan 相关的子集。
@@ -267,7 +267,7 @@ code agent 的语料是我们免费的难例库，不是要进入的市场。
 - EAL-Bench（arXiv:2609.01836）：记忆授权洗白。【中，预印本】
 - anthropics/claude-ai-mcp issues #1217/#102/#34/#1360（OPEN，2026-11 复现）：
   updateModelContext 静默丢失、模型不知 widget 已渲染。【强，一手 issue】
-- OpenAI 社区论坛 MCP Apps 上下文更新丢失帖（ChatGPT 侧同证）。【中】
+- OpenAI 社区论坛 MCP Apps 上下文更新丢失帖（the reference chat product 侧同证）。【中】
 - 协议栈治理综合（AgentsCamp 指南 2026-12-04，AAIF 托管清单、六标准稳定版、
   MCP 2026-07-28 无状态与 MRTR、ACP 现状）。【中，单一指南交叉官方页】
 - PCWorld《My personal AI agents keep nagging me》（2026-11-27）：Dots/Duet/Muse 打扰实测。【中】

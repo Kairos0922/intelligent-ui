@@ -72,9 +72,9 @@ action runtime（扩展为 grant 层）、Day plan 领域逻辑（变 catalog �
 
 ### P0-1 标准对齐探针（先证可行，再谈迁移）
 - 做：① 33 块 → A2UI catalog 映射表 + 用官方 `@a2ui/react` 渲染探针；
-  ② MCP elicitation 真机探针（Claude 与 ChatGPT 各一）：确认/澄清/拒绝三路是否可用；
+  ② MCP elicitation 真机探针（Claude 与 the reference chat product 各一）：确认/澄清/拒绝三路是否可用；
   ③ AG-UI interrupt/resume 探针：确认流闭环。
-- 价值假设：解锁三标准分发面（自有前端、Gemini 类宿主、Claude/ChatGPT 目录）。
+- 价值假设：解锁三标准分发面（自有前端、Gemini 类宿主、Claude/the reference chat product 目录）。
 - 指标：探针通过率（块无损映射比例、elicitation 三路成功率）；杀错标准：
   若映射无损率 <70% 或两大宿主 elicitation 均不可用 → 改走 A2UI-in-MCP-App
   与 `ui/message` 可见通道，授权层不受影响（它在载荷无关层）。
@@ -115,7 +115,7 @@ action runtime（扩展为 grant 层）、Day plan 领域逻辑（变 catalog �
   60 任务套件不低于 59/60（结构+交互口径不变）；杀错：压缩导致覆盖率掉点→回退该 preset。
 
 ### P1-3 真宿主 conformance 矩阵（治 H5）
-- 做：Claude、ChatGPT（MCP Apps）、AG-UI 参考客户端、DSH 四宿主同套件；
+- 做：Claude、the reference chat product（MCP Apps）、AG-UI 参考客户端、DSH 四宿主同套件；
   版本化矩阵公开；模拟器只用于 CI 回归，真机结果单独成文（纪律沿用现有 evidence 写法）。
 - 指标：四宿主全绿才称「支持」；任一宿主红 → 该格标 experimental，不掩盖。
 
@@ -149,7 +149,7 @@ action runtime（扩展为 grant 层）、Day plan 领域逻辑（变 catalog �
 1. **探针门（P0-1）**：三探针结论决定迁移形态；不过则转保底通道，不停工。
 2. **授权门（P0-2+P0-3+P0-4）**：形制套件全绿 + 自然合规率基线测出，才动 P1。
 3. **范围门（P1-1）与成本门（P1-2）**：并行，互不阻塞，各自以套件回归为准。
-4. **真宿主门（P1-3）**：四宿主矩阵成文后，才允许在 README 写「支持 Claude/ChatGPT」。
+4. **真宿主门（P1-3）**：四宿主矩阵成文后，才允许在 README 写「支持 Claude/the reference chat product」。
 5. P2 项在前四门全过后按需启动。
 
 每门沿用现有台账纪律：一条任务一个可执行门、证据进台账、不达标不标 done、
@@ -169,7 +169,7 @@ action runtime（扩展为 grant 层）、Day plan 领域逻辑（变 catalog �
 
 1. **协议没有争议，直接对齐标准**：要被很多人使用就走公认标准；
    IUI-1 对外 wire 退役（保留为内部实现细节），该重构就重构。
-2. **双探针并行**：DSH 自然第二轮实测与 Claude/ChatGPT elicitation 探针同时做。
+2. **双探针并行**：DSH 自然第二轮实测与 Claude/the reference chat product elicitation 探针同时做。
 3. **批准期限四项全给（和手机 App 权限一样）**：就这一次 / 这件事办完前都行 /
    这类事先说好（带上限）/ 以后全都行——但**每一项的风险与范围必须在弹窗里给用户说明白；
    系统不替用户做决定，只负责把风险告知清楚；选哪项由用户自己定。**

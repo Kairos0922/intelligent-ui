@@ -34,7 +34,7 @@ const BASIC_NAMES: Record<string, string> = {
   form: "ChoicePicker",
 };
 
-/** Official payload validation requires UAX #31 ids; strip unsafe chars. */
+/** Upstream payload validation requires UAX #31 ids; strip unsafe chars. */
 function safeId(id: string): string {
   const cleaned = id.replace(/[^A-Za-z0-9_$]/g, "");
   if (!cleaned) return "c0";

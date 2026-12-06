@@ -2,16 +2,16 @@
 /**
  * HTTP MCP server with Intelligent UI enabled (P9-18 probe).
  *
- * ChatGPT cannot reach a stdio server. It needs a public HTTPS endpoint
+ * the reference chat product cannot reach a stdio server. It needs a public HTTPS endpoint
  * at /mcp (or an OpenAI Secure MCP Tunnel to a local server). This file
  * serves the same createIuiServer() over streamable HTTP on loopback;
  * pair it with a tunnel (ngrok / cloudflared / Secure MCP Tunnel) for
- * the ChatGPT developer-mode probe:
+ * the the reference chat product developer-mode probe:
  *
  *   npm run build
  *   node examples/mcp-server-http.mjs            # 127.0.0.1:8787/mcp
  *   ngrok http 8787                             # separate terminal
- *   # then add https://<ngrok-host>/mcp in ChatGPT Plugins
+ *   # then add https://<ngrok-host>/mcp in the reference chat product Plugins
  *
  * Optional: IUI_ALLOWED_HOSTS=example.ngrok.app restricts the Host header.
  */

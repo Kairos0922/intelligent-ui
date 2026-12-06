@@ -289,4 +289,4 @@ The MIT grant does not cover the three demo blocks. The MIT grant also does not 
 
 The MIT License does not give permission to use the Intelligent UI name or the `@intelligent-ui` npm scope to imply endorsement.
 
-Intelligent UI is the name of this project. It is not a product of OpenAI. ChatGPT and its Intelligent UI feature are products of OpenAI. This project is not affiliated with OpenAI and OpenAI does not endorse this project. The project follows the open AG-UI and A2UI standards so that any host can render the same answer surfaces.
+Intelligent UI is the name of this project. It is not a product of OpenAI. the reference chat product and its Intelligent UI feature are products of OpenAI. This project is not affiliated with OpenAI and OpenAI does not endorse this project. The project follows the open AG-UI and A2UI standards so that any host can render the same answer surfaces.

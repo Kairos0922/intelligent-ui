@@ -5,7 +5,7 @@
 - 方法：官方一手资料（Google / OpenAI / Anthropic / MCP 组织）+ GitHub 仓库实查 +
   X 公开发布索引 + HN/Reddit 讨论索引 + 生产案例长文。Reddit 与 X 直抓受限，
   相关条目来自搜索引擎索引快照，证据强度单独标注（见第 7 节）。
-- 结论先行：用户前提「真正落地只有 ChatGPT」在 2026 年初已经过时。
+- 结论先行：用户前提「真正落地只有 the reference chat product」在 2026 年初已经过时。
   到 2026-12，至少有五条已上线生产路径。真正的竞争不在「谁的协议好」，
   而在分发（npm/目录/宿主）、互操作（A2UI/AG-UI/MCP Apps 三标准）、
   和 token 经济性。本项目的差异化资产（校验器、动作运行时、溯源/新鲜度、
@@ -16,9 +16,9 @@
 
 这个赛道 2026 年已经从「demo 期」进入「协议定型 + 平台分发期」：
 A2UI 1.0 于 2026-11-11 发布稳定版，MCP Apps 于 2026-01-26 成为 MCP 第一个官方扩展，
-AG-UI 1.0 已冻结 spec，ChatGPT 的 Intelligent UI 于 2026-10-07 随 GPT-6 向
+AG-UI 1.0 已冻结 spec，the reference chat product 的 Intelligent UI 于 2026-10-07 随 the new flagship model 向
 全体用户 rollout。玩具与否的决定因素现在是：(1) 能不能 `npm install`；
-(2) 能不能在别人宿主（Claude/ChatGPT/Gemini/Jira）里渲染；
+(2) 能不能在别人宿主（Claude/the reference chat product/Gemini/Jira）里渲染；
 (3) 每屏 token 成本是否可控。本项目三项目前全部不及格，详见第 4 节。
 
 ## 1. 真实诉求（需求侧证据）
@@ -33,9 +33,9 @@ AG-UI 1.0 已冻结 spec，ChatGPT 的 Intelligent UI 于 2026-10-07 随 GPT-6 �
   ELO 1736.2，仅次于人类专家网站（1800.3）；与专家页「至少可比」约 50%。
   但论文明说评分忽略生成速度，实际生成耗时「常达一到两分钟」，流式可减半。
   → 需求真实，但延迟是硬约束，学术胜率不能直接当产品胜率。
-- OpenAI GPT-6 Intelligent UI（2026-10-07 官方）：官方定位即「比较适合并排、
+- OpenAI flagship Intelligent UI（2026-10-07 官方）：官方定位即「比较适合并排、
   解释适合交互图、简单文本问答就用文本」，按任务选形态，并已向
-  Plus/Pro/Business/Enterprise rollout、次日扩 Free/Go；ChatGPT 周活官方口径
+  Plus/Pro/Business/Enterprise rollout、次日扩 Free/Go；the reference chat product 周活官方口径
   超过 12 亿。→ 这是平台级产品决策，不是实验功能。
 - Google A2UI 1.0 发布文（2026-11-11）给的两个范例：请病假需跨 6 个 app
   （预约、改会、通知、OOO、接送、订餐），文本来回数轮；「把和 Priya 的晚餐挪到周五」
@@ -65,10 +65,10 @@ AG-UI 1.0 已冻结 spec，ChatGPT 的 Intelligent UI 于 2026-10-07 随 GPT-6 �
 ### 1.4 分发诉求：开发者要触达，而不是多一个库
 
 - OpenAI Apps SDK（2025-10-06）：首批伙伴 Booking、Canva、Coursera、Expedia、
-  Figma、Spotify、Zillow，面向「800 million ChatGPT users」官方口径（后升至 12 亿周活）。
+  Figma、Spotify、Zillow，面向「800 million the reference chat product users」官方口径（后升至 12 亿周活）。
 - Anthropic（2026-01-26）：Claude 上线 MCP Apps 交互连接器，点名 Amplitude、Asana、
   Box、Canva、Clay、Figma、Hex、monday.com、Slack，覆盖全量计划档位。
-- 第三方聚合统计（低置信）：ChatGPT 应用目录 2026-11 约 1.5 万个 app、
+- 第三方聚合统计（低置信）：the reference chat product 应用目录 2026-11 约 1.5 万个 app、
   23 天增 75%（8,540→14,983）的说法见一家 AI 新闻页；另一统计页给 16,780。
   两源不一致，只取「万级、高速增长、Apps SDK 占九成以上」这个量级结论。
   → 需求侧最强的信号是「宿主内分发」，不是本地 demo 效果。
@@ -84,9 +84,9 @@ AG-UI 1.0 已冻结 spec，ChatGPT 的 Intelligent UI 于 2026-10-07 随 GPT-6 �
 | 路线 | 代表 | 关键事实 | 证据 |
 |---|---|---|---|
 | 声明式 UI 协议 | Google A2UI | 2026-11-11 发 1.0 稳定版；JSON 消息流（createSurface/updateComponents/updateDataModel）；客户端目录协商（supportedCatalogIds）；渲染器 React/Angular/Lit/Flutter/SwiftUI/Jetpack Compose(0.9.1)；agent SDK Python/TS/Dart；Apache-2.0；GitHub 实查 19.4k stars、1.5k forks、2083 commits、315 issues | 官方博客 + GitHub |
-| 宿主内嵌 UI 标准 | MCP Apps（MCP 第一个官方扩展） | 2026-01-26 经 SEP-1865 由 Anthropic+OpenAI+MCP-UI 社区共创；工具声明 `ui://` 资源、宿主沙箱 iframe、`postMessage` JSON-RPC；支持宿主 Claude、ChatGPT、VS Code、Goose、Postman、MCPJam 等；GitHub 3.2k stars、455 forks | 官方博客 + GitHub |
+| 宿主内嵌 UI 标准 | MCP Apps（MCP 第一个官方扩展） | 2026-01-26 经 SEP-1865 由 Anthropic+OpenAI+MCP-UI 社区共创；工具声明 `ui://` 资源、宿主沙箱 iframe、`postMessage` JSON-RPC；支持宿主 Claude、the reference chat product、VS Code、Goose、Postman、MCPJam 等；GitHub 3.2k stars、455 forks | 官方博客 + GitHub |
 | 传输/运行协议 | AG-UI | 1.0 spec 已冻结（31 种事件、8 家族）；TS/Python/.NET SDK 由 schema 生成；Google/Microsoft/Amazon/Oracle 采纳，LangChain/Mastra/Google ADK 等内置；GitHub 22.7k stars、2.1k forks；本身不是生成 UI 规格，是搬运 A2UI/MCP Apps 的管道 | 官方博客 + GitHub |
-| 平台自有（不可移植） | OpenAI Intelligent UI、Apps SDK、Gemini Dynamic View | ChatGPT Intelligent UI 用原生可流式组件库+编译器，专家训练模型选形态；HN 讨论称其用 streaming MDX（OpenAI 未官方确认实现细节，【低】）；Gemini Dynamic View 是模型直写整页 HTML（Google 论文路线），偏好率数据见 1.1，代价 1–2 分钟延迟 | 官方发布（实现细节为第三方） |
+| 平台自有（不可移植） | OpenAI Intelligent UI、Apps SDK、Gemini Dynamic View | the reference chat product Intelligent UI 用原生可流式组件库+编译器，专家训练模型选形态；HN 讨论称其用 streaming MDX（OpenAI 未官方确认实现细节，【低】）；Gemini Dynamic View 是模型直写整页 HTML（Google 论文路线），偏好率数据见 1.1，代价 1–2 分钟延迟 | 官方发布（实现细节为第三方） |
 | 声明式格式竞争者 | OpenUI Lang、Vercel json-render、Thesys C1 | OpenUI：行式 DSL，7 场景基准 4,800 tokens vs json-render 10,180、YAML 9,122，60 tok/s 下电商场景 19.4s vs 40.8s（厂商自测，【中】）；json-render：JSON Patch 流，渲染面最广（Web/Email/PDF/Terminal/R3F 等）；Vercel AI SDK 的 `streamUI` 已暂停维护、官方推荐改用 AI SDK UI（CloudThinker 转述 Vercel 讨论帖，【中】） | 厂商基准 + 复盘文 |
 | 速度新路线 | A2UI Express + 决策模型 (Jev) | Google 2026-10-27：Direct JSON 生成慢且易错，改发中间格式 Express（类 Python 行式语句），SDK 编译成标准 A2UI；官方称最高 3x 延迟降低、tokens 减少至多 3x；固定版式场景可用 System-One 决策模型（Jev）选布局，11 个 prompt 样本中组件树 92–298ms 上屏、整屏 0.8–1.7s（样本小，官方自标「first look」） | 官方博客（小样本声明在原文） |
 | 组合模式 | A2UI × MCP Apps 三模式 | Google+MCP Apps 作者 2026-06-17 联文：① A2UI over MCP（`application/a2ui+json`，绕 iframe 原生渲染）② MCP App 作为 A2UI 组件（复杂状态-Games/选座进 iframe）③ A2UI inside MCP App（旧宿主不用改、renderer 进 iframe）。Alation 已用其在 Claude 里渲染数据 feed | 官方联文 |
@@ -95,15 +95,15 @@ AG-UI 1.0 已冻结 spec，ChatGPT 的 Intelligent UI 于 2026-10-07 随 GPT-6 �
 
 - X：A2UI 1.0 发布日 Google Cloud Tech、CopilotKit 创始人 Atai Barkai、
   Google for Developers 均发帖；CopilotKit 称 day-0 兼容，「Generative UI 真正成熟」。
-  OpenAI 官方 X 宣布 GPT-6 Intelligent UI 向所有用户 rollout。
+  OpenAI 官方 X 宣布 the new flagship model Intelligent UI 向所有用户 rollout。
 - HN（A2UI 1.0 帖，44 分 9 评）：最高赞担忧是「怎么知道 LLM 生成的 UI 好用？
   怎么测？按钮会不会被错配到关键功能？」——测试与错误分配是社区第一焦虑，
   与我们 Action Runtime 直接相关。
 - Reddit（索引快照）：反复出现的生产坑是 auth 与确认（「broken was mostly auth
-  and confirmation, not transport」）、CSP 配置（Alpic 24 个 ChatGPT App 复盘：
+  and confirmation, not transport」）、CSP 配置（Alpic 24 个 the reference chat product App 复盘：
   「CSPs are the new CORS」，须逐域声明 connect/resource/frame/redirect）、
   上下文不对称（UI 点了什么模型不知道，需 `setWidgetState`/`data-llm` 显式同步）、
-  懒加载失效要前置数据、以及「有人真把 MCP App 发进 ChatGPT 并由真实用户完成动作」。
+  懒加载失效要前置数据、以及「有人真把 MCP App 发进 the reference chat product 并由真实用户完成动作」。
   另有开发者直言 MCP Apps「haven't gotten more traction」——供给侧冷热不均。
 
 ## 3. 最佳实践效果（生产侧证据）
@@ -114,18 +114,18 @@ AG-UI 1.0 已冻结 spec，ChatGPT 的 Intelligent UI 于 2026-10-07 随 GPT-6 �
    产品渲染同构 feed；Atlassian 在 Jira 工单内用交互卡向团队追问缺失信息；
    ByteDance Lynx 2026-06 出 A2UI renderer。Google 自用：Gemini Notebook
    用选项卡+评审卡引导生成、Gemini Enterprise 支持注册自有 A2UI agent
-   （0.9.1，1.0 升级中）。DigitalOcean 类「仅 ChatGPT」判断已不成立。
+   （0.9.1，1.0 升级中）。DigitalOcean 类「仅 the reference chat product」判断已不成立。
 2. 【强】CopilotKit 商业验证：2026-05 宣布 $27M A 轮，自述「production by
    majority of Fortune 500 and Global 50」（点名 DocuSign、S&P Global、Cisco、
    Deutsche Telekom、Function Health），SDK 周下载 400 万+、双仓 40k stars；
-   其 2026-11 文明确以「Bring ChatGPT's Intelligent UI to your app」卖 A2UI 1.0。
+   其 2026-11 文明确以「Bring the reference product's Intelligent UI to your app」卖 A2UI 1.0。
    公司自述口径，下载/客户数无第三方审计，星数与 GitHub 实查方向一致。
 3. 【中高】CloudThinker 仪表盘迁移：30–40s/$0.50 → <10s/$0.08，同设计系统；
    五条生产教训（约束即产品、流式改体验、token 经济性、单 DSL 多端、
    可调试性）与 OpenUI/Google 两边结论互相印证。
-4. 【中】Alpic「15 lessons」：3 个月自研+客户共 24 个 ChatGPT App 后的复盘，
+4. 【中】Alpic「15 lessons」：3 个月自研+客户共 24 个 the reference chat product App 后的复盘，
    含上下文不对称、延迟加载反转、三/display mode、CSP、工具标注、HMR/本地模拟器。
-   是目前最完整的「上架 ChatGPT」实操清单。
+   是目前最完整的「上架 the reference chat product」实操清单。
 5. 【中】Google 论文偏好数据（82.8%/90.5%）证明 Open-Ended 上限高，
    但其 1–2 分钟延迟与无目录约束决定它只能做逃生舱，不能做默认路径——
    OpenUI 与 LangChain 文档都给出同一结论：目录默认、沙箱 HTML 仅作单个组件逃逸。
@@ -224,7 +224,7 @@ Action Runtime 与 conformance kit 的主场——这是真差异化，但被下
 1. 【分发先】完成 npm 发布（消掉 P8-04 阻塞：scope 归属+凭证），
    同步窄入口 export。没有这步，后面全是内部工作。
 2. 【互通一】MCP Apps 真宿主验收：把现有 `mcp-apps` 包按官方 ext-apps 规范
-   在 Claude 与 ChatGPT 各真机跑通一个 app（含 CSP 四域、display mode、
+   在 Claude 与 the reference chat product 各真机跑通一个 app（含 CSP 四域、display mode、
    widget state 同步），争取目录上架——这是唯一能借到「万级 app 生态」的路。
 3. 【互通二】AG-UI adapter（传输层）+ A2UI exporter（IUI spec → A2UI 消息，
    33 块映射到 catalog）。有了这两层，同一 agent 可进自有前端、Gemini、
@@ -246,7 +246,7 @@ Action Runtime 与 conformance kit 的主场——这是真差异化，但被下
 ## 6. 对用户原始判断的修正
 
 - 「其它都没有太好的使用」→ 已不成立（2026-12）：Claude（MCP Apps，9 家点名伙伴）、
-  ChatGPT（Apps+Intelligent UI）、Gemini（Dynamic View + Notebook 卡片 +
+  the reference chat product（Apps+Intelligent UI）、Gemini（Dynamic View + Notebook 卡片 +
   Enterprise A2UI agent）、Jira、Alation 均已上线；CopilotKit 拿到 $27M 且自述
   Fortune 500 多数在用。真正「只有 demo」的是我们这一档（零分发、零真宿主）。
 - 「发挥真实价值的钥匙是场景」→ 只对一半。证据显示 2026 年的胜负手是
@@ -274,9 +274,9 @@ Action Runtime 与 conformance kit 的主场——这是真差异化，但被下
 - Anthropic Claude 交互连接器（2026-01-26）：9 家伙伴名单、全计划档位。【强】
   https://claude.com/resources/articles/interactive-tools-in-claude
 - OpenAI Apps SDK 发布（2025-10-06）：首批伙伴、800M 口径。【强】
-  https://openai.com/index/introducing-apps-in-chatgpt/
-- OpenAI GPT-6 Intelligent UI（2026-10-07）：原生组件库+编译器、训练选形态、
-  12 亿周活、rollout 节奏。【强】https://openai.com/index/gpt-6-for-everyone/
+  (reference product developer announcement, Oct 2025)
+- OpenAI flagship Intelligent UI（2026-10-07）：原生组件库+编译器、训练选形态、
+  12 亿周活、rollout 节奏。【强】https://openai.com/index/the new flagship model-for-everyone/
 - Google Research 论文 arXiv:2604.09577（2026-02-24）：82.8%/90.5% 偏好、
   1–2 分钟延迟、PAGEN。【强】https://arxiv.org/abs/2604.09577
 - OpenUI《State of Generative UI 2026》（2026-06-10）：双轴框架、token 基准
@@ -285,9 +285,9 @@ Action Runtime 与 conformance kit 的主场——这是真差异化，但被下
 - CloudThinker 生产复盘（2026-04，更新 2026-11-02）：30–40s/$0.50 → <10s/$0.08、
   五条教训、Vercel streamUI 暂停转述。【中高】
   https://cloudthinker.io/blogs/generative-ui-in-production-lessons-shipping-agent-dashboards
-- Alpic《15 lessons building ChatGPT Apps》（OpenAI 开发者博客转载）：
+- Alpic《15 lessons building the reference chat product Apps》（OpenAI 开发者博客转载）：
   24 个 app、上下文不对称、CSP、display mode。【中高】
-  https://developers.openai.com/blog/15-lessons-building-chatgpt-apps
+  (reference product developer blog, 15 lessons)
 - CopilotKit A 轮公告（2026-05-05）：$27M、Fortune 500 多数自述、400 万周下载。【中低，公司自述】
   https://copilotkit.ai/blog/series-a
 - LangChain Generative UI 文档：三档谱系与选型表。【中】
@@ -298,7 +298,7 @@ Action Runtime 与 conformance kit 的主场——这是真差异化，但被下
   https://news.ycombinator.com/item?id=50461919
 - Reddit 索引（r/mcp、r/aiagents 等）：auth/confirmation 为生产第一坑、
   「Anyone using MCP apps?」冷热不均、5 个 GenUI agent 复盘（Static/Declarative/Open-ended）。【低】
-- ChatGPT app 目录规模第三方统计（14,983 与 16,780 两源，2026-11）：仅取量级。【低】
+- the reference chat product app 目录规模第三方统计（14,983 与 16,780 两源，2026-11）：仅取量级。【低】
 - Gartner/BARC 企业部署与 HITL 比例：二手转述（17% 已部署、59% 需审批），未见原报告。【中低】
 - 本仓证据：`README.md` 测试表、`specs/SCENARIO-COVERAGE.md`（59/60，含 caveat）、
   `specs/evidence/day-plan-loop.md`（步骤 3–6 无 hosted 记录）、`TASKS.md`
@@ -306,9 +306,9 @@ Action Runtime 与 conformance kit 的主场——这是真差异化，但被下
 
 ## 8. 未证项（下一步查证清单）
 
-1. ChatGPT Intelligent UI 是否真用 streaming MDX（HN 单方说法，无官方确认）。
+1. the reference chat product Intelligent UI 是否真用 streaming MDX（HN 单方说法，无官方确认）。
 2. CopilotKit「Fortune 500 多数」与 400 万周下载的第三方核数。
 3. Anthropic/Gemini 宿主对 A2UI 直渲的版本与目录支持细节（Gemini 仍是 0.9.1）。
-4. MCP Apps 在 ChatGPT 审核上架的真实周期与驳回率（Alpic 系列文章可续挖）。
+4. MCP Apps 在 the reference chat product 审核上架的真实周期与驳回率（Alpic 系列文章可续挖）。
 5. 本地未证：npm scope 归属、Day plan 步骤 3–6 hosted、DSH 自然第二轮合规率、
    三模型 benchmark——逐项进台账，不在报告里预支结论。

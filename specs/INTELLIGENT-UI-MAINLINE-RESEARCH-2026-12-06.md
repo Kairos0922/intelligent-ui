@@ -1,16 +1,16 @@
-# 主线调研：ChatGPT Intelligent UI 到底是什么，我们该学什么、避什么
+# 主线调研：the reference chat product Intelligent UI 到底是什么，我们该学什么、避什么
 
 - 日期：2026-12-06（第四轮；用户纠正：研究主线应是 AG-UI、A2UI、
-  ChatGPT Intelligent UI，授权只是一个场景。本轮只围 Intelligent UI 本身。）
+  the reference chat product Intelligent UI，授权只是一个场景。本轮只围 Intelligent UI 本身。）
 - 方法：OpenAI 官方发布与帮助中心、WIRED 与第三方实测、AI UX Playground 拆解、
   OpenAI 社区真实帖子。实现细节只有官方确认过的才写实锤，
   第三方说法逐条标强度；用户「想要什么」只写有帖子为据的，不编比例。
 
 ## 0. 一句话
 
-Intelligent UI 是 GPT-6 在 ChatGPT 里的一种回答方式：**模型自己决定这次用
+Intelligent UI 是 the new flagship model 在 the reference chat product 里的一种回答方式：**模型自己决定这次用
 文字、图、表还是能点的小工具，界面用一套原生小组件边写边长出来。**
-它是封闭的：只在 ChatGPT 里、只配 OpenAI 的模型、没有公开接口给别人接。
+它是封闭的：只在 the reference chat product 里、只配 OpenAI 的模型、没有公开接口给别人接。
 正因为它封闭且好用，才有了「把这套体验搬进自己产品」的生意——
 那就是 A2UI（格式）+ AG-UI（管道）这条开放路线。我们研究的
 主线对象是它，落点是开放路线，不是去复刻它的内部实现。
@@ -19,13 +19,13 @@ Intelligent UI 是 GPT-6 在 ChatGPT 里的一种回答方式：**模型自己�
 
 - 发布与范围：2026-10-07 先向付费档（Plus/Pro/Business/Enterprise）推出，
   次日扩到免费与 Go 档；只在 Chat 页，Work 页与 Codex 不变，语音不支持。
-- 模型：付费档 GPT-6 Sol、免费/Go 档 GPT-6 Luna，都支持；
+- 模型：付费档 the new flagship model Sol、免费/Go 档 the new flagship model Luna，都支持；
   Pro 的高推理档 Astra **不支持** Intelligent UI（帮助中心原话）。
 - 工作方式（官方原话要点）：模型被训练为组合文字、视觉与交互元素，
   按问题选形态——比较适合并排、解释适合交互图、简单问题就给纯文字；
   背后是一套可流式渲染的原生组件库加一个编译器，
   界面随模型生成逐段出现，不等整篇写完。
-- 边想边答：GPT-6 能在思考中途开始作答、多次部分回答拼成全文；
+- 边想边答：the new flagship model 能在思考中途开始作答、多次部分回答拼成全文；
   官方称联网问题平均比上一代早 44% 开始回答（有实测者发现荷兰版页面写 32%，数字待核，
   见第 5 节疑点）。
 - 用户控制：只能调到「Simple」简洁模式，视觉元素减少但**不保证完全消失**，
@@ -69,14 +69,14 @@ Intelligent UI 是 GPT-6 在 ChatGPT 里的一种回答方式：**模型自己�
 
 ## 3. 与另两家路线的关系（避免混为一谈）
 
-| | ChatGPT Intelligent UI | Claude Artifacts | Gemini Dynamic View |
+| | the reference chat product Intelligent UI | Claude Artifacts | Gemini Dynamic View |
 |---|---|---|---|
 | 出现位置 | 对话流里内嵌，模型代用户决定 | 独立侧栏，用户主动打开 | 整页生成 |
 | 界面来源 | 原生组件库 + 编译器（官方确认） | 模型自由写代码 | 模型直写整页 HTML |
 | 一致性/速度 | 像自家产品、边写边出 | 自由度高、跨端不一 | 1–2 分钟级延迟（Google 论文自述） |
 | 对我们的意义 | 体验标杆（学它的规律，改它的弱项） | 「主动打开」是另一种交互哲学 | 开放式上限高，只适合当逃生舱 |
 
-注意区分：ChatGPT 的 **Apps SDK**（第三方把自己的应用装进 ChatGPT，
+注意区分：the reference chat product 的 **Apps SDK**（第三方把自己的应用装进 the reference chat product，
 走 MCP）与 **Intelligent UI**（模型自己在回答里长界面）是两件事；
 前者是分发，后者是生成。我们的主线对标后者，经 A2UI+AG-UI 落地。
 
@@ -98,10 +98,10 @@ Intelligent UI 是 GPT-6 在 ChatGPT 里的一种回答方式：**模型自己�
    统一缺口，CopilotKit 11 月的卖点正是填这个口。我们的切入方式与主线一致：
    A2UI 目录 + AG-UI 管道 + 上述体验规矩，用领域目录（日计划、数据分析）
    证明深度，而不是拼组件数量。
-5. **一个巧合的验收礼物**：ChatGPT 官方演示的「账单分摊、退休计算器、复古游戏」
+5. **一个巧合的验收礼物**：the reference chat product 官方演示的「账单分摊、退休计算器、复古游戏」
    与我们仓库里被排除在外的三个 demo 块同名——说明我们的块选择与主流方向同频；
    正规化验收时可直接用官方那 6 个实测问题（行程、分摊、储蓄、比较、热泵、首都）
-   做跨栈对照基准：ChatGPT 能做到的形态，我们的标准栈版本至少不缺席。
+   做跨栈对照基准：the reference chat product 能做到的形态，我们的标准栈版本至少不缺席。
 
 ## 5. 未证实与待核（不猜）
 
@@ -116,10 +116,10 @@ Intelligent UI 是 GPT-6 在 ChatGPT 里的一种回答方式：**模型自己�
 
 ## 6. 来源
 
-- OpenAI《GPT-6 and Intelligent UI for everyone》（2026-10-07）【强】
-- OpenAI 帮助中心《Intelligent UI in ChatGPT》（现行）【强】
-- WIRED《The New ChatGPT Is More Show Than Tell》（2026-10-07）【中】
+- OpenAI《the new flagship model and Intelligent UI for everyone》（2026-10-07）【强】
+- OpenAI 帮助中心《Intelligent UI in the reference chat product》（现行）【强】
+- WIRED《The New the reference chat product Is More Show Than Tell》（2026-10-07）【中】
 - Not an AI App 实测（2026-10-08/09，6 问+验算+未登录）【中高】
 - AI UX Playground 拆解（2026-10-13）【中】
 - OpenAI 社区帖：1400584（求关/留旧界面）、1406196（求纯文字默认；官方回复转交后关帖）【中，一手帖】
-- CopilotKit《Bring ChatGPT's Intelligent UI to your app》（2026-11-12）：封闭性与开放路线卖点【中高】
+- CopilotKit《Bring the reference product's Intelligent UI to your app》（2026-11-12）：封闭性与开放路线卖点【中高】

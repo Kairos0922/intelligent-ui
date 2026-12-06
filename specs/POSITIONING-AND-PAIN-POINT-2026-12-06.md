@@ -1,7 +1,7 @@
 # 竞品这么多，我们靠什么脱颖而出？要解决的真实痛苦是什么？
 
 > 更正注记（2026-12-06，用户指出）：本文件把「授权」一个场景误抬为定位主线。
-> 主线应是 AG-UI（管道）、A2UI（界面描述格式）、ChatGPT Intelligent UI（体验标杆），
+> 主线应是 AG-UI（管道）、A2UI（界面描述格式）、the reference chat product Intelligent UI（体验标杆），
 > 授权只是 AG-UI「中断等人」的一个场景。校正版见 `MAINLINE-RECALIBRATION-2026-12-06.md`；
 > 本文件的授权域证据仍有效，但定位结论以校正版为准。
 
@@ -29,7 +29,7 @@
 
 | 路人 | 代表 | 靠什么活 | 批准怎么做 |
 |---|---|---|---|
-| 大厂宿主（自研个人助手） | ChatGPT Dots、Grok Bot、Muse、Gemini Spark | 产品本身，封闭 | 逻辑封在自家产品里：Dots 子任务不认主批准、Grok 批准 10 分钟过期——用户在外面骂但改不了 |
+| 大厂宿主（自研个人助手） | the reference chat product Dots、Grok Bot、Muse、Gemini Spark | 产品本身，封闭 | 逻辑封在自家产品里：Dots 子任务不认主批准、Grok 批准 10 分钟过期——用户在外面骂但改不了 |
 | 协议标准 | MCP、AG-UI、A2UI、MCP Apps | 定规矩，不做产品 | 只给通道：elicitation、中断/恢复、工具结果——「该不该问、问什么、何时别再问」没人管 |
 | 企业授权厂商 | 微软 Entra Agent ID（已 GA）、Okta for AI Agents（已 GA）、WorkOS Airlock（早期访问）、Permit MCP 网关、Auth0 for AI Agents、Cloudflare WriteGuard（内测） | 卖给公司 IT/安全部门：agent 的身份、权限策略、审计日志 | 云端控制面：IT 写规则（自然语言）、超限进 Slack 等待审批；决策者是管理员，不是当事人 |
 | 开源个人助手框架 | OpenClaw（39.6 万星）、Hermes（26.9 万星）、DSH 一类 | 社区用户自装自用 | 批准体验粗糙且正在被骂着修：弹窗在电脑上、手机批不了、批过还复问、配置三处分散 |
@@ -104,7 +104,7 @@ OpenClaw 维护者 2026-07-19 合并了「批准界面大改」PR（队列、对
 1. **挂靠分发（第 0 步，无此不谈其余）**：做成 OpenClaw / Hermes / DSH
    生态里的一个插件或通道组件，让几十万该生态用户在装框架时顺手装上，
    而不是靠独立官网等用户找上门。标准对齐（上一轮已定）让同一份实现
-   还能进 Claude/ChatGPT 的 MCP Apps 目录——那是第二分发面。
+   还能进 Claude/the reference chat product 的 MCP Apps 目录——那是第二分发面。
 2. **做他们公开求了还没得到的三件**：批准记住（按范围）且可撤；
    文案防造假（显示内容与真实动作绑定、改字即失效）；
    收据区分「人批的 / 按老规矩自动的 / 被拒的」。三件事每件都有现成 OPEN issue 背书，
