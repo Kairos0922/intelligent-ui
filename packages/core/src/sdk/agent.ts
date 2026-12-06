@@ -800,7 +800,10 @@ function compactCatalog(blocks: BlockSpec[]): string {
   return blocks.map((b) => `- ${b.type} — ${b.title}`).join("\n");
 }
 
-const COMPACT_EXAMPLE = `Example: {"t":"p","lvl":0} {"t":"md","v":"Short intro."} {"t":"comp","id":"c1","type":"card","props":{"title":"T","body":"B"}} {"t":"done"}`;
+function compactExample(mode: IuiPromptMode, toolName: string): string {
+  const ops = `{"t":"p","lvl":0} {"t":"md","v":"Short intro."} {"t":"comp","id":"c1","type":"card","props":{"title":"T","body":"B"}} {"t":"done"}`;
+  return mode === "fence" ? `Example: ${ops}` : `Example: call ${toolName} once with {"ops":[${ops}]}`;
+}
 
 function compactActionsSection(): string {
   return `## UI actions
@@ -821,7 +824,7 @@ export function iuiSystemPrompt(options: PromptOptions = {}): string {
   const typeWord = count === 1 ? "type" : "types";
   const answerEnvelope = envelopeEnabled(options);
   const example = options.compact
-    ? COMPACT_EXAMPLE
+    ? compactExample(mode, toolName)
     : mode === "tool"
       ? toolExample(toolName)
       : mode === "both"
