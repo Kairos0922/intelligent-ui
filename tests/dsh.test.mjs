@@ -298,6 +298,31 @@ test("desktop fix: local view events stay local, manifest actions forward", () =
   assert.equal(dshForwardBlockEvent("save_note"), true);
 });
 
+test("P9-32 default-deny: submit and unknown events never forward", () => {
+  assert.equal(dshForwardBlockEvent("submit"), false);
+  assert.equal(dshForwardBlockEvent("change"), false);
+  assert.equal(dshForwardBlockEvent("copy"), false);
+  assert.equal(dshForwardBlockEvent("flip"), false);
+  assert.equal(dshForwardBlockEvent("unknown_event"), false);
+  for (const action of DSH_MANIFEST.actions) {
+    assert.equal(dshForwardBlockEvent(action.name), true, `${action.name} forwards`);
+  }
+});
+
+test("P9-32 prompt rules and client source carry no envelope-to-session path", async () => {
+  const { prompt } = register();
+  assert.match(prompt, /arrive as normal user text/);
+  assert.match(prompt, /not sent to you as messages/);
+  assert.doesNotMatch(prompt, /context reminders/);
+  const { readFileSync } = await import("node:fs");
+  const clientSource = readFileSync(
+    new URL("../packages/dsh/src/client.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.equal(clientSource.includes("formatIuiActionMessage"), false);
+  assert.equal(clientSource.includes("<system-reminder>"), false);
+});
+
 test("P9-31 duplicate render call is flagged and prompt states envelope shapes", async () => {
   const { tool, prompt } = register();
   assert.match(prompt, /slots.*OBJECT/);
@@ -311,4 +336,15 @@ test("P9-31 duplicate render call is flagged and prompt states envelope shapes",
   assert.equal(second.duplicate, true);
   assert.match(tool.output.render({}, second)[0].text, /already visible to the user/);
   assert.match(tool.output.render({}, second)[0].text, /Do not call render_iui again/);
+});
+
+test("P9-32 form prompt always carries every selected value", async () => {
+  const { formCtaPrompt } = await import("../packages/core/dist-lib/agent.js");
+  assert.equal(
+    formCtaPrompt("确认组合", "我选好了，请重新排", ["湖滨精品 ¥600", "印象西湖"]),
+    "我选好了，请重新排（已选：湖滨精品 ¥600 · 印象西湖）",
+  );
+  assert.equal(formCtaPrompt("确认组合", "选了{0}和{1}", ["A", "B"]), "选了A和B");
+  assert.equal(formCtaPrompt("确认组合", undefined, ["A", "B"]), "确认组合: A · B");
+  assert.equal(formCtaPrompt("确认组合", "选了{0}", ["A", "B"]), "选了A（已选：B）");
 });

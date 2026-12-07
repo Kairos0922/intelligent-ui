@@ -260,14 +260,19 @@ export function dshAction(name: string) {
 }
 
 /**
- * Local-only block events in DSH (desktop fix, 2026-12-07). Tab and step
- * selections are view state the card handles itself. Sending them back
- * costs a full model turn and a duplicate card, and the raw envelope
- * leaked into the transcript. Manifest-declared actions always forward.
+ * Local-only block events in DSH. Tab and step selections are view state
+ * the card handles itself. Kept exported for callers that enumerate local
+ * view events; the forwarding policy below no longer depends on it.
  */
 export const DSH_LOCAL_EVENTS = new Set(["select", "step", "view", "filter", "change", "copy", "flip"]);
 
+/**
+ * Forwarding policy (P9-32, default-deny). Only manifest-declared actions
+ * reach the host action handler, where the client executes them locally.
+ * Form submit stays in the card: the CTA also emits a plain prompt, which
+ * is the single user-visible message. Unknown events are never forwarded,
+ * so a new core event cannot leak its envelope into the transcript.
+ */
 export function dshForwardBlockEvent(name: string): boolean {
-  if (dshAction(name)) return true;
-  return !DSH_LOCAL_EVENTS.has(name);
+  return dshAction(name) !== null;
 }

@@ -2,7 +2,6 @@ import * as React from "react";
 import type { Context } from "@deepseek-ai/cordis";
 import {
   createIuiHost,
-  formatIuiActionMessage,
   type IuiHost,
 } from "@intelligent-ui/adapter";
 import type { DayPlanHost, Op } from "@intelligent-ui/core";
@@ -368,19 +367,23 @@ function createToolView(ctx: Context) {
                 window.localStorage.setItem(key, JSON.stringify(notes));
               }
             }
-            // Prompt choices (chips, form CTAs) are real user intent: send
-            // them as plain user text. Block actions travel as a context
-            // reminder so the raw envelope never renders as a user bubble
-            // (desktop fix, 2026-12-07: the transcript showed the JSON).
-            const text =
-              action.kind === "prompt"
-                ? action.text
-                : `<system-reminder>\n${formatIuiActionMessage(action)}\n</system-reminder>`;
-            const binding = ctx.sessions.binding(props.sessionId);
-            if (!binding) throw new Error("This session is no longer available.");
-            const result = await binding.session.prompt([{ type: "text", text }], "queue");
-            if (!result.ok) {
-              throw new Error(result.error?.message ?? "The host rejected the action.");
+            // Prompt choices (chips, form CTAs) are real user intent and go
+            // to the session as plain user text. Block and answer actions
+            // were executed locally above and are not sent back: the remote
+            // prompt API has no source field, so anything sent through it
+            // renders as a user bubble, and a structured envelope inside a
+            // bubble is the leak fixed in P9-32. A later hidden inject
+            // channel (P9-34) may deliver action notices invisibly.
+            if (action.kind === "prompt") {
+              const binding = ctx.sessions.binding(props.sessionId);
+              if (!binding) throw new Error("This session is no longer available.");
+              const result = await binding.session.prompt(
+                [{ type: "text", text: action.text }],
+                "queue",
+              );
+              if (!result.ok) {
+                throw new Error(result.error?.message ?? "The host rejected the action.");
+              }
             }
             setSendError(null);
           } catch (error) {

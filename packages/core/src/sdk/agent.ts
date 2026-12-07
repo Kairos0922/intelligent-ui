@@ -19,6 +19,7 @@ import {
 } from "./validate";
 
 export { BLOCK_CATALOG, BLOCK_TYPES, DEMOTED_BLOCK_TYPES, catalogPrompt, registerBlockSpec, selectBlocks, validateNdjson, validateOps, validateAnswerOps };
+export { formCtaPrompt } from "../iui/components/basics.js";
 export type { BlockSpec, CatalogFilter, ValidateOptions, ValidationIssue };
 export {
   PASS_SIGNATURE_ALGORITHM,
