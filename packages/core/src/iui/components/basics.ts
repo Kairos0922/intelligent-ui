@@ -322,28 +322,53 @@ defineBlock(
   ) => {
     const form = h("div", { class: "iui-form" });
     const values: string[] = props.fieldsets.map(() => "");
+    const checkedIdx: number[] = props.fieldsets.map(() => 0);
+    let submitted = false;
+    const labels: HTMLLabelElement[][] = [];
+    // P9-33: the layout carries the state. The selected row is tinted, the
+    // docked summary echoes every current pick, and the CTA shows a
+    // confirmed state until the user changes a pick (the form itself stays
+    // visible, per the 2026-12-08 decision).
     props.fieldsets.forEach((fs, i) => {
       const fieldset = h("fieldset");
       fieldset.append(h("legend", { text: fs.legend }));
-      values[i] = fs.options[fs.checked ?? 0] ?? "";
+      checkedIdx[i] = fs.checked ?? 0;
+      values[i] = fs.options[checkedIdx[i]] ?? "";
+      const row: HTMLLabelElement[] = [];
       fs.options.forEach((opt, j) => {
-        const label = h("label");
+        const label = h("label") as HTMLLabelElement;
         const input = h("input", {
           type: "radio",
           name: `iui-form-${blockKey(el)}-${i}`,
         }) as HTMLInputElement;
-        input.checked = j === (fs.checked ?? 0);
+        input.checked = j === checkedIdx[i];
         input.value = opt;
         input.addEventListener("change", () => {
           values[i] = opt;
+          checkedIdx[i] = j;
+          submitted = false;
           refresh();
         });
-        label.append(input, h("span", { text: opt }));
+        const textEl = h("span", { class: "iui-form-option-text" });
+        const sep = opt.indexOf(" · ");
+        if (sep > 0) {
+          textEl.append(
+            h("span", { class: "iui-form-option-name", text: opt.slice(0, sep) }),
+            h("span", { class: "iui-form-option-meta", text: opt.slice(sep + 3) }),
+          );
+        } else {
+          textEl.append(h("span", { class: "iui-form-option-name", text: opt }));
+        }
+        label.append(input, textEl);
+        row.push(label);
         fieldset.append(label);
       });
+      labels.push(row);
       form.append(fieldset);
     });
-    const cta = h("button", { class: "iui-cta", type: "button" });
+    const footer = h("div", { class: "iui-form-footer" });
+    const summary = h("span", { class: "iui-form-summary", "aria-live": "polite" });
+    const cta = h("button", { class: "iui-cta", type: "button" }) as HTMLButtonElement;
     const arrow = svg(
       "svg",
       {
@@ -363,15 +388,34 @@ defineBlock(
       }),
     );
     const refresh = () => {
-      setText(cta, props.cta);
-      cta.append(arrow);
+      labels.forEach((row, i) => {
+        row.forEach((label, j) => {
+          if (j === checkedIdx[i]) label.dataset.selected = "true";
+          else delete label.dataset.selected;
+        });
+      });
+      const picked = values.filter(Boolean);
+      summary.textContent = picked.length > 0 ? `已选：${picked.join(" · ")}` : "";
+      cta.disabled = submitted;
+      if (submitted) {
+        setText(cta, `${props.cta} ✓`);
+        cta.dataset.confirmed = "true";
+      } else {
+        setText(cta, props.cta);
+        delete cta.dataset.confirmed;
+        cta.append(arrow);
+      }
     };
     cta.addEventListener("click", () => {
+      if (submitted) return;
+      submitted = true;
       const prompt = formCtaPrompt(props.cta, props.ctaPrompt, [...values]);
       ctx.emit?.("submit", { values: [...values] });
       ctx.onPrompt(prompt);
+      refresh();
     });
-    form.append(cta);
+    footer.append(summary, cta);
+    form.append(footer);
     el.append(form);
     refresh();
   },

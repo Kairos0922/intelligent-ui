@@ -119,14 +119,14 @@ const DSH_TOKENS: Record<string, string> = {
   "--iui-control-border": "var(--dsw-alias-border-l2)",
   "--iui-check-border": "var(--dsw-alias-border-l2)",
   "--iui-control-bg": "var(--dsw-alias-bg-base)",
-  "--iui-surface": "var(--dsw-alias-bg-base)",
-  "--iui-elevated": "var(--dsw-alias-bg-base)",
+  "--iui-surface": "var(--dsw-alias-card-fill)",
+  "--iui-elevated": "var(--dsw-alias-card-fill-hover)",
   "--iui-hover": "var(--dsw-alias-interactive-bg-hover-solid)",
   "--iui-solid": "var(--dsw-alias-label-primary)",
   "--iui-on-solid": "var(--dsw-alias-bg-base)",
   "--iui-prompt": "var(--dsw-alias-bg-base)",
   "--iui-prompt-after": "var(--dsw-alias-state-business-tertiary)",
-  "--iui-chip": "var(--dsw-alias-bg-base)",
+  "--iui-chip": "var(--dsw-alias-bg-multi-select)",
   "--iui-switcher": "var(--dsw-alias-interactive-bg-hover-solid)",
   "--iui-focus": "var(--dsw-focus-ring-color)",
   "--iui-success": "var(--dsw-alias-state-business-primary)",
@@ -151,8 +151,27 @@ const DSH_TOKENS: Record<string, string> = {
 const VIEW_CSS = `
 .iui-dsh-tool {
   position: relative;
-  margin: 4px 0 10px;
+  margin: 2px 0 12px;
   min-width: 0;
+  background: var(--dsw-alias-card-fill);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.05);
+}
+.iui-dsh-tool .iui-form,
+.iui-dsh-tool .iui-card,
+.iui-dsh-tool .iui-stepper-card,
+.iui-dsh-tool .iui-timeline,
+.iui-dsh-tool .iui-calendar {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+.iui-dsh-tool .iui-section-title {
+  margin-block: 16px 8px;
 }
 .iui-dsh-status {
   color: var(--dsw-alias-label-tertiary);
@@ -165,10 +184,6 @@ const VIEW_CSS = `
   color: var(--dsw-alias-state-error-primary, #d33);
   font-size: 12px;
   line-height: 1.5;
-}
-.iui-dsh-tool .iui-actions {
-  justify-content: flex-start;
-  flex-wrap: wrap;
 }
 `;
 
