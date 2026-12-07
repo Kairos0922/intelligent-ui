@@ -783,6 +783,25 @@
   background: var(--iui-bg);
 }
 
+.iui-timeline-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.iui-timeline-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.iui-timeline-media {
+  width: 76px;
+  height: 57px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+}
+
 .iui-timeline-date {
   color: var(--iui-muted);
   font-size: 12px;

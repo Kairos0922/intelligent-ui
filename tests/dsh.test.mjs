@@ -348,3 +348,15 @@ test("P9-32 form prompt always carries every selected value", async () => {
   assert.equal(formCtaPrompt("确认组合", undefined, ["A", "B"]), "确认组合: A · B");
   assert.equal(formCtaPrompt("确认组合", "选了{0}", ["A", "B"]), "选了A (B)");
 });
+
+test("P9-35 host image contract: optional img fields and no-fabrication rules", async () => {
+  const { prompt } = register();
+  assert.match(prompt, /Never invent image URLs/);
+  assert.match(prompt, /web search tool is available/);
+  const { BLOCK_CATALOG } = await import("../packages/core/dist-lib/agent.js");
+  const timeline = BLOCK_CATALOG.find((b) => b.type === "timeline");
+  const dayList = BLOCK_CATALOG.find((b) => b.type === "dayList");
+  assert.ok(timeline?.props?.properties?.items?.items?.properties?.img, "timeline items carry img");
+  assert.equal(timeline.props.properties.items.items.required.includes("img"), false);
+  assert.equal(dayList.props.properties.items.items.required.includes("img"), false);
+});

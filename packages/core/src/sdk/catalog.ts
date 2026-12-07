@@ -288,13 +288,13 @@ export const BLOCK_CATALOG: BlockSpec[] = [
         items: arr(
           obj(
             {
-              img: s("Photo URL"),
+              img: s("Optional photo URL supplied by the host agent; omit when no real URL is available"),
               day: s("Optional day/date label, e.g. \"Day 1 · City\""),
               title: s("Title"),
               body: s("Description"),
               sleep: s("Optional muted closing line, e.g. \"Sleep: ...\""),
             },
-            ["img", "title", "body"],
+            ["title", "body"],
           ),
           "1–8 entries",
         ),
@@ -304,7 +304,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
   {
     type: "timeline",
     title: "Timeline",
-    description: "Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history.",
+    description: "Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history. Items may include an optional host-supplied photo URL.",
     kind: "content",
     props: {
       type: "object",
@@ -325,6 +325,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
               tone: s("Optional accent tone", {
                 enum: ["neutral", "success", "warning", "danger"],
               }),
+              img: s("Optional photo URL supplied by the host agent; omit when unsure"),
             },
             ["date", "title"],
           ),

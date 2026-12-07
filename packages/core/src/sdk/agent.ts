@@ -767,7 +767,7 @@ ${transport}
 - Put prose in \`md\` ops (markdown-lite: **bold**, *italic*, \`code\`, [links](https://…), "- " lists).
 - Give every component a unique id (\`c1\`, \`c2\`…). Components are static unless the block supports \`set\`.
 - Use at most 6 components per answer; one strong visual beats five weak ones.
-- Image URLs must be https (or same-origin). Never invent block types — use the catalog.
+- Image URLs must be https (or same-origin) and must come from a host tool result or a well-known stable source such as Wikimedia Commons. Never guess or fabricate image URLs; omit the image instead. Never invent block types — use the catalog.
 - End with {"t":"done"}. Put \`ask\` before \`done\`.`;
 }
 

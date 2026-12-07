@@ -452,6 +452,7 @@ defineBlock(
         tag?: string;
         status?: "done" | "current" | "upcoming";
         tone?: "neutral" | "success" | "warning" | "danger";
+        img?: string;
       }[];
     },
     ctx: Ctx,
@@ -475,17 +476,32 @@ defineBlock(
       entry.append(h("span", { class: "iui-timeline-dot", "aria-hidden": "true" }));
 
       const content = h("div", { class: "iui-timeline-content" });
+      const text = h("div", { class: "iui-timeline-text" });
       const date = safeText(item?.date, 80);
       if (parseDateKey(date)) {
-        content.append(h("time", { class: "iui-timeline-date", datetime: date, text: date }));
+        text.append(h("time", { class: "iui-timeline-date", datetime: date, text: date }));
       } else {
-        content.append(h("div", { class: "iui-timeline-date", text: date }));
+        text.append(h("div", { class: "iui-timeline-date", text: date }));
       }
-      content.append(h("div", { class: "iui-timeline-title", text: safeText(item?.title, 200) }));
+      text.append(h("div", { class: "iui-timeline-title", text: safeText(item?.title, 200) }));
       const body = safeText(item?.body, 1200).trim();
-      if (body) content.append(h("p", { class: "iui-timeline-body", text: body }));
+      if (body) text.append(h("p", { class: "iui-timeline-body", text: body }));
       const tag = safeText(item?.tag, 80).trim();
-      if (tag) content.append(h("span", { class: "iui-timeline-tag", text: tag }));
+      if (tag) text.append(h("span", { class: "iui-timeline-tag", text: tag }));
+      // Host-supplied photo (P9-35): the producer supplies the URL, the
+      // component only renders it and hides itself when loading fails.
+      const imgUrl = typeof item?.img === "string" ? item.img.trim() : "";
+      if (/^https?:\/\//i.test(imgUrl) || imgUrl.startsWith("/")) {
+        const im = h("img", {
+          class: "iui-timeline-media",
+          src: imgUrl,
+          alt: safeText(item?.title, 200),
+          loading: "lazy",
+        }) as HTMLImageElement;
+        im.addEventListener("error", () => im.remove());
+        content.append(im);
+      }
+      content.append(text);
       entry.append(content);
       list.append(entry);
     }

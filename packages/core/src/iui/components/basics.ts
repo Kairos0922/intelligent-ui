@@ -90,7 +90,7 @@ defineBlock(
       eyebrow?: string;
       variant?: "tall" | "square";
       items: {
-        img: string;
+        img?: string;
         day?: string;
         title: string;
         body: string;
@@ -103,17 +103,22 @@ defineBlock(
     if (props.variant) card.dataset.variant = props.variant;
     for (const d of props.items) {
       const row = h("div", { class: "iui-day" });
-      const media = h("div", { class: "m" });
-      const im = h("img", { src: d.img, alt: d.title, loading: "lazy" });
-      media.append(
-        props.variant === "square" ? im : enlargeButton(im as HTMLImageElement, d.title),
-      );
+      const imgUrl = typeof d.img === "string" && d.img.trim() ? d.img.trim() : "";
+      if (imgUrl) {
+        const media = h("div", { class: "m" });
+        const im = h("img", { src: imgUrl, alt: d.title, loading: "lazy" });
+        im.addEventListener("error", () => media.remove());
+        media.append(
+          props.variant === "square" ? im : enlargeButton(im as HTMLImageElement, d.title),
+        );
+        row.append(media);
+      }
       const body = h("div", { class: "b" });
       if (d.day) body.append(h("div", { class: "iui-muted", text: d.day }));
       body.append(h("div", { class: "t", text: d.title }));
       body.append(h("div", { class: props.variant === "square" ? "bd" : "iui-muted", text: d.body }));
       if (d.sleep) body.append(h("div", { class: "iui-muted s", text: d.sleep }));
-      row.append(media, body);
+      row.append(body);
       card.append(row);
     }
     el.append(card);
