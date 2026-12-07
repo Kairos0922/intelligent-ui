@@ -111,6 +111,10 @@ const OUTPUT = {
       type: "boolean",
       description: "True when the model did not send an Answer Envelope.",
     },
+    duplicate: {
+      type: "boolean",
+      description: "True when these exact ops were already rendered by the previous call.",
+    },
   },
 } as const;
 
@@ -119,7 +123,11 @@ interface IuiToolValue {
   issues?: unknown[];
   envelope?: unknown;
   legacy?: boolean;
+  duplicate?: boolean;
 }
+
+/** Last rendered ops key for duplicate-call detection (P9-31). */
+let lastRenderedKey = "";
 
 function issueDetails(issues: unknown[]): string {
   return issues
@@ -158,6 +166,14 @@ export function apply(ctx: Context): void {
       output: {
         schema: OUTPUT,
         render(_args: unknown, value: IuiToolValue) {
+          if (value.duplicate) {
+            return [
+              {
+                type: "text",
+                text: "This exact interface is already visible to the user. Do not call render_iui again unless the user asks for a change.",
+              },
+            ];
+          }
           const count = value.ops.length;
           const issues = value.issues ?? [];
           const mode = value.legacy ? "legacy mode" : "an answer envelope";
@@ -192,11 +208,15 @@ export function apply(ctx: Context): void {
           blocks: BLOCK_TYPES,
           capabilities: DSH_MANIFEST,
         });
+        const key = JSON.stringify(result.ops);
+        const duplicate = key === lastRenderedKey && key.length > 2;
+        lastRenderedKey = key;
         return {
           ops: result.ops as unknown[],
           issues: result.issues as unknown[],
           envelope: result.envelope,
           legacy: result.legacy,
+          duplicate,
         };
       },
     }),

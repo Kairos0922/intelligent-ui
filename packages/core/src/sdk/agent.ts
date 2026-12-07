@@ -687,6 +687,8 @@ const BASE_WIRE_FORMAT = `- {"t":"p","lvl":0|2|3|4,"id":"…"} — start a parag
 - {"t":"done"} — finish the answer.`;
 
 const ANSWER_WIRE = `- {"t":"answer","schemaVersion":"1.0","locale":"zh-CN","timeZone":"Europe/Amsterdam","currency":"EUR","units":"metric","slots":{"conclusion":{"kind":"op","id":"conclusion"},"primaryArtifact":{"kind":"comp","id":"c1"},"primaryAction":{"kind":"action","id":"a1"}},"actions":[{"id":"a1","name":"open_qr","confirmHint":"Show QR","riskHint":"read"}],"provenance":{"authority":"claimed","source":{"id":"…","kind":"issuer"},"retrievedAt":"2026-11-03T17:40:00Z","verification":{"sourceIdentity":"unverified","integrity":"unverified","schema":"valid","crossSource":"not_checked"}}} — answer envelope; it MUST be the first op and MUST NOT be rendered.
+- Envelope shape rules: \`slots\` is an OBJECT, never an array or a string. \`slots.conclusion\` is required and must be {"kind":"op","id":"<id of a p or md op>"}. \`primaryArtifact\` must be {"kind":"comp","id":"<comp id>"} and \`primaryAction\` must be {"kind":"action","id":"<action id>"}. Point every slot id at an op that exists in this same answer.
+- \`provenance.source.kind\` must be exactly one of: issuer, host, user, model, derived. Put free-form names in \`source.id\`, never in \`kind\`. \`provenance.retrievedAt\` must be a full UTC instant such as 2026-12-06T07:00:00Z, with the T and the Z.
 `;
 
 function wireFormat(answerEnvelope: boolean): string {

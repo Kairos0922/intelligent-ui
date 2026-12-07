@@ -297,3 +297,18 @@ test("desktop fix: local view events stay local, manifest actions forward", () =
   assert.equal(dshForwardBlockEvent("refresh"), true);
   assert.equal(dshForwardBlockEvent("save_note"), true);
 });
+
+test("P9-31 duplicate render call is flagged and prompt states envelope shapes", async () => {
+  const { tool, prompt } = register();
+  assert.match(prompt, /slots.*OBJECT/);
+  assert.match(prompt, /issuer, host, user, model, derived/);
+  assert.match(prompt, /full UTC instant/);
+  const ops = answerOps();
+  ops[2].v = "Duplicate probe unique 2026-12-07.";
+  const first = await tool.execute({ ops });
+  assert.notEqual(first.duplicate, true);
+  const second = await tool.execute({ ops });
+  assert.equal(second.duplicate, true);
+  assert.match(tool.output.render({}, second)[0].text, /already visible to the user/);
+  assert.match(tool.output.render({}, second)[0].text, /Do not call render_iui again/);
+});
