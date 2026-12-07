@@ -342,9 +342,9 @@ test("P9-32 form prompt always carries every selected value", async () => {
   const { formCtaPrompt } = await import("../packages/core/dist-lib/agent.js");
   assert.equal(
     formCtaPrompt("确认组合", "我选好了，请重新排", ["湖滨精品 ¥600", "印象西湖"]),
-    "我选好了，请重新排（已选：湖滨精品 ¥600 · 印象西湖）",
+    "我选好了，请重新排 (湖滨精品 ¥600 · 印象西湖)",
   );
   assert.equal(formCtaPrompt("确认组合", "选了{0}和{1}", ["A", "B"]), "选了A和B");
   assert.equal(formCtaPrompt("确认组合", undefined, ["A", "B"]), "确认组合: A · B");
-  assert.equal(formCtaPrompt("确认组合", "选了{0}", ["A", "B"]), "选了A（已选：B）");
+  assert.equal(formCtaPrompt("确认组合", "选了{0}", ["A", "B"]), "选了A (B)");
 });

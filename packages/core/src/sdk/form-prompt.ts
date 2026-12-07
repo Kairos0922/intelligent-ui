@@ -13,5 +13,5 @@ export function formCtaPrompt(
     ? ctaPrompt.replace(/\{(\d+)\}/g, (_, k) => values[Number(k)] ?? "")
     : `${cta}: ${values.join(" · ")}`;
   const missing = values.filter((value) => value && !base.includes(value));
-  return missing.length > 0 ? `${base}（已选：${missing.join(" · ")}）` : base;
+  return missing.length > 0 ? `${base} (${missing.join(" · ")})` : base;
 }

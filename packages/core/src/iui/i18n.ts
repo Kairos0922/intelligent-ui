@@ -126,6 +126,7 @@ type MessageKey =
   | "bestValue"
   | "fewerPeople"
   | "morePeople"
+  | "formSelected"
   | "interactiveMap"
   | "chooseRouteDays"
   | "resetMapView"
@@ -203,6 +204,7 @@ const EN: Record<MessageKey, string> = {
   bestValue: "Best value",
   fewerPeople: "Fewer people",
   morePeople: "More people",
+  formSelected: "Selected",
   interactiveMap: "Interactive map",
   chooseRouteDays: "Choose route days",
   resetMapView: "Reset map view",
@@ -281,6 +283,7 @@ const ZH: Partial<Record<MessageKey, string>> = {
   bestValue: "最佳值",
   fewerPeople: "减少人数",
   morePeople: "增加人数",
+  formSelected: "已选",
   interactiveMap: "互动地图",
   chooseRouteDays: "选择路线天数",
   resetMapView: "重置地图",

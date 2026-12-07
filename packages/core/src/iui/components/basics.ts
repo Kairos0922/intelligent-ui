@@ -395,7 +395,10 @@ defineBlock(
         });
       });
       const picked = values.filter(Boolean);
-      summary.textContent = picked.length > 0 ? `已选：${picked.join(" · ")}` : "";
+      summary.textContent =
+        picked.length > 0
+          ? `${ctx.t?.("formSelected") ?? "Selected"}: ${picked.join(" · ")}`
+          : "";
       cta.disabled = submitted;
       if (submitted) {
         setText(cta, `${props.cta} ✓`);
