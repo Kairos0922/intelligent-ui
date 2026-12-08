@@ -136,7 +136,8 @@ const DSH_TOKENS: Record<string, string> = {
   "--iui-completed": "var(--dsw-alias-label-tertiary)",
   "--iui-font": "var(--dsw-font-family, ui-sans-serif, -apple-system, sans-serif)",
   "--iui-font-size": "14px",
-  "--iui-line-height": "1.6",
+  "--iui-line-height": "1.75",
+  "--iui-accent": "#a83a2e",
   "--iui-tracking": "0",
   "--iui-map-bg": "var(--dsw-alias-bg-base)",
   "--iui-map-card": "var(--dsw-alias-bg-base)",
@@ -156,9 +157,8 @@ const VIEW_CSS = `
   min-width: 0;
   background: var(--dsw-alias-card-fill);
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.05);
+  border-radius: 8px;
+  padding: 16px 18px;
 }
 .iui-dsh-tool .iui-form,
 .iui-dsh-tool .iui-card,

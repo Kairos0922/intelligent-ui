@@ -571,7 +571,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
   {
     type: "form",
     title: "Preference form",
-    description: "One or more radio groups plus a CTA that sends the chosen combination back as a follow-up prompt.",
+    description: "One or more radio groups plus a CTA that sends the chosen combination back as a follow-up prompt. Write each option as name · price or key fact · short note so prices align in their own column.",
     kind: "interactive",
     props: {
       type: "object",
@@ -581,7 +581,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
           obj(
             {
               legend: s("Question / group label"),
-              options: arr(s("Option label"), "2–6 options"),
+              options: arr(s("Option as name · price or key fact · short note"), "2–6 options"),
               checked: n("Index of the initially selected option (0-based)"),
             },
             ["legend", "options"],

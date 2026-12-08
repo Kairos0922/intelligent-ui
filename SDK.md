@@ -394,7 +394,7 @@ The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `intera
 | `calendar` | interactive | Month calendar | One-month calendar with dated events, event dots and a selected-day detail list. Users can pick a day, the selection returns as a select action. |
 | `checklist` | interactive | Timed checklist | Interactive checklist with a per-item time label and a live 'n of total' counter. Use for cooking steps, routines, procedures. |
 | `packing` | interactive | Packing list | Interactive grouped packing checklist with a progress bar and 'n/total packed' counter. |
-| `form` | interactive | Preference form | One or more radio groups plus a CTA that sends the chosen combination back as a follow-up prompt. |
+| `form` | interactive | Preference form | One or more radio groups plus a CTA that sends the chosen combination back as a follow-up prompt. Write each option as name · price or key fact · short note so prices align in their own column. |
 | `calculator` | interactive | Quantity stepper | Interactive guest/serving stepper with a live quantities table and an optional copy-to-clipboard list. Use for shopping lists and scaling recipes. |
 | `tabs` | layout | Tabbed prose | A tab bar that swaps a short markdown panel. Use for comparisons, systems, or alternate explanations. |
 | `tiles` | layout | Plan tiles | A titled card with a grid of coloured icon tiles and an optional footer arrow. Use for plans, zones, or grouped recommendations. |

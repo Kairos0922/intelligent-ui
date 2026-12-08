@@ -27,6 +27,7 @@ jobs:
       - run: npm run build
       - run: npm run check:bundle
       - run: npm run lint
+      - run: npm run check:style
       - run: npm run check:doc-claims
       - run: npm run typecheck
       - run: node --test conformance/*.test.mjs
