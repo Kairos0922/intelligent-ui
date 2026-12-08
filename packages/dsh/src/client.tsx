@@ -136,8 +136,11 @@ const DSH_TOKENS: Record<string, string> = {
   "--iui-completed": "var(--dsw-alias-label-tertiary)",
   "--iui-font": "var(--dsw-font-family, ui-sans-serif, -apple-system, sans-serif)",
   "--iui-font-size": "14px",
-  "--iui-line-height": "1.75",
-  "--iui-accent": "#a83a2e",
+  "--iui-line-height": "1.6",
+  "--iui-accent": "var(--dsw-alias-brand-primary-new-colorprimary-new-color)",
+  "--iui-radius-lg": "12px",
+  "--iui-radius-md": "8px",
+  "--iui-radius-sm": "6px",
   "--iui-tracking": "0",
   "--iui-map-bg": "var(--dsw-alias-bg-base)",
   "--iui-map-card": "var(--dsw-alias-bg-base)",
@@ -157,7 +160,7 @@ const VIEW_CSS = `
   min-width: 0;
   background: var(--dsw-alias-card-fill);
   border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 16px 18px;
 }
 .iui-dsh-tool .iui-form,

@@ -364,11 +364,7 @@ defineBlock(
         } else {
           textEl.append(h("span", { class: "iui-form-option-name", text: opt }));
         }
-        label.append(
-          input,
-          h("span", { class: "iui-form-option-index", text: String(j + 1).padStart(2, "0") }),
-          textEl,
-        );
+        label.append(input, textEl);
         row.push(label);
         fieldset.append(label);
       });

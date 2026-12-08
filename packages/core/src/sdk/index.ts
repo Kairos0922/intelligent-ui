@@ -630,6 +630,8 @@ export function encodeOps(ops: Op[]): string {
 }
 
 export { defineBlock, BLOCK_CATALOG, DEMOTED_BLOCK_TYPES, registerBlockSpec };
+export { resolveTheme } from "./theme.js";
+export type { GUITheme, GuiDensity } from "./theme.js";
 export type { Op, Mount, ValidationIssue };
 export type { ConnectOptions, StreamSource } from "./transport";
 export {

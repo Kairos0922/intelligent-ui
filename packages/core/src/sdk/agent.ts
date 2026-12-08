@@ -20,6 +20,8 @@ import {
 
 export { BLOCK_CATALOG, BLOCK_TYPES, DEMOTED_BLOCK_TYPES, catalogPrompt, registerBlockSpec, selectBlocks, validateNdjson, validateOps, validateAnswerOps };
 export { formCtaPrompt } from "./form-prompt.js";
+export { resolveTheme } from "./theme.js";
+export type { GUITheme, GuiDensity } from "./theme.js";
 export type { BlockSpec, CatalogFilter, ValidateOptions, ValidationIssue };
 export {
   PASS_SIGNATURE_ALGORITHM,

@@ -364,3 +364,25 @@ test("P9-35 host image contract: optional img fields and no-fabrication rules", 
   assert.equal(timeline.props.properties.items.items.required.includes("img"), false);
   assert.equal(dayList.props.properties.items.items.required.includes("img"), false);
 });
+
+test("P9-40 resolveTheme maps host overrides onto semantic tokens", async () => {
+  const { resolveTheme } = await import("../packages/core/dist-lib/agent.js");
+  assert.deepEqual(resolveTheme(), { "--iui-density-scale": "1" });
+  const resolved = resolveTheme({
+    mode: "auto",
+    density: "compact",
+    colors: { accent: "#2f66b8", actionPrimary: "#17181b", textPrimary: "#232428" },
+    typography: { fontFamily: "system-ui, sans-serif", baseFontSize: "14px", lineHeight: 1.6 },
+    shape: { radiusCard: "12px", radiusControl: "8px" },
+  });
+  assert.equal(resolved["--iui-accent"], "#2f66b8");
+  assert.equal(resolved["--iui-focus"], "#2f66b8");
+  assert.equal(resolved["--iui-button-primary-bg"], "#17181b");
+  assert.equal(resolved["--iui-solid"], "#17181b");
+  assert.equal(resolved["--iui-text"], "#232428");
+  assert.equal(resolved["--iui-font"], "system-ui, sans-serif");
+  assert.equal(resolved["--iui-line-height"], "1.6");
+  assert.equal(resolved["--iui-radius-lg"], "12px");
+  assert.equal(resolved["--iui-radius-md"], "8px");
+  assert.equal(resolved["--iui-density-scale"], "0.92");
+});

@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const DIR = "packages/core/src/styles";
-const FONT_SIZES = new Set(["11", "12", "13", "14", "16", "18", "20", "22", "24"]);
+const FONT_SIZES = new Set(["11", "12", "13", "14", "15", "17", "20", "24"]);
 const problems = [];
 
 function checkFile(path) {
@@ -19,7 +19,7 @@ function checkFile(path) {
     }
     for (const m of line.matchAll(/border-radius:\s*([^;]+);/g)) {
       for (const token of m[1].trim().split(/\s+/)) {
-        if (/^[0-9.]+px$/.test(token) && token !== "0px" && token !== "999px") {
+        if (/^[0-9.]+px$/.test(token) && token !== "0px" && token !== "2px" && token !== "999px") {
           problems.push(`${at}: border-radius ${token} is off the radius scale`);
         }
       }

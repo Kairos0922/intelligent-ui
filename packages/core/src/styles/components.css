@@ -16,21 +16,20 @@
 
 .iui-prose :is(h2, h3, h4) {
   margin-block: 32px 12px;
-  font-family: var(--iui-font-display);
   font-weight: 600;
   line-height: 1.35;
 }
 
 .iui-prose h2 {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .iui-prose h3 {
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .iui-prose h4 {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .iui-prose :is(ul, ol) {
@@ -87,7 +86,7 @@
 .iui-eyebrow {
   color: var(--iui-muted);
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   margin-bottom: 8px;
   font-size: 11px;
   font-weight: 600;
@@ -95,7 +94,6 @@
 
 .iui-section-title {
   margin-block: 32px 12px;
-  font-family: var(--iui-font-display);
   font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
@@ -103,8 +101,7 @@
 
 .iui-card-title {
   margin-bottom: 8px;
-  font-family: var(--iui-font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -317,7 +314,7 @@
 
 .iui-checklist-header h4 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -620,7 +617,7 @@
 @media (max-width: 520px) {
 
   .iui-chart-tick {
-    font-size: 18px;
+    font-size: 17px;
   }
 }
 
@@ -756,7 +753,7 @@
 .iui-timeline-dot {
   background: var(--iui-surface);
   border: 1.5px solid var(--iui-border-strong);
-  border-radius: var(--iui-radius-sm);
+  border-radius: 2px;
   height: 11px;
   left: 2px;
   position: absolute;
@@ -823,8 +820,7 @@
 }
 
 .iui-timeline-title {
-  font-family: var(--iui-font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   margin-top: 2px;
@@ -1195,7 +1191,7 @@
 .iui-map-details button {
   cursor: pointer;
   padding: 0 4px;
-  font-size: 22px;
+  font-size: 20px;
   background: transparent;
   border: none;
   color: inherit;
@@ -1259,7 +1255,7 @@
 
 .iui-steps-head .t {
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .iui-steps-head .s {
@@ -1327,12 +1323,11 @@
   border: 1px solid var(--iui-border-strong);
   background: transparent;
   color: inherit;
-  border-radius: var(--iui-radius-sm);
+  border-radius: var(--iui-radius-md);
   padding: 9px 18px;
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
-  letter-spacing: 0.1em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1363,7 +1358,7 @@
 .iui-form {
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
-  padding: 18px 20px;
+  padding: 16px;
 }
 
 .iui-form fieldset {
@@ -1383,11 +1378,11 @@
   width: 100%;
 
   padding: 0;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   color: var(--iui-muted);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
 }
 
 .iui-form label {
@@ -1396,30 +1391,37 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 11px 12px 11px 10px;
+  padding: calc(10px * var(--iui-density-scale, 1)) 14px;
   display: flex;
-  border-bottom: 1px solid var(--iui-border-soft);
-  border-left: 2px solid transparent;
-  transition: background-color 120ms ease, border-left-color 120ms ease;
+  border: 1px solid var(--iui-border);
+  border-radius: var(--iui-radius-md);
+  background: var(--iui-control-bg);
+  margin-bottom: 8px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.iui-form label:last-of-type {
+  margin-bottom: 0;
 }
 
 .iui-form label:hover {
-  background: color-mix(in srgb, var(--iui-text) 3%, transparent);
+  border-color: var(--iui-border-strong);
+  background: var(--iui-hover);
 }
 
 .iui-form label[data-selected="true"] {
-  background: color-mix(in srgb, var(--iui-accent) 5%, transparent);
-  border-left-color: var(--iui-accent);
+  background: var(--iui-option-selected-bg);
+  border-color: var(--iui-option-selected-border);
 }
 
 .iui-form input[type="radio"] {
   appearance: none;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--iui-border-strong);
-  border-radius: var(--iui-radius-sm);
-  background: transparent;
-  flex: 0 0 16px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--iui-border-strong);
+  border-radius: 50%;
+  background: var(--iui-control-bg);
+  flex: 0 0 18px;
   margin: 0;
   display: grid;
   place-content: center;
@@ -1430,7 +1432,7 @@
   content: "";
   width: 8px;
   height: 8px;
-  border-radius: var(--iui-radius-sm);
+  border-radius: 50%;
   background: var(--iui-accent);
   transform: scale(0);
   transition: transform 120ms ease;
@@ -1449,19 +1451,6 @@
   outline-offset: 2px;
 }
 
-.iui-form-option-index {
-  color: var(--iui-subtle);
-  flex: none;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  padding-top: 2px;
-  width: 20px;
-}
-
-.iui-form label[data-selected="true"] .iui-form-option-index {
-  color: var(--iui-accent);
-}
-
 .iui-form-option-text {
   display: flex;
   align-items: baseline;
@@ -1472,8 +1461,7 @@
 }
 
 .iui-form-option-name {
-  font-family: var(--iui-font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1502,34 +1490,33 @@
 }
 
 .iui-form .iui-cta {
-  background: var(--iui-solid);
-  min-height: 42px;
-  color: var(--iui-on-solid);
-  border-radius: var(--iui-radius-sm);
+  background: var(--iui-button-primary-bg);
+  min-height: 44px;
+  color: var(--iui-button-primary-text);
+  border-radius: var(--iui-radius-md);
   justify-content: center;
   align-items: center;
   gap: 6px;
-  padding: 0 24px;
+  padding: 0 20px;
   font-weight: 600;
-  letter-spacing: 0.14em;
   text-decoration: none;
   display: inline-flex;
   border: none;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   flex: none;
   white-space: nowrap;
 }
 
 .iui-form .iui-cta:hover {
-  background: var(--iui-accent);
+  background: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-accent) 12%);
 }
 
 .iui-form .iui-cta[data-confirmed="true"] {
   background: transparent;
   border: 1px solid var(--iui-border-strong);
-  color: var(--iui-text);
+  color: var(--iui-muted);
   cursor: default;
 }
 
@@ -1551,11 +1538,10 @@
   border: 1px solid var(--iui-border-strong);
   background: transparent;
   color: var(--iui-text);
-  border-radius: var(--iui-radius-sm);
+  border-radius: var(--iui-radius-md);
   padding: 10px 16px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
   font-family: inherit;
   cursor: pointer;
   text-align: left;
@@ -1621,7 +1607,7 @@
   background: var(--iui-elevated);
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--iui-text);
   box-shadow: var(--iui-shadow-1);
 }
@@ -1817,7 +1803,7 @@ svg.iui-bike .callout text {
 
 .iui-bike-copy h4 {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 24px;
   font-weight: 600;
   color: var(--iui-text);
@@ -1923,7 +1909,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-day .b .t {
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.375;
   font-weight: 600;
   margin-block: 4px;
@@ -2004,7 +1990,7 @@ svg.iui-bike .callout text {
   border-radius: 999px;
   background: rgb(255 255 255 / 0.14);
   color: var(--iui-on-media);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -2153,7 +2139,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-plan-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   margin-bottom: 2px;
 }
@@ -2360,7 +2346,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-days[data-variant="square"] .iui-day .b .t {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.4;
   margin: 0 0 6px;
 }
@@ -3007,7 +2993,7 @@ svg.iui-bike .callout text {
   }
 
   .iui-formula-expression {
-    font-size: 18px;
+    font-size: 17px;
   }
 }
 
@@ -3055,7 +3041,7 @@ svg.iui-bike .callout text {
 
 .iui-confirm-dialog h4 {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .iui-confirm-dialog p {
@@ -3197,7 +3183,7 @@ svg.iui-bike .callout text {
 
 .iui-pass-field dd {
   margin: 3px 0 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }

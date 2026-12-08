@@ -12,7 +12,7 @@ import {
   type StreamSource,
   type ThemeMode,
 } from "@intelligent-ui/core";
-import { formatIuiAction, type IuiActionEnvelope } from "@intelligent-ui/core/agent";
+import { formatIuiAction, resolveTheme, type GUITheme, type IuiActionEnvelope } from "@intelligent-ui/core/agent";
 
 /** A block interaction as delivered by the core runtime. */
 export type IuiBlockEvent = Extract<IuiEvent, { type: "block" }>;
@@ -116,6 +116,8 @@ export interface IuiHostOptions extends Omit<IntelligentUIOptions, "onPrompt" | 
   /** observe every core event, including lifecycle and validation */
   onEvent?: (event: IuiEvent) => void;
   actionPolicy?: IuiActionPolicy;
+  /** Host theme overrides (colors, typography, shape, density) resolved onto semantic tokens. Explicit `tokens` win. */
+  guiTheme?: GUITheme;
 }
 
 export interface IuiHost {
@@ -143,7 +145,8 @@ export interface IuiHost {
  * *where* actions go, while this layer decides *what* an action looks like.
  */
 export function createIuiHost(options: IuiHostOptions): IuiHost {
-  const { onAction, onActionError, onEvent, actionPolicy = "agent", ...coreOptions } = options;
+  const { onAction, onActionError, onEvent, actionPolicy = "agent", guiTheme, ...coreOptions } = options;
+  const mergedTokens = { ...resolveTheme(guiTheme), ...(coreOptions.tokens ?? {}) };
 
   const reportActionError = (error: unknown, action: IuiHostAction) => {
     const normalized = error instanceof Error ? error : new Error(String(error));
@@ -169,6 +172,7 @@ export function createIuiHost(options: IuiHostOptions): IuiHost {
 
   const ui = createIntelligentUI({
     ...coreOptions,
+    tokens: mergedTokens,
     onPrompt: (prompt, instance) => {
       const answerId = instance.answers.at(-1)?.id;
       emitAction({ kind: "prompt", text: prompt, answerId });
