@@ -243,8 +243,8 @@
   border: 1px solid var(--iui-border-strong);
   border-radius: 50%;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   font-size: 20px;
   line-height: 1;
   display: grid;
@@ -256,6 +256,16 @@
 
 .iui-stepper button:active {
   transform: scale(0.96);
+}
+
+.iui-stepper button:focus-visible,
+.iui-button:focus-visible,
+.iui-action:focus-visible,
+.iui-form .iui-cta:focus-visible,
+.iui-checklist-item input:focus-visible,
+.iui-pack-item input:focus-visible {
+  outline: 2px solid var(--iui-focus);
+  outline-offset: 2px;
 }
 
 .iui-stepper div {
@@ -1351,8 +1361,20 @@
 }
 
 .iui-button:disabled {
-  opacity: 0.4;
+  border-color: var(--iui-border-soft);
+  background: var(--iui-surface-disabled);
+  color: var(--iui-text-disabled);
   cursor: default;
+}
+
+.iui-button:disabled:hover {
+  border-color: var(--iui-border-soft);
+  background: var(--iui-surface-disabled);
+}
+
+.iui-checklist-item:hover,
+.iui-pack-item:hover {
+  background: var(--iui-hover);
 }
 
 .iui-form {
