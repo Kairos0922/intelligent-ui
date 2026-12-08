@@ -17,6 +17,9 @@ function register() {
   let tool;
   let prompt = "";
   const ctx = {
+    effect() {
+      return () => {};
+    },
     systemPrompt: {
       getSectionOrder() {
         return 0;
@@ -312,14 +315,15 @@ test("P9-32 default-deny: submit and unknown events never forward", () => {
 test("P9-32 prompt rules and client source carry no envelope-to-session path", async () => {
   const { prompt } = register();
   assert.match(prompt, /arrive as normal user text/);
-  assert.match(prompt, /not sent to you as messages/);
+  assert.match(prompt, /executed by the host locally/);
+  assert.match(prompt, /iui-action/);
   assert.doesNotMatch(prompt, /context reminders/);
   const { readFileSync } = await import("node:fs");
   const clientSource = readFileSync(
     new URL("../packages/dsh/src/client.tsx", import.meta.url),
     "utf8",
   );
-  assert.equal(clientSource.includes("formatIuiActionMessage"), false);
+  assert.equal(clientSource.includes("injectAction"), true);
   assert.equal(clientSource.includes("<system-reminder>"), false);
 });
 

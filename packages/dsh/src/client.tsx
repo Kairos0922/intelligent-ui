@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Context } from "@deepseek-ai/cordis";
 import {
   createIuiHost,
+  formatIuiActionMessage,
   type IuiHost,
 } from "@intelligent-ui/adapter";
 import type { DayPlanHost, Op } from "@intelligent-ui/core";
@@ -18,7 +19,7 @@ import { installPassLifecycleCleanup } from "./pass-lifecycle.js";
 export const name = "intelligent-ui";
 
 /** Services this client plugin needs before `apply` runs. */
-export const inject = ["sessions", "slots"];
+export const inject = ["sessions", "slots", "remote"];
 
 /** Cordis event API available at runtime; DSH's type package does not widen Context here. */
 type EventContext = Context & {
@@ -289,7 +290,6 @@ function createToolView(ctx: Context) {
                   ? action.name
                   : null;
             const descriptor = actionName ? dshAction(actionName) : null;
-            executeDayPlanHostAction(action);
             if (
               action.kind === "block" &&
               descriptor?.requiresConfirmation
@@ -302,6 +302,7 @@ function createToolView(ctx: Context) {
                 return;
               }
             }
+            executeDayPlanHostAction(action);
             if (action.kind === "action" && !descriptor) {
               throw new Error(`Unsupported action: ${action.name}`);
             }
@@ -399,6 +400,25 @@ function createToolView(ctx: Context) {
               if (!result.ok) {
                 throw new Error(result.error?.message ?? "The host rejected the action.");
               }
+            } else {
+              // P9-34: notify the model through the hidden inject channel
+              // (server remote iui.injectAction), never through a user
+              // prompt. Best-effort: the action already executed locally.
+              // Reading ctx.remote for an unregistered namespace can throw,
+              // so the lookup stays inside the try.
+              try {
+                if (iuiRemote) {
+                  const injectResult = await iuiRemote.injectAction({
+                    sessionId: props.sessionId,
+                    text: formatIuiActionMessage(action),
+                  });
+                  console.debug("[iui] injectAction result", JSON.stringify(injectResult)?.slice(0, 800));
+                } else {
+                  console.warn("[iui] remote.iui namespace unavailable; action notice skipped");
+                }
+              } catch (error) {
+                console.warn("[iui] injectAction failed", error);
+              }
             }
             setSendError(null);
           } catch (error) {
@@ -472,8 +492,107 @@ function createToolView(ctx: Context) {
   };
 }
 
+/**
+ * Hidden-channel bridge (P9-34). The remote.iui namespace appears only
+ * after the server half of this package registers its service, so the
+ * client injects it dynamically (the sidechat pattern) instead of listing
+ * it in the static inject array, which would gate the whole toolview.
+ * Accessing ctx.remote without this inject throws in the host runtime.
+ */
+let iuiRemote: {
+  injectAction(request: { sessionId: string; text: string }): Promise<unknown>;
+} | null = null;
+
+/**
+ * Hand-authored Typert contribution for the iui namespace (P9-34). Host
+ * plugins normally generate this from the server service; the strict
+ * generated codecs are unnecessary here, so both directions use the
+ * src-json codec, which the host validation accepts as-is.
+ */
+const identityCodec = (typeSymbol: string, jsonSchema: Record<string, unknown>) => ({
+  mode: "strict" as const,
+  typeSymbol,
+  create: () => ({ parse: (value: unknown) => value }),
+  jsonSchema,
+});
+
+const IUI_REMOTE_CONTRIBUTION = {
+  package: "@intelligent-ui/dsh",
+  descriptors: [
+    {
+      id: "@intelligent-ui/dsh#iui/injectAction",
+      service: "iui",
+      namespace: "iui",
+      method: "injectAction",
+      invocation: { kind: "direct" as const },
+      parameters: [
+        {
+          name: "request",
+          wire: "request",
+          source: "json" as const,
+          codec: identityCodec("@intelligent-ui/dsh#iui/injectAction/request", {
+            type: "object",
+            properties: {
+              sessionId: { type: "string" },
+              text: { type: "string" },
+            },
+            required: ["sessionId", "text"],
+          }),
+        },
+      ],
+      result: identityCodec("@intelligent-ui/dsh#iui/injectAction/result", {
+        type: "object",
+        properties: { injected: { type: "boolean" } },
+        required: ["injected"],
+      }),
+    },
+  ],
+};
+
 export function apply(ctx: Context): void {
   ctx.effect(() => installStyles(), "intelligent-ui: styles");
+  const injectFn = (
+    ctx as unknown as {
+      inject?: (
+        deps: string[],
+        callback: (scope: Context) => (() => void) | void,
+      ) => () => void;
+    }
+  ).inject;
+  const remoteRoot = (
+    ctx as unknown as {
+      remote?: { $mount?: (contribution: unknown) => Promise<() => Promise<void>> };
+    }
+  ).remote;
+  if (typeof remoteRoot?.$mount === "function") {
+    void remoteRoot
+      .$mount(IUI_REMOTE_CONTRIBUTION)
+      .catch((error: unknown) => console.warn("[iui] remote mount failed", error));
+  }
+  if (typeof injectFn === "function") {
+    ctx.effect(
+      () =>
+        injectFn.call(ctx, ["remote.iui"], (scope) => {
+          const remote = (
+            scope as unknown as {
+              remote?: {
+                iui?: {
+                  injectAction(request: {
+                    sessionId: string;
+                    text: string;
+                  }): Promise<unknown>;
+                };
+              };
+            }
+          ).remote?.iui;
+          iuiRemote = remote ?? null;
+          return () => {
+            iuiRemote = null;
+          };
+        }),
+      "intelligent-ui: hidden action channel bridge (P9-34)",
+    );
+  }
   installPassLifecycleCleanup(ctx as EventContext, clearPassHost);
   ctx.effect(
     () => () => {
