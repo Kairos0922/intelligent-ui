@@ -1,5 +1,6 @@
 :root {
   /* Foundation primitives: cool neutral scale and accent scale. */
+  --iui-neutral-0: #ffffff;
   --iui-neutral-50: #f8f9fa;
   --iui-neutral-100: #f1f2f4;
   --iui-neutral-200: #e4e6ea;
@@ -13,6 +14,8 @@
   --iui-neutral-950: #17181b;
   --iui-accent-50: #eef4fc;
   --iui-accent-100: #dce9f8;
+  --iui-accent-200: #b9d2f0;
+  --iui-accent-400: #6b9ae0;
   --iui-accent-300: #8fb4e3;
   --iui-accent-500: #3d7bd6;
   --iui-accent-600: #2f66b8;
@@ -80,6 +83,42 @@
   --iui-option-selected-border: var(--iui-accent);
   --iui-button-primary-bg: var(--iui-neutral-900);
   --iui-button-primary-text: #ffffff;
+  /* GDS v1 semantic roles */
+  --iui-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --iui-text-disabled: var(--iui-neutral-400);
+  --iui-text-inverse: #ffffff;
+  --iui-link: var(--iui-accent-600);
+  --iui-placeholder: var(--iui-neutral-500);
+  --iui-surface-page: #ffffff;
+  --iui-surface-subtle: var(--iui-neutral-100);
+  --iui-surface-selected: var(--iui-neutral-100);
+  --iui-surface-disabled: var(--iui-neutral-50);
+  --iui-surface-inverse: var(--iui-neutral-900);
+  --iui-border-focus: var(--iui-accent-600);
+  --iui-border-selected: var(--iui-neutral-600);
+  --iui-border-disabled: var(--iui-neutral-100);
+  --iui-success-bg: #e8f3ec;
+  --iui-success-border: #bcd8c6;
+  --iui-warning-bg: #faf0dc;
+  --iui-warning-border: #ecd9ae;
+  --iui-danger-bg: #fbeae8;
+  --iui-danger-border: #f3c6c0;
+  --iui-info-bg: var(--iui-accent-50);
+  --iui-info-border: var(--iui-accent-100);
+  /* Motion */
+  --iui-duration-fast: 120ms;
+  --iui-duration-normal: 180ms;
+  --iui-duration-slow: 240ms;
+  --iui-easing-standard: ease-out;
+  --iui-easing-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Density component defaults (comfortable) */
+  --iui-card-padding: 16px;
+  --iui-option-min-height: 48px;
+  --iui-option-gap: 4px;
+  --iui-group-gap: 24px;
+  --iui-section-gap: 24px;
+  --iui-button-height: 44px;
+  --iui-radius-2xl: 20px;
 }
 :root.dark,
 .iui-theme[data-theme="dark"] {
@@ -124,6 +163,59 @@
   --iui-option-selected-border: var(--iui-accent);
   --iui-button-primary-bg: var(--iui-neutral-50);
   --iui-button-primary-text: var(--iui-neutral-950);
+  /* GDS v1 semantic roles (dark) */
+  --iui-text-disabled: var(--iui-neutral-600);
+  --iui-text-inverse: var(--iui-neutral-950);
+  --iui-link: var(--iui-accent-300);
+  --iui-placeholder: var(--iui-neutral-400);
+  --iui-surface-page: var(--iui-neutral-950);
+  --iui-surface-subtle: var(--iui-neutral-800);
+  --iui-surface-selected: var(--iui-neutral-800);
+  --iui-surface-disabled: var(--iui-neutral-950);
+  --iui-surface-inverse: var(--iui-neutral-50);
+  --iui-border-focus: var(--iui-accent-300);
+  --iui-border-selected: var(--iui-neutral-400);
+  --iui-border-disabled: #26282c;
+  --iui-success-bg: #17301f;
+  --iui-success-border: #245232;
+  --iui-warning-bg: #33270e;
+  --iui-warning-border: #574212;
+  --iui-danger-bg: #3a1a16;
+  --iui-danger-border: #5f2a22;
+  --iui-info-bg: #22334d;
+  --iui-info-border: #2f4a75;
+}
+
+/* GDS public variable names, scoped to the SDK root only. */
+.iui-theme {
+  --gui-font-family: var(--iui-font);
+  --gui-font-family-mono: var(--iui-font-mono);
+  --gui-font-size-base: var(--iui-font-size);
+  --gui-line-height: var(--iui-line-height);
+  --gui-text-primary: var(--iui-text);
+  --gui-text-secondary: var(--iui-muted);
+  --gui-text-tertiary: var(--iui-subtle);
+  --gui-text-disabled: var(--iui-text-disabled);
+  --gui-text-inverse: var(--iui-text-inverse);
+  --gui-text-link: var(--iui-link);
+  --gui-surface-page: var(--iui-surface-page);
+  --gui-surface-card: var(--iui-surface);
+  --gui-surface-elevated: var(--iui-elevated);
+  --gui-surface-subtle: var(--iui-surface-subtle);
+  --gui-surface-selected: var(--iui-surface-selected);
+  --gui-border-subtle: var(--iui-border-soft);
+  --gui-border-default: var(--iui-border);
+  --gui-border-strong: var(--iui-border-strong);
+  --gui-border-focus: var(--iui-border-focus);
+  --gui-action-primary: var(--iui-button-primary-bg);
+  --gui-action-primary-text: var(--iui-button-primary-text);
+  --gui-radius-card: var(--iui-radius-lg);
+  --gui-radius-control: var(--iui-radius-md);
+  --gui-radius-tag: var(--iui-radius-sm);
+  --gui-card-padding: var(--iui-card-padding);
+  --gui-option-min-height: var(--iui-option-min-height);
+  --gui-group-gap: var(--iui-group-gap);
+  --gui-button-height: var(--iui-button-height);
 }
 .iui-theme {
   color: var(--iui-text);

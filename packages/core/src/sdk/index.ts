@@ -16,6 +16,7 @@ import {
 import { ActionRuntime, ActionRuntimeError, createActionRuntime } from "../iui/action-machine";
 import { BLOCK_CATALOG, BLOCK_TYPES, DEMOTED_BLOCK_TYPES, registerBlockSpec } from "./catalog";
 import { connectSource, type ConnectOptions, type StreamSource } from "./transport";
+import { isResolvedTheme, resolveTheme, type GUITheme, type ResolvedTheme } from "./theme.js";
 import {
   VALIDATION_LIMITS,
   validateAnswerOps,
@@ -66,6 +67,8 @@ export interface IntelligentUIOptions {
   darkSelector?: string;
   /** CSS variable overrides, e.g. { "--iui-font": "Inter, sans-serif" } */
   tokens?: Record<string, string>;
+  /** GDS host theme (colors, typography, shape, density, borders). Resolved under `tokens`. */
+  guiTheme?: GUITheme | ResolvedTheme;
   className?: string;
   /** auto-scroll the nearest scrollable ancestor (default), the window, or nothing */
   scroll?: "container" | "window" | "none";
@@ -298,16 +301,23 @@ class IntelligentUIInternal implements IntelligentUI {
     if (!options?.container) throw new Error("[iui] createIntelligentUI requires a container element");
     this.opts = options;
     this.el = document.createElement("div");
-    this.el.className = ["iui-theme", "iui-root", options.className ?? ""].filter(Boolean).join(" ");
+    this.el.className = ["iui-theme", "iui-root", "gui-root", options.className ?? ""].filter(Boolean).join(" ");
     this.el.dataset.iuiVersion = VERSION;
     this.el.setAttribute("role", "log");
     this.el.setAttribute("aria-live", "polite");
     this.el.setAttribute("aria-label", options.ariaLabel ?? "Assistant response");
     options.container.append(this.el);
 
-    this.themeMode = options.theme ?? "auto";
+    const guiVars = options.guiTheme
+      ? isResolvedTheme(options.guiTheme)
+        ? options.guiTheme.cssVariables
+        : resolveTheme(options.guiTheme)
+      : undefined;
+    const guiMode = options.guiTheme && !isResolvedTheme(options.guiTheme) ? options.guiTheme.mode : undefined;
+    this.themeMode = options.theme ?? guiMode ?? "auto";
     this.applyTheme(this.themeMode);
-    if (options.tokens) this.setTokens(options.tokens);
+    const mergedTokens = { ...guiVars, ...(options.tokens ?? {}) };
+    if (Object.keys(mergedTokens).length > 0) this.setTokens(mergedTokens);
   }
 
   get answers(): readonly Answer[] {
@@ -630,8 +640,8 @@ export function encodeOps(ops: Op[]): string {
 }
 
 export { defineBlock, BLOCK_CATALOG, DEMOTED_BLOCK_TYPES, registerBlockSpec };
-export { resolveTheme } from "./theme.js";
-export type { GUITheme, GuiDensity } from "./theme.js";
+export { createTheme, DENSITY_PRESETS, isResolvedTheme, resolveTheme, validateTheme } from "./theme.js";
+export type { DensityPreset, GUITheme, GuiDensity, GuiMode, ResolvedTheme, ThemeDensity } from "./theme.js";
 export type { Op, Mount, ValidationIssue };
 export type { ConnectOptions, StreamSource } from "./transport";
 export {

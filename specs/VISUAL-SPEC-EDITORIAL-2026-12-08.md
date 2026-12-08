@@ -1,4 +1,4 @@
-# Generative UI Design System（Editorial × Modern Hybrid）
+# Generative UI Design System v1.0（GDS）
 
 本文件取代 2026-12-08 早先的纯编辑风规范。早先版本把杂志感
 误等同于宋体衬线、把选项做成目录行，与宿主语言冲突，已废止。
@@ -19,7 +19,10 @@
 
 ## 风格定位
 
-Editorial × Modern Hybrid：编辑式信息排版（标题层级、留白、
+基线决策（GDS v1.0）：基础视觉方向 Editorial（编辑式极简），
+SDK 自带 Light / Dark，宿主可覆盖 Colors、Typography、Shape、
+Density、Borders，默认密度 Comfortable，系统字体不加载网络
+字体。编辑式信息排版（标题层级、留白、
 发丝线、严格对齐）与现代产品交互（明确的选中态、主按钮、
 圆角控件）融合。不是纯杂志风，更不是普通 SaaS 皮肤。
 默认字体为系统无衬线栈，不加载网络字体，不使用宋体。

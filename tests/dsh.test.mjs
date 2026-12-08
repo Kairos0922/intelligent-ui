@@ -367,7 +367,8 @@ test("P9-35 host image contract: optional img fields and no-fabrication rules", 
 
 test("P9-40 resolveTheme maps host overrides onto semantic tokens", async () => {
   const { resolveTheme } = await import("../packages/core/dist-lib/agent.js");
-  assert.deepEqual(resolveTheme(), { "--iui-density-scale": "1" });
+  assert.equal(resolveTheme()["--iui-density-scale"], "1");
+  assert.equal(resolveTheme()["--iui-option-min-height"], "48px");
   const resolved = resolveTheme({
     mode: "auto",
     density: "compact",
@@ -385,4 +386,48 @@ test("P9-40 resolveTheme maps host overrides onto semantic tokens", async () => 
   assert.equal(resolved["--iui-radius-lg"], "12px");
   assert.equal(resolved["--iui-radius-md"], "8px");
   assert.equal(resolved["--iui-density-scale"], "0.92");
+});
+
+
+test("P9-41 GDS createTheme validates, resolves auto mode and density presets", async () => {
+  const { createTheme, DENSITY_PRESETS, validateTheme } = await import(
+    "../packages/core/dist-lib/agent.js"
+  );
+  assert.equal(DENSITY_PRESETS.compact.optionMinHeight, "40px");
+  assert.equal(DENSITY_PRESETS.comfortable.optionMinHeight, "48px");
+  assert.equal(DENSITY_PRESETS.spacious.buttonHeight, "48px");
+  const dark = createTheme({ mode: "auto", density: "compact" }, { dark: true });
+  assert.equal(dark.mode, "dark");
+  assert.equal(dark.density, "compact");
+  assert.equal(dark.cssVariables["--iui-option-min-height"], "40px");
+  assert.deepEqual(dark.warnings, []);
+  const light = createTheme({ mode: "auto" });
+  assert.equal(light.mode, "light");
+  const { resolveTheme } = await import("../packages/core/dist-lib/agent.js");
+  const resolved = resolveTheme({
+    density: "spacious",
+    colors: { accent: "not-a-color", surfaceSelected: "#eef1f5", success: "#2e7d46" },
+    typography: { baseFontSize: "64px", lineHeight: 9 },
+    shape: { radiusCard: "12px" },
+    borders: { subtle: "#111111", shadow: "medium" },
+  });
+  assert.equal(resolved["--iui-accent"], undefined, "invalid accent falls back");
+  assert.equal(resolved["--iui-font-size"], undefined, "oversized base font falls back");
+  assert.equal(resolved["--iui-line-height"], undefined, "invalid line height falls back");
+  assert.equal(resolved["--iui-option-selected-bg"], "#eef1f5");
+  assert.equal(resolved["--iui-success"], "#2e7d46");
+  assert.equal(resolved["--iui-border-soft"], "#111111");
+  assert.equal(resolved["--iui-radius-lg"], "12px");
+  assert.equal(resolved["--iui-option-min-height"], "56px");
+  const problems = validateTheme({
+    density: "cozy",
+    colors: { accent: "not-a-color" },
+    typography: { baseFontSize: "64px" },
+    borders: { shadow: "huge" },
+  });
+  assert.equal(problems.length, 4);
+  assert.match(problems[0], /density/);
+  assert.match(problems[1], /colors\.accent/);
+  assert.match(problems[2], /baseFontSize/);
+  assert.match(problems[3], /borders\.shadow/);
 });

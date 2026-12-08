@@ -12,7 +12,7 @@ import {
   type StreamSource,
   type ThemeMode,
 } from "@intelligent-ui/core";
-import { formatIuiAction, resolveTheme, type GUITheme, type IuiActionEnvelope } from "@intelligent-ui/core/agent";
+import { formatIuiAction, isResolvedTheme, resolveTheme, type GUITheme, type IuiActionEnvelope, type ResolvedTheme } from "@intelligent-ui/core/agent";
 
 /** A block interaction as delivered by the core runtime. */
 export type IuiBlockEvent = Extract<IuiEvent, { type: "block" }>;
@@ -117,7 +117,7 @@ export interface IuiHostOptions extends Omit<IntelligentUIOptions, "onPrompt" | 
   onEvent?: (event: IuiEvent) => void;
   actionPolicy?: IuiActionPolicy;
   /** Host theme overrides (colors, typography, shape, density) resolved onto semantic tokens. Explicit `tokens` win. */
-  guiTheme?: GUITheme;
+  guiTheme?: GUITheme | ResolvedTheme;
 }
 
 export interface IuiHost {
@@ -135,6 +135,9 @@ export interface IuiHost {
   reset(): void;
   setTheme(mode: ThemeMode): void;
   setTokens(tokens: Record<string, string>, replace?: boolean): void;
+  /** Apply a GDS theme without recreating the surface or losing state. */
+  setGuiTheme(theme: GUITheme | ResolvedTheme): void;
+  getGuiTheme(): GUITheme | ResolvedTheme | undefined;
   destroy(): void;
 }
 
@@ -146,7 +149,7 @@ export interface IuiHost {
  */
 export function createIuiHost(options: IuiHostOptions): IuiHost {
   const { onAction, onActionError, onEvent, actionPolicy = "agent", guiTheme, ...coreOptions } = options;
-  const mergedTokens = { ...resolveTheme(guiTheme), ...(coreOptions.tokens ?? {}) };
+  const mergedTokens = { ...(guiTheme ? (isResolvedTheme(guiTheme) ? guiTheme.cssVariables : resolveTheme(guiTheme)) : {}), ...(coreOptions.tokens ?? {}) };
 
   const reportActionError = (error: unknown, action: IuiHostAction) => {
     const normalized = error instanceof Error ? error : new Error(String(error));
@@ -191,6 +194,8 @@ export function createIuiHost(options: IuiHostOptions): IuiHost {
     },
   });
 
+  let currentGuiTheme = guiTheme;
+
   return {
     ui,
     el: ui.el,
@@ -210,6 +215,11 @@ export function createIuiHost(options: IuiHostOptions): IuiHost {
     reset: () => ui.reset(),
     setTheme: (mode) => ui.setTheme(mode),
     setTokens: (tokens, replace) => ui.setTokens(tokens, replace),
+    setGuiTheme: (theme) => {
+      currentGuiTheme = theme;
+      ui.setTokens(isResolvedTheme(theme) ? theme.cssVariables : resolveTheme(theme));
+    },
+    getGuiTheme: () => currentGuiTheme,
     destroy: () => ui.destroy(),
   };
 }

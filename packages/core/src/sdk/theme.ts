@@ -1,13 +1,19 @@
 /**
- * Host theme API (P9-40). Hosts override five parameter groups — colors,
- * typography, shape, density, mode — without touching component structure.
- * resolveTheme turns a GUITheme into CSS variable assignments for the
- * semantic layer; explicit per-variable tokens passed by the caller win.
+ * GDS v1 theme engine (P9-41). Hosts override five parameter groups —
+ * colors, typography, shape, density, borders — without touching
+ * component structure, selection logic, or minimum hit areas.
+ * Resolution order: foundation < base theme < density preset < host
+ * overrides < explicit runtime tokens. Invalid override values are
+ * skipped (fallback to defaults) and reported by validateTheme.
  */
-export type GuiDensity = "compact" | "comfortable" | "spacious";
+export type ThemeMode = "light" | "dark" | "auto";
+export type ThemeDensity = "compact" | "comfortable" | "spacious";
+export type GuiDensity = ThemeDensity;
+export type GuiMode = ThemeMode;
 
 export interface GUITheme {
-  mode?: "light" | "dark" | "auto";
+  mode?: ThemeMode;
+  density?: ThemeDensity;
   colors?: {
     accent?: string;
     textPrimary?: string;
@@ -15,66 +21,272 @@ export interface GUITheme {
     textTertiary?: string;
     surfacePage?: string;
     surfaceCard?: string;
+    surfaceElevated?: string;
     surfaceSubtle?: string;
+    surfaceSelected?: string;
     borderSubtle?: string;
     borderDefault?: string;
+    borderStrong?: string;
     actionPrimary?: string;
     actionPrimaryText?: string;
+    success?: string;
+    warning?: string;
+    danger?: string;
+    info?: string;
   };
   typography?: {
     fontFamily?: string;
+    fontFamilyMono?: string;
     baseFontSize?: string;
     lineHeight?: number;
+    fontWeightMedium?: number;
+    fontWeightSemibold?: number;
   };
   shape?: {
     radiusCard?: string;
     radiusControl?: string;
     radiusTag?: string;
+    radiusPopover?: string;
   };
-  density?: GuiDensity;
+  borders?: {
+    width?: string;
+    subtle?: string;
+    default?: string;
+    strong?: string;
+    focus?: string;
+    card?: string;
+    shadow?: "none" | "low" | "medium" | "high";
+  };
 }
 
-const DENSITY_SCALE: Record<GuiDensity, string> = {
+export interface DensityPreset {
+  cardPadding: string;
+  optionMinHeight: string;
+  optionGap: string;
+  groupGap: string;
+  sectionGap: string;
+  buttonHeight: string;
+}
+
+/** GDS density presets. Compact keeps the 40px hit-area floor. */
+export const DENSITY_PRESETS: Record<ThemeDensity, DensityPreset> = {
+  compact: {
+    cardPadding: "12px",
+    optionMinHeight: "40px",
+    optionGap: "2px",
+    groupGap: "16px",
+    sectionGap: "16px",
+    buttonHeight: "40px",
+  },
+  comfortable: {
+    cardPadding: "16px",
+    optionMinHeight: "48px",
+    optionGap: "4px",
+    groupGap: "24px",
+    sectionGap: "24px",
+    buttonHeight: "44px",
+  },
+  spacious: {
+    cardPadding: "24px",
+    optionMinHeight: "56px",
+    optionGap: "8px",
+    groupGap: "32px",
+    sectionGap: "32px",
+    buttonHeight: "48px",
+  },
+};
+
+const DENSITY_SCALE: Record<ThemeDensity, string> = {
   compact: "0.92",
   comfortable: "1",
   spacious: "1.12",
 };
 
-/** Resolve a host theme into semantic CSS variable assignments. */
+const SHADOWS: Record<string, string> = {
+  none: "none",
+  low: "var(--iui-shadow-1)",
+  medium: "var(--iui-shadow-2)",
+  high: "var(--iui-shadow-2)",
+};
+
+const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)|var\(--[\w-]+\)|[a-z]+)$/i;
+const LENGTH_RE = /^\d+(\.\d+)?(px|rem|em)$/;
+
+function isColor(value: unknown): value is string {
+  return typeof value === "string" && COLOR_RE.test(value.trim());
+}
+function isLength(value: unknown): value is string {
+  return typeof value === "string" && LENGTH_RE.test(value.trim());
+}
+
+/** Validate a host theme. Returns human-readable problems; empty is valid. */
+export function validateTheme(theme: GUITheme = {}): string[] {
+  const problems: string[] = [];
+  if (theme.mode !== undefined && !["light", "dark", "auto"].includes(theme.mode)) {
+    problems.push(`mode "${String(theme.mode)}" must be light, dark or auto`);
+  }
+  if (theme.density !== undefined && !(theme.density in DENSITY_PRESETS)) {
+    problems.push(`density "${String(theme.density)}" must be compact, comfortable or spacious`);
+  }
+  for (const [key, value] of Object.entries(theme.colors ?? {})) {
+    if (value !== undefined && !isColor(value)) problems.push(`colors.${key} "${String(value)}" is not a valid color`);
+  }
+  const size = theme.typography?.baseFontSize;
+  if (size !== undefined) {
+    const px = Number.parseFloat(size);
+    if (!isLength(size) || px < 11 || px > 24) {
+      problems.push(`typography.baseFontSize "${size}" must be a length between 11px and 24px`);
+    }
+  }
+  const lineHeight = theme.typography?.lineHeight;
+  if (lineHeight !== undefined && (!Number.isFinite(lineHeight) || lineHeight < 1 || lineHeight > 2.2)) {
+    problems.push(`typography.lineHeight ${String(lineHeight)} must be between 1 and 2.2`);
+  }
+  for (const [key, value] of Object.entries(theme.shape ?? {})) {
+    if (value !== undefined && !isLength(value)) problems.push(`shape.${key} "${String(value)}" is not a valid length`);
+  }
+  const borders = theme.borders ?? {};
+  for (const key of ["subtle", "default", "strong", "focus", "card"] as const) {
+    const value = borders[key];
+    if (value !== undefined && !isColor(value)) problems.push(`borders.${key} "${String(value)}" is not a valid color`);
+  }
+  if (borders.width !== undefined && !isLength(borders.width)) {
+    problems.push(`borders.width "${borders.width}" is not a valid length`);
+  }
+  if (borders.shadow !== undefined && !(borders.shadow in SHADOWS)) {
+    problems.push(`borders.shadow "${borders.shadow}" must be none, low, medium or high`);
+  }
+  return problems;
+}
+
+/** Resolve a host theme into semantic CSS variable assignments. Invalid values are skipped. */
 export function resolveTheme(theme: GUITheme = {}): Record<string, string> {
   const out: Record<string, string> = {};
   const colors = theme.colors ?? {};
-  if (colors.accent) {
-    out["--iui-accent"] = colors.accent;
-    out["--iui-focus"] = colors.accent;
+  const color = (value: string | undefined) => (isColor(value) ? value : undefined);
+  const accent = color(colors.accent);
+  if (accent) {
+    out["--iui-accent"] = accent;
+    out["--iui-focus"] = accent;
   }
-  if (colors.textPrimary) out["--iui-text"] = colors.textPrimary;
-  if (colors.textSecondary) out["--iui-muted"] = colors.textSecondary;
-  if (colors.textTertiary) out["--iui-subtle"] = colors.textTertiary;
-  if (colors.surfacePage) out["--iui-bg"] = colors.surfacePage;
-  if (colors.surfaceCard) out["--iui-surface"] = colors.surfaceCard;
-  if (colors.surfaceSubtle) out["--iui-hover"] = colors.surfaceSubtle;
-  if (colors.borderSubtle) out["--iui-border"] = colors.borderSubtle;
-  if (colors.borderDefault) out["--iui-border-strong"] = colors.borderDefault;
-  if (colors.actionPrimary) {
-    out["--iui-button-primary-bg"] = colors.actionPrimary;
-    out["--iui-solid"] = colors.actionPrimary;
+  const textPrimary = color(colors.textPrimary);
+  if (textPrimary) out["--iui-text"] = textPrimary;
+  const textSecondary = color(colors.textSecondary);
+  if (textSecondary) out["--iui-muted"] = textSecondary;
+  const textTertiary = color(colors.textTertiary);
+  if (textTertiary) out["--iui-subtle"] = textTertiary;
+  const surfacePage = color(colors.surfacePage);
+  if (surfacePage) out["--iui-bg"] = surfacePage;
+  const surfaceCard = color(colors.surfaceCard);
+  if (surfaceCard) out["--iui-surface"] = surfaceCard;
+  const surfaceElevated = color(colors.surfaceElevated);
+  if (surfaceElevated) out["--iui-elevated"] = surfaceElevated;
+  const surfaceSubtle = color(colors.surfaceSubtle);
+  if (surfaceSubtle) out["--iui-hover"] = surfaceSubtle;
+  const surfaceSelected = color(colors.surfaceSelected);
+  if (surfaceSelected) out["--iui-option-selected-bg"] = surfaceSelected;
+  const borderSubtle = color(colors.borderSubtle);
+  if (borderSubtle) out["--iui-border"] = borderSubtle;
+  const borderDefault = color(colors.borderDefault);
+  if (borderDefault) out["--iui-border-strong"] = borderDefault;
+  const borderStrong = color(colors.borderStrong);
+  if (borderStrong) out["--iui-control-border"] = borderStrong;
+  const actionPrimary = color(colors.actionPrimary);
+  if (actionPrimary) {
+    out["--iui-button-primary-bg"] = actionPrimary;
+    out["--iui-solid"] = actionPrimary;
   }
-  if (colors.actionPrimaryText) {
-    out["--iui-button-primary-text"] = colors.actionPrimaryText;
-    out["--iui-on-solid"] = colors.actionPrimaryText;
+  const actionPrimaryText = color(colors.actionPrimaryText);
+  if (actionPrimaryText) {
+    out["--iui-button-primary-text"] = actionPrimaryText;
+    out["--iui-on-solid"] = actionPrimaryText;
   }
+  const success = color(colors.success);
+  if (success) out["--iui-success"] = success;
+  const warning = color(colors.warning);
+  if (warning) out["--iui-warning"] = warning;
+  const danger = color(colors.danger);
+  if (danger) out["--iui-danger"] = danger;
+  const info = color(colors.info);
+  if (info) out["--iui-series-1"] = info;
   const typography = theme.typography ?? {};
-  if (typography.fontFamily) out["--iui-font"] = typography.fontFamily;
-  if (typography.baseFontSize) out["--iui-font-size"] = typography.baseFontSize;
-  if (typeof typography.lineHeight === "number") {
+  if (typeof typography.fontFamily === "string" && typography.fontFamily.trim()) {
+    out["--iui-font"] = typography.fontFamily;
+  }
+  if (typeof typography.fontFamilyMono === "string" && typography.fontFamilyMono.trim()) {
+    out["--iui-font-mono"] = typography.fontFamilyMono;
+  }
+  const sizePx = typography.baseFontSize ? Number.parseFloat(typography.baseFontSize) : NaN;
+  if (isLength(typography.baseFontSize) && sizePx >= 11 && sizePx <= 24) {
+    out["--iui-font-size"] = typography.baseFontSize;
+  }
+  if (
+    typeof typography.lineHeight === "number" &&
+    Number.isFinite(typography.lineHeight) &&
+    typography.lineHeight >= 1 &&
+    typography.lineHeight <= 2.2
+  ) {
     out["--iui-line-height"] = String(typography.lineHeight);
   }
   const shape = theme.shape ?? {};
-  if (shape.radiusCard) out["--iui-radius-lg"] = shape.radiusCard;
-  if (shape.radiusControl) out["--iui-radius-md"] = shape.radiusControl;
-  if (shape.radiusTag) out["--iui-radius-sm"] = shape.radiusTag;
-  const density = theme.density ?? "comfortable";
-  out["--iui-density-scale"] = DENSITY_SCALE[density] ?? DENSITY_SCALE.comfortable;
+  if (isLength(shape.radiusCard)) out["--iui-radius-lg"] = shape.radiusCard;
+  if (isLength(shape.radiusControl)) out["--iui-radius-md"] = shape.radiusControl;
+  if (isLength(shape.radiusTag)) out["--iui-radius-sm"] = shape.radiusTag;
+  if (isLength(shape.radiusPopover)) out["--iui-radius-xl"] = shape.radiusPopover;
+  const borders = theme.borders ?? {};
+  if (isColor(borders.subtle)) out["--iui-border-soft"] = borders.subtle;
+  if (isColor(borders.default)) out["--iui-border"] = borders.default;
+  if (isColor(borders.strong)) out["--iui-border-strong"] = borders.strong;
+  if (isColor(borders.focus)) out["--iui-focus"] = borders.focus;
+  if (isColor(borders.card)) out["--iui-surface"] = borders.card;
+  const shadowValue = borders.shadow ? SHADOWS[borders.shadow] : undefined;
+  if (shadowValue) out["--iui-shadow-2"] = shadowValue;
+  const density = theme.density && theme.density in DENSITY_PRESETS ? theme.density : "comfortable";
+  const preset = DENSITY_PRESETS[density];
+  out["--iui-density-scale"] = DENSITY_SCALE[density];
+  out["--iui-card-padding"] = preset.cardPadding;
+  out["--iui-option-min-height"] = preset.optionMinHeight;
+  out["--iui-option-gap"] = preset.optionGap;
+  out["--iui-group-gap"] = preset.groupGap;
+  out["--iui-section-gap"] = preset.sectionGap;
+  out["--iui-button-height"] = preset.buttonHeight;
   return out;
+}
+
+export interface ResolvedTheme {
+  /** Concrete mode after resolving auto against the supplied environment. */
+  mode: "light" | "dark";
+  density: ThemeDensity;
+  /** Validated host theme input (invalid fields removed by resolveTheme). */
+  theme: GUITheme;
+  cssVariables: Record<string, string>;
+  warnings: string[];
+}
+
+/**
+ * Create a validated theme. Auto mode resolves against env.dark when the
+ * caller supplies the host state; otherwise it resolves to light and the
+ * runtime keeps following the host through its own dark detection.
+ */
+export function createTheme(theme: GUITheme = {}, env: { dark?: boolean } = {}): ResolvedTheme {
+  const warnings = validateTheme(theme);
+  const mode = theme.mode === "dark" || (theme.mode === "auto" && env.dark) ? "dark" : "light";
+  const density = theme.density && theme.density in DENSITY_PRESETS ? theme.density : "comfortable";
+  return {
+    mode,
+    density,
+    theme,
+    cssVariables: resolveTheme({ ...theme, mode: theme.mode ?? "auto", density }),
+    warnings,
+  };
+}
+
+/** True when a resolved theme is usable directly as host tokens. */
+export function isResolvedTheme(value: unknown): value is ResolvedTheme {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "cssVariables" in value &&
+    typeof (value as { cssVariables?: unknown }).cssVariables === "object"
+  );
 }

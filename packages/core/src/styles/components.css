@@ -1390,14 +1390,14 @@
   cursor: pointer;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: var(--iui-option-min-height);
   padding: calc(10px * var(--iui-density-scale, 1)) 14px;
   display: flex;
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-md);
   background: var(--iui-control-bg);
-  margin-bottom: 8px;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  margin-bottom: var(--iui-option-gap);
+  transition: background-color var(--iui-duration-fast) var(--iui-easing-standard), border-color var(--iui-duration-fast) var(--iui-easing-standard);
 }
 
 .iui-form label:last-of-type {
@@ -1491,7 +1491,7 @@
 
 .iui-form .iui-cta {
   background: var(--iui-button-primary-bg);
-  min-height: 44px;
+  min-height: var(--iui-button-height);
   color: var(--iui-button-primary-text);
   border-radius: var(--iui-radius-md);
   justify-content: center;
