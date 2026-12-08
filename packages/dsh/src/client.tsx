@@ -163,20 +163,6 @@ const VIEW_CSS = `
   border-radius: 12px;
   padding: 16px 18px;
 }
-.iui-dsh-tool .iui-form,
-.iui-dsh-tool .iui-card,
-.iui-dsh-tool .iui-stepper-card,
-.iui-dsh-tool .iui-timeline,
-.iui-dsh-tool .iui-calendar {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-  border-radius: 0;
-}
-.iui-dsh-tool .iui-section-title {
-  margin-block: 16px 8px;
-}
 .iui-dsh-status {
   color: var(--dsw-alias-label-tertiary);
   font-size: 13px;
@@ -270,6 +256,7 @@ function createToolView(ctx: Context) {
       if (!container) return;
       const host = createIuiHost({
         container,
+        embedded: true,
         theme: "inherit",
         darkSelector: "[data-ds-dark-theme]",
         tokens: DSH_TOKENS,

@@ -69,6 +69,11 @@ export interface IntelligentUIOptions {
   tokens?: Record<string, string>;
   /** GDS host theme (colors, typography, shape, density, borders). Resolved under `tokens`. */
   guiTheme?: GUITheme | ResolvedTheme;
+  /**
+   * Embedded variant (P9-39): the host provides the outer surface, so inner
+   * block shells drop their own borders and padding and group by whitespace.
+   */
+  embedded?: boolean;
   className?: string;
   /** auto-scroll the nearest scrollable ancestor (default), the window, or nothing */
   scroll?: "container" | "window" | "none";
@@ -303,6 +308,7 @@ class IntelligentUIInternal implements IntelligentUI {
     this.el = document.createElement("div");
     this.el.className = ["iui-theme", "iui-root", "gui-root", options.className ?? ""].filter(Boolean).join(" ");
     this.el.dataset.iuiVersion = VERSION;
+    if (options.embedded) this.el.dataset.embedded = "true";
     this.el.setAttribute("role", "log");
     this.el.setAttribute("aria-live", "polite");
     this.el.setAttribute("aria-label", options.ariaLabel ?? "Assistant response");

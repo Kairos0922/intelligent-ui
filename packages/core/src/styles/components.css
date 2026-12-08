@@ -76,6 +76,19 @@
   border-bottom: 1px solid var(--iui-border-strong);
 }
 
+/* Embedded variant (P9-39): host owns the surface, inner blocks go flat. */
+.iui-theme[data-embedded="true"] :is(.iui-form, .iui-card, .iui-stepper-card, .iui-timeline, .iui-calendar) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.iui-theme[data-embedded="true"] .iui-section-title {
+  margin-block: 16px 8px;
+}
+
 .iui-card {
   background: var(--iui-surface);
   border: 1px solid var(--iui-border);
