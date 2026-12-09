@@ -2335,7 +2335,6 @@ svg.iui-bike .callout text {
 }
 
 .iui-img-placeholder {
-  align-items: center;
   background: var(--iui-surface-subtle);
   border-radius: var(--iui-radius-md);
   color: var(--iui-muted);
