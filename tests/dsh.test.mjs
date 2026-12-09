@@ -464,3 +464,4 @@ test("P9-50 information order guidance reaches prompts", async () => {
   assert.match(prompt, /Never put the form after the timeline/);
   assert.match(prompt, /Do not open with a full-width image/);
 });
+

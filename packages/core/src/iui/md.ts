@@ -78,7 +78,14 @@ export function renderBlock(
     const f = frag();
     lines.forEach((p, i) => {
       if (i) f.append(document.createElement("br"));
-      f.append(renderInline(p));
+      const heading = p.match(/^\s{0,3}#{1,6}\s+(.+)$/);
+      if (heading) {
+        const strong = document.createElement("strong");
+        strong.append(renderInline(heading[1] ?? ""));
+        f.append(strong);
+      } else {
+        f.append(renderInline(p.replace(/^\s{0,3}#{1,6}\s*/, "")));
+      }
     });
     el.replaceChildren(f);
   }

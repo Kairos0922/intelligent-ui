@@ -19,6 +19,10 @@ export function sourceHost(src: string): string | null {
 
 function imgEl(im: { src: string; alt?: string }): HTMLElement {
   const img = h("img", { src: im.src, alt: im.alt ?? "", loading: "lazy" });
+  img.addEventListener("error", () => {
+    const placeholder = h("span", { class: "iui-img-placeholder", text: im.alt ?? "" });
+    img.replaceWith(placeholder);
+  });
   const host = sourceHost(im.src);
   if (!host) return img;
   const wrap = h("span", { class: "iui-imgwrap", "data-iui-source": host });

@@ -570,7 +570,7 @@
 }
 
 .iui-panel-title {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -1077,7 +1077,7 @@
   color: var(--iui-text);
   border-radius: var(--iui-radius-lg);
   margin-bottom: 20px;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--iui-font);
   overflow: hidden;
 }
 
@@ -2160,7 +2160,7 @@ svg.iui-bike .callout text {
   border: 0;
   padding: 0;
   background: transparent;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--iui-font);
 }
 
 .iui-map-dialog::backdrop {
@@ -2332,6 +2332,18 @@ svg.iui-bike .callout text {
 .iui-figure figcaption {
   font-size: 13px;
   margin-top: 6px;
+}
+
+.iui-img-placeholder {
+  align-items: center;
+  background: var(--iui-surface-subtle);
+  border-radius: var(--iui-radius-md);
+  color: var(--iui-muted);
+  display: grid;
+  font-size: 12px;
+  min-height: 120px;
+  place-items: center;
+  text-align: center;
 }
 
 .iui-imgwrap {
@@ -2608,9 +2620,7 @@ svg.iui-bike .callout text {
   background: var(--iui-surface);
   border: 1px solid var(--iui-border-soft);
   border-radius: var(--iui-radius-md);
-  max-height: 460px;
-  overflow: auto;
-  scrollbar-width: thin;
+  overflow-x: auto;
 }
 
 .iui-code-scroll:focus-visible {
@@ -2679,10 +2689,8 @@ svg.iui-bike .callout text {
   font-family: var(--iui-code-font);
   font-size: 13px;
   line-height: 1.65;
-  max-height: 460px;
-  overflow: auto;
+  overflow-x: auto;
   padding: 6px 0;
-  scrollbar-width: thin;
 }
 
 .iui-diff-line {
@@ -2824,7 +2832,7 @@ svg.iui-bike .callout text {
 .iui-formula-expression {
   background: var(--iui-surface);
   border-radius: var(--iui-radius-md);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--iui-font);
   font-size: 20px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -2857,7 +2865,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-formula-symbol {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--iui-font);
   font-size: 14px;
   font-style: italic;
   font-weight: 600;
@@ -3137,9 +3145,7 @@ svg.iui-bike .callout text {
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
   padding: 20px;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--iui-pass-accent) 12%, transparent), transparent 60%),
-    var(--iui-bg);
+  background: var(--iui-bg);
 }
 
 .iui-pass::after {
@@ -3147,7 +3153,7 @@ svg.iui-bike .callout text {
   position: absolute;
   inset: 0 0 auto;
   height: 4px;
-  background: linear-gradient(90deg, var(--iui-pass-accent), color-mix(in srgb, var(--iui-pass-accent) 35%, transparent));
+  background: var(--iui-pass-accent);
 }
 
 .iui-pass-head {
@@ -3307,7 +3313,7 @@ svg.iui-bike .callout text {
 .iui-pass-button {
   min-height: 40px;
   border: 1px solid var(--iui-border);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-md);
   padding: 9px 16px;
   font: inherit;
   font-size: 14px;

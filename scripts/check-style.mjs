@@ -29,6 +29,17 @@ function checkFile(path) {
         problems.push(`${at}: raw hex color ${m[0]} outside a token definition`);
       }
     }
+    if (!line.trimStart().startsWith("--")) {
+      for (const m of line.matchAll(/font-family:\s*([^;]+);/g)) {
+        const value = m[1].trim();
+        if (value !== "inherit" && !value.includes("var(--iui-")) {
+          problems.push(`${at}: font-family must use a font token`);
+        }
+      }
+      if (line.includes("gradient(")) {
+        problems.push(`${at}: gradients are not allowed`);
+      }
+    }
     for (const m of line.matchAll(/box-shadow:\s*([^;]+);/g)) {
       const value = m[1].trim();
       if (value !== "none" && !value.includes("var(--iui-")) {
@@ -48,4 +59,4 @@ if (problems.length > 0) {
   process.stderr.write(`\ncheck-style found ${problems.length} problem(s).\n`);
   process.exit(1);
 }
-process.stdout.write("check-style passed: type ramp, radius scale, token colors, token shadows.\n");
+process.stdout.write("check-style passed: type ramp, radius scale, token colors, token shadows, font tokens, no gradients.\n");
