@@ -67,6 +67,10 @@
   padding: 10px 8px;
 }
 
+.iui-prose :is(th, td):nth-child(n + 2) {
+  text-align: right;
+}
+
 .iui-prose th {
   white-space: nowrap;
   color: var(--iui-muted);
