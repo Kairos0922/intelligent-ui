@@ -93,7 +93,7 @@
   background: var(--iui-surface);
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
-  padding: 20px;
+  padding: var(--iui-page-padding-inline);
 }
 
 .iui-eyebrow {
@@ -106,7 +106,7 @@
 }
 
 .iui-section-title {
-  margin-block: 32px 12px;
+  margin-block: var(--iui-section-gap) 12px;
   font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
@@ -561,10 +561,11 @@
 }
 
 .iui-panel-head {
-  margin-bottom: 14px;
+  margin-bottom: var(--iui-content-gap);
 }
 
 .iui-panel-title {
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -3448,4 +3449,30 @@ svg.iui-bike .callout text {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* Layout primitives (GDS editorial). */
+.iui-divider {
+  border: 0;
+  border-top: 1px solid var(--iui-border-soft);
+  margin-block: var(--iui-section-gap);
+}
+
+.iui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iui-content-gap);
+}
+
+.iui-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--iui-grid-gap);
+  align-items: start;
+}
+
+@media (max-width: 520px) {
+  .iui-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -116,7 +116,12 @@
   --iui-option-min-height: 48px;
   --iui-option-gap: 4px;
   --iui-group-gap: 24px;
-  --iui-section-gap: 24px;
+  --iui-section-gap: 28px;
+  --iui-page-padding-inline: 20px;
+  --iui-grid-gap: 16px;
+  --iui-content-gap: 16px;
+  --iui-heading-gap: 8px;
+  --iui-timeline-column-width: 96px;
   --iui-button-height: 44px;
   --iui-radius-2xl: 20px;
 }
@@ -216,6 +221,10 @@
   --gui-option-min-height: var(--iui-option-min-height);
   --gui-group-gap: var(--iui-group-gap);
   --gui-button-height: var(--iui-button-height);
+  --gui-page-padding-inline: var(--iui-page-padding-inline);
+  --gui-grid-gap: var(--iui-grid-gap);
+  --gui-section-gap: var(--iui-section-gap);
+  --gui-content-gap: var(--iui-content-gap);
 }
 .iui-theme {
   color: var(--iui-text);

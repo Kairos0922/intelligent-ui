@@ -171,6 +171,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["labels", "series"],
       properties: {
         title: s("Chart heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle or unit note"),
         variant: s("Chart shape", { enum: ["line", "bar", "area"] }),
         labels: arr(s("X-axis label"), "2–24 labels, in display order"),
@@ -213,6 +214,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["items"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         columns: n("Grid columns, 1–4 (default min(items, 4))"),
         items: arr(
@@ -311,6 +313,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["items"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         items: arr(
           obj(
@@ -489,6 +492,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["month"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         month: s("Month to display in YYYY-MM form, e.g. \"2026-10\""),
         weekStart: n("First weekday: 0 = Sunday (default), 1 = Monday"),
@@ -762,6 +766,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["columns", "rows"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         columns: arr(
           obj({ label: s("Column label"), sub: s("Optional column note") }, ["label"]),
@@ -807,6 +812,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["code"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         path: s("File path shown above the code"),
         lang: s("Language label, e.g. ts, python, json"),
@@ -832,6 +838,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["lines"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         path: s("File path shown above the diff"),
         lines: arr(
@@ -865,6 +872,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["items"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         root: s("Repository root label, e.g. \"intelligent-ui/\""),
         items: arr(
@@ -900,6 +908,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["expression"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         expression: s("Formula text, e.g. \"monthly × 12 = annual\""),
         result: s("Display result, e.g. \"$2,640\""),
@@ -947,6 +956,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
       required: ["cards"],
       properties: {
         title: s("Optional section heading"),
+        eyebrow: s("Optional small label above the heading"),
         sub: s("Optional subtitle"),
         columns: n("Grid columns, 1–3 (default 2)"),
         cards: arr(

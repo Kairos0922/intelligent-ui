@@ -431,3 +431,22 @@ test("P9-41 GDS createTheme validates, resolves auto mode and density presets", 
   assert.match(problems[2], /baseFontSize/);
   assert.match(problems[3], /borders\.shadow/);
 });
+
+test("P9-42 layout group resolves and validates", async () => {
+  const { resolveTheme, validateTheme, DENSITY_PRESETS } = await import(
+    "../packages/core/dist-lib/agent.js"
+  );
+  assert.equal(DENSITY_PRESETS.comfortable.pagePaddingInline, "20px");
+  assert.equal(DENSITY_PRESETS.comfortable.sectionGap, "28px");
+  assert.equal(DENSITY_PRESETS.compact.pagePaddingInline, "16px");
+  const resolved = resolveTheme({
+    layout: { pagePaddingInline: "24px", gridGap: "20px", timelineColumnWidth: "120px" },
+  });
+  assert.equal(resolved["--iui-page-padding-inline"], "24px");
+  assert.equal(resolved["--iui-grid-gap"], "20px");
+  assert.equal(resolved["--iui-timeline-column-width"], "120px");
+  assert.equal(resolved["--iui-content-gap"], "16px", "density preset supplies content gap");
+  const problems = validateTheme({ layout: { gridGap: "wide" } });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /layout\.gridGap/);
+});

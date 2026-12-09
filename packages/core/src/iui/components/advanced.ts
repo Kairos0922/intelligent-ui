@@ -15,11 +15,13 @@ function num(raw: unknown): number | null {
   return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
 }
 
-function panelHead(title: unknown, sub: unknown): HTMLElement | null {
-  const heading = text(title, 240);
-  const subtitle = text(sub, 500);
-  if (!heading && !subtitle) return null;
-  const head = h("div", { class: "iui-panel-head" });
+function panelHead(props: { title?: unknown; sub?: unknown; eyebrow?: unknown }): HTMLElement | null {
+  const heading = text(props.title, 240);
+  const subtitle = text(props.sub, 500);
+  const eyebrow = text(props.eyebrow, 80);
+  if (!heading && !subtitle && !eyebrow) return null;
+  const head = h("div", { class: "iui-panel-head iui-section-head" });
+  if (eyebrow) head.append(h("div", { class: "iui-eyebrow", text: eyebrow }));
   if (heading) head.append(h("div", { class: "iui-panel-title", text: heading }));
   if (subtitle) head.append(h("div", { class: "iui-panel-sub", text: subtitle }));
   return head;
@@ -109,7 +111,7 @@ defineBlock(
       : [];
 
     const section = h("section", { class: "iui-panel iui-matrix" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     if (!columns.length || !rows.length) {
@@ -226,7 +228,7 @@ defineBlock(
     },
   ) => {
     const section = h("section", { class: "iui-panel iui-code" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     const path = text(props.path, 240);
@@ -298,7 +300,7 @@ defineBlock(
     },
   ) => {
     const section = h("section", { class: "iui-panel iui-diff" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     const rawLines = Array.isArray(props.lines) ? props.lines.slice(0, 300) : [];
@@ -406,7 +408,7 @@ defineBlock(
     },
   ) => {
     const section = h("section", { class: "iui-panel iui-filetree" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
     const root = text(props.root, 240);
     if (root) section.append(h("div", { class: "iui-filetree-root", text: root }));
@@ -493,7 +495,7 @@ defineBlock(
   ) => {
     const expression = text(props.expression, 2000);
     const section = h("section", { class: "iui-panel iui-formula" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     if (!expression) {
@@ -588,7 +590,7 @@ defineBlock(
     ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-panel iui-flashcards" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     const cards = Array.isArray(props.cards)

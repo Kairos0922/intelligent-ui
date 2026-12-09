@@ -14,6 +14,14 @@ export type GuiMode = ThemeMode;
 export interface GUITheme {
   mode?: ThemeMode;
   density?: ThemeDensity;
+  layout?: {
+    pagePaddingInline?: string;
+    gridGap?: string;
+    sectionGap?: string;
+    headingGap?: string;
+    contentGap?: string;
+    timelineColumnWidth?: string;
+  };
   colors?: {
     accent?: string;
     textPrimary?: string;
@@ -60,6 +68,8 @@ export interface GUITheme {
 }
 
 export interface DensityPreset {
+  pagePaddingInline: string;
+  contentGap: string;
   cardPadding: string;
   optionMinHeight: string;
   optionGap: string;
@@ -71,6 +81,8 @@ export interface DensityPreset {
 /** GDS density presets. Compact keeps the 40px hit-area floor. */
 export const DENSITY_PRESETS: Record<ThemeDensity, DensityPreset> = {
   compact: {
+    pagePaddingInline: "16px",
+    contentGap: "8px",
     cardPadding: "12px",
     optionMinHeight: "40px",
     optionGap: "2px",
@@ -79,19 +91,23 @@ export const DENSITY_PRESETS: Record<ThemeDensity, DensityPreset> = {
     buttonHeight: "40px",
   },
   comfortable: {
+    pagePaddingInline: "20px",
+    contentGap: "16px",
     cardPadding: "16px",
     optionMinHeight: "48px",
     optionGap: "4px",
     groupGap: "24px",
-    sectionGap: "24px",
+    sectionGap: "28px",
     buttonHeight: "44px",
   },
   spacious: {
+    pagePaddingInline: "24px",
+    contentGap: "24px",
     cardPadding: "24px",
     optionMinHeight: "56px",
     optionGap: "8px",
     groupGap: "32px",
-    sectionGap: "32px",
+    sectionGap: "36px",
     buttonHeight: "48px",
   },
 };
@@ -144,6 +160,9 @@ export function validateTheme(theme: GUITheme = {}): string[] {
   }
   for (const [key, value] of Object.entries(theme.shape ?? {})) {
     if (value !== undefined && !isLength(value)) problems.push(`shape.${key} "${String(value)}" is not a valid length`);
+  }
+  for (const [key, value] of Object.entries(theme.layout ?? {})) {
+    if (value !== undefined && !isLength(value)) problems.push(`layout.${key} "${String(value)}" is not a valid length`);
   }
   const borders = theme.borders ?? {};
   for (const key of ["subtle", "default", "strong", "focus", "card"] as const) {
@@ -241,6 +260,13 @@ export function resolveTheme(theme: GUITheme = {}): Record<string, string> {
   if (isColor(borders.card)) out["--iui-surface"] = borders.card;
   const shadowValue = borders.shadow ? SHADOWS[borders.shadow] : undefined;
   if (shadowValue) out["--iui-shadow-2"] = shadowValue;
+  const layout = theme.layout ?? {};
+  if (isLength(layout.pagePaddingInline)) out["--iui-page-padding-inline"] = layout.pagePaddingInline;
+  if (isLength(layout.gridGap)) out["--iui-grid-gap"] = layout.gridGap;
+  if (isLength(layout.sectionGap)) out["--iui-section-gap"] = layout.sectionGap;
+  if (isLength(layout.headingGap)) out["--iui-heading-gap"] = layout.headingGap;
+  if (isLength(layout.contentGap)) out["--iui-content-gap"] = layout.contentGap;
+  if (isLength(layout.timelineColumnWidth)) out["--iui-timeline-column-width"] = layout.timelineColumnWidth;
   const density = theme.density && theme.density in DENSITY_PRESETS ? theme.density : "comfortable";
   const preset = DENSITY_PRESETS[density];
   out["--iui-density-scale"] = DENSITY_SCALE[density];
@@ -250,6 +276,8 @@ export function resolveTheme(theme: GUITheme = {}): Record<string, string> {
   out["--iui-group-gap"] = preset.groupGap;
   out["--iui-section-gap"] = preset.sectionGap;
   out["--iui-button-height"] = preset.buttonHeight;
+  if (!("--iui-page-padding-inline" in out)) out["--iui-page-padding-inline"] = preset.pagePaddingInline;
+  if (!("--iui-content-gap" in out)) out["--iui-content-gap"] = preset.contentGap;
   return out;
 }
 

@@ -111,11 +111,13 @@ function localeOf(raw: unknown): string {
   }
 }
 
-function panelHead(title: unknown, sub: unknown): HTMLElement | null {
-  const heading = safeText(title, 240).trim();
-  const subtitle = safeText(sub, 500).trim();
-  if (!heading && !subtitle) return null;
-  const head = h("div", { class: "iui-panel-head" });
+function panelHead(props: { title?: unknown; sub?: unknown; eyebrow?: unknown }): HTMLElement | null {
+  const heading = safeText(props.title, 240).trim();
+  const subtitle = safeText(props.sub, 500).trim();
+  const eyebrow = safeText(props.eyebrow, 80).trim();
+  if (!heading && !subtitle && !eyebrow) return null;
+  const head = h("div", { class: "iui-panel-head iui-section-head" });
+  if (eyebrow) head.append(h("div", { class: "iui-eyebrow", text: eyebrow }));
   if (heading) head.append(h("div", { class: "iui-panel-title", text: heading }));
   if (subtitle) head.append(h("div", { class: "iui-panel-sub", text: subtitle }));
   return head;
@@ -157,7 +159,7 @@ defineBlock(
       : [];
 
     const chart = h("div", { class: "iui-chart" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) chart.append(head);
 
     if (!labels.length || !series.length) {
@@ -386,7 +388,7 @@ defineBlock(
     ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-stats" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     const items = Array.isArray(props.items) ? props.items.slice(0, 8) : [];
@@ -458,7 +460,7 @@ defineBlock(
     ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-timeline" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     const items = Array.isArray(props.items) ? props.items.slice(0, 40) : [];
@@ -534,7 +536,7 @@ defineBlock(
     ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-calendar" });
-    const head = panelHead(props.title, props.sub);
+    const head = panelHead(props);
     if (head) section.append(head);
 
     const monthMatch =
