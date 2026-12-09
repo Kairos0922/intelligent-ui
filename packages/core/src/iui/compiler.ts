@@ -449,7 +449,18 @@ export class Compiler {
       });
       wrap.append(button);
     }
-    if (wrap.childElementCount) this.prose.append(wrap);
+    if (!wrap.childElementCount) return;
+    // One action row (P9-46): when the answer ends in a form, proposed
+    // actions join the form footer before the primary CTA instead of
+    // dropping to a stray row below it.
+    const footers = this.prose.querySelectorAll(".iui-form-footer");
+    const footer = footers[footers.length - 1];
+    const cta = footer?.querySelector(".iui-cta");
+    if (footer && cta) {
+      for (const button of [...wrap.children]) footer.insertBefore(button, cta);
+    } else {
+      this.prose.append(wrap);
+    }
   }
 
   private openConfirmation(action: ProposedAction, description: string, onConfirm: () => void) {

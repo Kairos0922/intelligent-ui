@@ -1595,6 +1595,19 @@
   background: transparent;
 }
 
+/* Proposed actions inside a form footer read as secondary next to the CTA. */
+.iui-form-footer .iui-answer-action {
+  flex: none;
+  background: transparent;
+  border-color: var(--iui-border-strong);
+  color: var(--iui-text);
+}
+
+.iui-form-footer .iui-answer-action:hover {
+  background: var(--iui-hover);
+  opacity: 1;
+}
+
 .iui-actions {
   display: flex;
   flex-direction: row;
