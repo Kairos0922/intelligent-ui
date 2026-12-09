@@ -137,7 +137,10 @@ defineBlock(
   (el, props: { img: string; alt?: string; ratio?: string; caption?: string }) => {
     const fig = h("figure", { class: "iui-figure" });
     const im = imgEl({ src: props.img, alt: props.alt ?? "" });
-    if (props.ratio) im.style.aspectRatio = props.ratio;
+    if (props.ratio) {
+      fig.dataset.ratio = props.ratio;
+      im.style.aspectRatio = props.ratio;
+    }
     fig.append(im);
     if (props.caption) fig.append(h("figcaption", { class: "iui-muted", text: props.caption }));
     el.append(fig);

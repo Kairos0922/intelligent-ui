@@ -86,7 +86,7 @@
 }
 
 /* Embedded variant (P9-39): host owns the surface, inner blocks go flat. */
-.iui-theme[data-embedded="true"] :is(.iui-form, .iui-card, .iui-stepper-card, .iui-timeline, .iui-calendar, .iui-chart) {
+.iui-theme[data-embedded="true"] :is(.iui-form, .iui-card, .iui-stepper-card, .iui-timeline, .iui-calendar, .iui-chart, .iui-stats, .iui-panel) {
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -845,6 +845,10 @@
 .iui-timeline-text .iui-timeline-body,
 .iui-timeline-text .iui-timeline-tag {
   grid-column: 2;
+}
+
+.iui-timeline-text .iui-timeline-tag {
+  justify-self: start;
 }
 
 @media (max-width: 520px) {
@@ -1662,7 +1666,7 @@
 }
 
 .iui-block {
-  margin-bottom: 20px;
+  margin-bottom: var(--iui-section-gap);
 }
 
 .iui-block:last-child {
@@ -2313,6 +2317,10 @@ svg.iui-bike .callout text {
   object-fit: cover;
 }
 
+.iui-figure[data-ratio] img {
+  height: 100%;
+}
+
 .iui-figure figcaption {
   font-size: 13px;
   margin-top: 6px;
@@ -2539,8 +2547,9 @@ svg.iui-bike .callout text {
 .iui-matrix-track {
   background: var(--iui-border-soft);
   border-radius: 999px;
-  display: block;
+  display: flex;
   height: 4px;
+  justify-content: flex-end;
   margin-top: 6px;
   overflow: hidden;
   width: 100%;
