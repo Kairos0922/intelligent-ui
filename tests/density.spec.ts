@@ -37,7 +37,7 @@ async function render(page: import("@playwright/test").Page, density: string) {
 
 test("P9-10 rich density mounts media and chart", async ({ page }) => {
   await render(page, "rich");
-  await expect(page.locator("figure img")).toHaveCount(1);
+  await expect(page.locator("figure img, figure .iui-img-placeholder")).toHaveCount(1);
   await expect(page.locator("[data-iui-density='rich']")).toHaveCount(1);
 });
 

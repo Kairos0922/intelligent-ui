@@ -237,10 +237,10 @@ async function render(page: import("@playwright/test").Page, type: string, theme
         { t: "done" },
       ] as never);
       await (document as Document & { fonts?: FontFaceSet }).fonts?.ready;
-      if (blockType === "calendar") {
-        const el = host.querySelector('[data-block="calendar"]') as HTMLElement | null;
+      if (blockType === "calendar" || blockType === "formula") {
+        const el = host.querySelector(`[data-block="${blockType}"]`) as HTMLElement | null;
         if (el) {
-          el.style.height = "400px";
+          el.style.height = blockType === "formula" ? "220px" : "400px";
           el.style.overflow = "hidden";
         }
       }
