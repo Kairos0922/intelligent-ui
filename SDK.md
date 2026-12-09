@@ -387,7 +387,7 @@ The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `intera
 | `menu` | domain | Menu list | Restaurant-style menu: a photo, dish name and description per row. |
 | `outfitGrid` | domain | Outfit grid | Grid of outfit thumbnails that open in a lightbox, title + optional description per look. |
 | `dayList` | domain | Day-by-day list | Vertical day list: photo + day label + title + description + optional closing line. |
-| `timeline` | content | Timeline | Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history. Items may include an optional host-supplied photo URL. |
+| `timeline` | content | Timeline | Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history. Write one event per item and group phases in the date label, for example Day 1 · Morning. Items may include an optional host-supplied photo URL. |
 | `pass` | domain | Travel pass | A boarding pass with a host-owned trust/freshness status, a scannable code, and refresh/verification actions. The host verifies the issuer signature, model-supplied status fields are ignored. |
 | `taskList` | domain | Task list | Day plan task list with deadlines, reminders, completion state, and host actions. Host owns state, user state wins on conflicts. |
 | `reminder` | domain | Day reminder | A scheduled Day plan reminder. Host actions can open the task, calendar, or scheduler and request host notification. |
@@ -719,7 +719,7 @@ The `exports` map supplies the type declarations for `.` and `./agent`. Keep the
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 174 of 174 pass |
+| Node tests | 175 of 175 pass |
 | Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |

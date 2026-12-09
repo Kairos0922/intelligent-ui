@@ -450,3 +450,10 @@ test("P9-42 layout group resolves and validates", async () => {
   assert.equal(problems.length, 1);
   assert.match(problems[0], /layout\.gridGap/);
 });
+
+test("P9-43 timeline pattern guidance reaches the prompt", async () => {
+  const { prompt } = register();
+  assert.match(prompt, /one event per item/);
+  assert.match(prompt, /phase in the date label/);
+  assert.match(prompt, /sequence goes to `timeline`/);
+});

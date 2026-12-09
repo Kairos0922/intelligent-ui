@@ -825,6 +825,37 @@
 .iui-timeline-text {
   flex: 1;
   min-width: 0;
+  display: grid;
+  grid-template-columns: var(--iui-timeline-column-width) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+}
+
+.iui-timeline-text .iui-timeline-date {
+  grid-column: 1;
+  padding-top: 2px;
+}
+
+.iui-timeline-text .iui-timeline-title,
+.iui-timeline-text .iui-timeline-body,
+.iui-timeline-text .iui-timeline-tag {
+  grid-column: 2;
+}
+
+@media (max-width: 520px) {
+  .iui-timeline-text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .iui-timeline-text .iui-timeline-date {
+    grid-column: 1;
+  }
+
+  .iui-timeline-text .iui-timeline-title,
+  .iui-timeline-text .iui-timeline-body,
+  .iui-timeline-text .iui-timeline-tag {
+    grid-column: 1;
+  }
 }
 
 .iui-timeline-media {

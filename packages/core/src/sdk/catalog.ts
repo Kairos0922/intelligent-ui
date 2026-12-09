@@ -306,7 +306,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
   {
     type: "timeline",
     title: "Timeline",
-    description: "Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history. Items may include an optional host-supplied photo URL.",
+    description: "Vertical chronological history or roadmap with dated entries, optional tags and done/current/upcoming status. Use for project plans, life stories, process history. Write one event per item and group phases in the date label, for example Day 1 · Morning. Items may include an optional host-supplied photo URL.",
     kind: "content",
     props: {
       type: "object",
