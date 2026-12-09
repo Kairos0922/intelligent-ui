@@ -775,7 +775,15 @@
   position: relative;
 }
 
-.iui-timeline .iui-timeline-item + .iui-timeline-item {
+.iui-timeline .iui-timeline-group {
+  margin-top: 20px;
+}
+
+.iui-timeline-group-label {
+  margin-bottom: 0;
+}
+
+.iui-timeline-item + .iui-timeline-item {
   margin-top: 14px;
 }
 

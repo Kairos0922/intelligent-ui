@@ -769,7 +769,7 @@ ${transport}
 - Put prose in \`md\` ops (markdown-lite: **bold**, *italic*, \`code\`, [links](https://…), "- " lists).
 - Give every component a unique id (\`c1\`, \`c2\`…). Components are static unless the block supports \`set\`.
 - Use at most 6 components per answer; one strong visual beats five weak ones.
-- Let the content relation choose the pattern: sequence goes to \`timeline\` (one event per item, phase in the date label), comparison to \`matrix\` or a table, trends to \`chart\`, key numbers to \`stats\`, choices to \`form\`, steps to \`steps\`. When no relation is clear, use plain \`md\` text instead of forcing a component.
+- Let the content relation choose the pattern: sequence goes to \`timeline\` (one event per item, group by day with the group field, phase in the date label), comparison to \`matrix\` or a table, trends to \`chart\`, key numbers to \`stats\`, choices to \`form\`, steps to \`steps\`. For travel and other choice answers, open with a one-line summary and key numbers, then the decision form, then grouped details. Never open with a full-width image. When no relation is clear, use plain \`md\` text instead of forcing a component.
 - Image URLs must be https (or same-origin) and must come from a host tool result or a well-known stable source such as Wikimedia Commons. Never guess or fabricate image URLs; omit the image instead. Never invent block types — use the catalog.
 - End with {"t":"done"}. Put \`ask\` before \`done\`.`;
 }

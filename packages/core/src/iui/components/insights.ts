@@ -455,6 +455,7 @@ defineBlock(
         status?: "done" | "current" | "upcoming";
         tone?: "neutral" | "success" | "warning" | "danger";
         img?: string;
+        group?: string;
       }[];
     },
     ctx: Ctx,
@@ -471,7 +472,15 @@ defineBlock(
     }
 
     const list = h("ol", { class: "iui-timeline-list" });
+    let lastGroup = "";
     for (const item of items) {
+      const group = safeText(item?.group, 60).trim();
+      if (group && group !== lastGroup) {
+        lastGroup = group;
+        const groupRow = h("li", { class: "iui-timeline-item iui-timeline-group" });
+        groupRow.append(h("div", { class: "iui-eyebrow iui-timeline-group-label", text: group }));
+        list.append(groupRow);
+      }
       const entry = h("li", { class: "iui-timeline-item" });
       if (item?.status) entry.dataset.status = item.status;
       if (item?.tone) entry.dataset.tone = item.tone;

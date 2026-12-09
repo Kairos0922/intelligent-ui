@@ -457,3 +457,10 @@ test("P9-43 timeline pattern guidance reaches the prompt", async () => {
   assert.match(prompt, /phase in the date label/);
   assert.match(prompt, /sequence goes to `timeline`/);
 });
+
+test("P9-50 information order guidance reaches prompts", async () => {
+  const { prompt } = register();
+  assert.match(prompt, /Required order for travel answers/);
+  assert.match(prompt, /Never put the form after the timeline/);
+  assert.match(prompt, /Do not open with a full-width image/);
+});

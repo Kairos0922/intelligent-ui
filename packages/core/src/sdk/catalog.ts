@@ -329,6 +329,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
                 enum: ["neutral", "success", "warning", "danger"],
               }),
               img: s("Optional photo URL supplied by the host agent; omit when unsure"),
+              group: s("Optional day or phase heading, repeated only when it changes, e.g. Day 1"),
             },
             ["date", "title"],
           ),

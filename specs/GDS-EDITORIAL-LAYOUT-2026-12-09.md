@@ -55,3 +55,27 @@ the timeline date column (P9-43). Phase 5 real world validation
 on travel content (P9-44). Visual craft rules from the layout
 spec (image ratios, rhythm variation) apply inside those phases
 through the existing token gate and screenshot baselines.
+
+## Acceptance from the travel scenario (2026-12-10)
+
+Derived from the traveler's four questions: Is the skeleton
+right, what is the total, what must I decide or book, and only
+then what happens each day. A composed answer passes when:
+
+1. The first screenful answers skeleton, total and pending
+   decisions without scrolling. A full-width hero image may
+   not consume the first screen.
+2. Exactly one element carries hero weight (the total price
+   or the departure time). Everything else stays at body level.
+3. Details group by day. Each day is one block with its own
+   heading, one line of body per event, and dates in a column.
+4. Images appear only where they support a decision (places
+   and lodging choices), never as decoration before content.
+5. Risk and deadline information sits at body weight or
+   above. Footnotes carry sources only, never warnings.
+6. The reading job is scanning: ten seconds on skeleton,
+   total and decisions, then deliberate drill-down by day.
+
+Order for choice-bearing travel answers: heading and one-line
+summary, key numbers, decision form, grouped timeline, budget
+detail, notes. The form no longer goes last.
