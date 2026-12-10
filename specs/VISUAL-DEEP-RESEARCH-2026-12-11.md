@@ -58,7 +58,7 @@ equivalents, stated as ranges where the diagram is ambiguous.
 4. One accent moment per card: the primary action or one badge.
 5. Length is capped somewhere: by the platform, the component,
    or the prompt contract. Unbounded text breaks every layout.
-6. Radius and button shape follow the host (ChatGPT pills,
+6. Radius and button shape follow the host (reference-platform pills,
    Slack small radii, DSH medium radii). Structure does not.
 
 ## Our deviations, measured on the flagship page
