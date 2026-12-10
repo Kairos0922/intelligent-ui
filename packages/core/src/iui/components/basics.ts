@@ -221,16 +221,20 @@ interface CheckItem {
 
 defineBlock(
   "checklist",
-  (el, props: { title: string; count?: number; items: CheckItem[]; total: number }, ctx: Ctx) => {
+  (el, props: { title: string; count?: number; items: (CheckItem | string)[]; total: number }, ctx: Ctx) => {
     const card = h("div", { class: "iui-checklist-card" });
     const head = h("div", { class: "iui-checklist-header" });
     const count = h("span");
     head.append(h("h4", { text: props.title }), count);
     const list = h("div");
-    const items: CheckItem[] = props.items.map((i) => ({ ...i }));
+    const items: CheckItem[] = props.items.map((i) => {
+      if (typeof i === "string") return { time: "", title: i, detail: "" };
+      const raw = i as CheckItem & { text?: string };
+      return { ...raw, title: raw.title ?? raw.text ?? "" };
+    });
     const refresh = () => {
       const n = items.filter((i) => i.done).length;
-      setText(count, `${n} of ${props.total ?? items.length}`);
+      setText(count, ctx.t?.("itemsDone", { n, total: props.total ?? items.length }) ?? `${n} of ${props.total ?? items.length}`);
       return n;
     };
     items.forEach((item) => {
@@ -269,7 +273,7 @@ defineBlock(
     props: {
       title: string;
       total: number;
-      groups: { label: string; items: { text: string; done?: boolean }[] }[];
+      groups: { label: string; items: ({ text: string; done?: boolean } | string)[] }[];
     },
     ctx: Ctx,
   ) => {
@@ -286,7 +290,7 @@ defineBlock(
     const all: { done: boolean }[] = [];
     const refresh = () => {
       const n = all.filter((i) => i.done).length;
-      setText(count, `${n}/${props.total} packed`);
+      setText(count, ctx.t?.("itemsPacked", { n, total: props.total }) ?? `${n}/${props.total} packed`);
       fill.style.width = `${(n / props.total) * 100}%`;
       return n;
     };
@@ -294,7 +298,11 @@ defineBlock(
     for (const group of props.groups) {
       const g = h("div");
       g.append(h("div", { class: "iui-pack-group", text: group.label }));
-      for (const item of group.items) {
+      for (const rawItem of group.items) {
+        const item: { text: string; done?: boolean } =
+          typeof rawItem === "string"
+            ? { text: rawItem }
+            : { text: (rawItem as { text?: string; label?: string }).text ?? (rawItem as { label?: string }).label ?? "", done: rawItem.done };
         const label = h("label", { class: "iui-pack-item" });
         const input = h("input", { type: "checkbox" }) as HTMLInputElement;
         input.checked = !!item.done;

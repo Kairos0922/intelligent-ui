@@ -382,7 +382,7 @@ The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `intera
 | `mediaRow` | media | Media row | A row of photo cards with a title and optional subtitle (products, recipes, places). |
 | `chips` | layout | Tag chips | A single row of small tag chips (dietary tags, categories, amenities). |
 | `card` | content | Summary card | A generic bordered card with an eyebrow, heading, body copy and a list. Use for tips, summaries, key facts. |
-| `chart` | content | Chart | Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions, keep it to one question per chart. |
+| `chart` | content | Chart | Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions, keep it to one question per chart and never mix units on one axis, use one chart per metric. |
 | `stats` | content | Metric stats | A compact grid of KPI cards: label, display value, optional change/trend and detail. Use for dashboards, summaries and before/after comparisons. |
 | `menu` | domain | Menu list | Restaurant-style menu: a photo, dish name and description per row. |
 | `outfitGrid` | domain | Outfit grid | Grid of outfit thumbnails that open in a lightbox, title + optional description per look. |

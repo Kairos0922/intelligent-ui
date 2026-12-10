@@ -164,6 +164,22 @@ type MessageKey =
   | "verify"
   | "addToWallet"
   | "done"
+  | "today"
+  | "taskPending"
+  | "taskOverdue"
+  | "taskCancelled"
+  | "noTasksYet"
+  | "dueLabel"
+  | "reminderLabel"
+  | "reminderAtLabel"
+  | "dayReminder"
+  | "completeTask"
+  | "openTask"
+  | "openCalendar"
+  | "setReminder"
+  | "notifyAction"
+  | "itemsPacked"
+  | "itemsDone"
   | "checked"
   | "noAttestation"
   | "passUnverified"
@@ -242,6 +258,22 @@ const EN: Record<MessageKey, string> = {
   verify: "Verify",
   addToWallet: "Add to Wallet",
   done: "Done",
+  today: "Today",
+  taskPending: "Pending",
+  taskOverdue: "Overdue",
+  taskCancelled: "Cancelled",
+  noTasksYet: "No tasks yet.",
+  dueLabel: "Due",
+  reminderLabel: "Reminder",
+  reminderAtLabel: "Reminder at",
+  dayReminder: "Day reminder",
+  completeTask: "Complete",
+  openTask: "Open task",
+  openCalendar: "Open calendar",
+  setReminder: "Set reminder",
+  notifyAction: "Notify",
+  itemsPacked: "{n}/{total} packed",
+  itemsDone: "{n} of {total}",
   checked: "Checked",
   noAttestation: "No host attestation",
   passUnverified: "The issuer has not provided a verifiable status for this pass.",
@@ -321,6 +353,22 @@ const ZH: Partial<Record<MessageKey, string>> = {
   verify: "验证",
   addToWallet: "添加到 Wallet",
   done: "完成",
+  today: "今天",
+  taskPending: "待处理",
+  taskOverdue: "已逾期",
+  taskCancelled: "已取消",
+  noTasksYet: "暂无任务。",
+  dueLabel: "截止",
+  reminderLabel: "提醒",
+  reminderAtLabel: "提醒时间",
+  dayReminder: "日程提醒",
+  completeTask: "完成",
+  openTask: "打开任务",
+  openCalendar: "打开日历",
+  setReminder: "设置提醒",
+  notifyAction: "通知",
+  itemsPacked: "已收纳 {n}/{total}",
+  itemsDone: "{n}/{total} 项",
   checked: "校验于",
   noAttestation: "无宿主校验记录",
   passUnverified: "签发方尚未提供可验证的凭证状态。",

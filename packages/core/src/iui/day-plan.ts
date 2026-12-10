@@ -85,11 +85,12 @@ function formatWhen(value: unknown, ctx: Ctx): string {
   }
 }
 
-function statusText(status: DayPlanTaskStatus): string {
-  if (status === "done") return "Done";
-  if (status === "overdue") return "Overdue";
-  if (status === "cancelled") return "Cancelled";
-  return "Pending";
+function statusText(status: DayPlanTaskStatus, ctx?: { t?: (key: never) => string }): string {
+  const t = (key: string) => (ctx?.t ? ctx.t(key as never) : key);
+  if (status === "done") return t("done");
+  if (status === "overdue") return t("taskOverdue");
+  if (status === "cancelled") return t("taskCancelled");
+  return t("taskPending");
 }
 
 function dayIssue(list: ContractIssue[], path: string, message: string, code: string): void {
@@ -334,11 +335,11 @@ defineBlock("taskList", (el, props: { payload?: TaskListPayload }, ctx: Ctx) => 
     "aria-label": "Day plan tasks",
     "data-testid": "task-list",
   });
-  root.append(h("h2", { class: "iui-card-title", text: "Today" }));
+  root.append(h("h2", { class: "iui-card-title", text: ctx.t?.("today") ?? "Today" }));
 
   const tasks = filterDayPlanTasks(payload.tasks);
   if (!tasks.length) {
-    root.append(h("div", { class: "iui-muted", text: "No tasks yet." }));
+    root.append(h("div", { class: "iui-muted", text: ctx.t?.("noTasksYet") ?? "No tasks yet." }));
   }
 
   for (const task of tasks) {
@@ -348,7 +349,7 @@ defineBlock("taskList", (el, props: { payload?: TaskListPayload }, ctx: Ctx) => 
     const statusBadge = h("div", {
       class: `iui-day-plan-status iui-day-plan-status--${status === "done" ? "ok" : status === "overdue" ? "warning" : status === "cancelled" ? "muted" : "ok"}`,
       role: "status",
-      text: statusText(status),
+      text: statusText(status, ctx),
     });
     const row = h("div", {
       class: "iui-day-plan-task",
@@ -362,8 +363,8 @@ defineBlock("taskList", (el, props: { payload?: TaskListPayload }, ctx: Ctx) => 
     const meta = h("div", { class: "iui-day-plan-task__meta" });
     const deadline = formatWhen(task.deadlineAt, ctx);
     const reminder = formatWhen(task.reminderAt, ctx);
-    if (deadline) meta.append(h("span", { text: `Due ${deadline}` }));
-    if (reminder) meta.append(h("span", { text: `Reminder ${reminder}` }));
+    if (deadline) meta.append(h("span", { text: `${ctx.t?.("dueLabel") ?? "Due"} ${deadline}` }));
+    if (reminder) meta.append(h("span", { text: `${ctx.t?.("reminderLabel") ?? "Reminder"} ${reminder}` }));
     if (task.description) meta.append(h("span", { text: task.description }));
     const freshnessBadge = dayPlanTaskFreshnessBadge(ctx.taskFreshness?.(id));
     if (freshnessBadge.stale) {
@@ -389,14 +390,14 @@ defineBlock("taskList", (el, props: { payload?: TaskListPayload }, ctx: Ctx) => 
           "aria-label": `Complete ${title}`,
           "data-testid": `complete-${id}`,
           onclick: () => ctx.emit?.("complete_task", { taskId: id }),
-        }, "Complete"),
+        }, ctx.t?.("completeTask") ?? "Complete"),
         h("button", {
           type: "button",
           class: "iui-pass-button iui-pass-button--secondary",
           "aria-label": `Open ${title}`,
           "data-testid": `open-${id}`,
           onclick: () => ctx.emit?.("show_task", { taskId: id }),
-        }, "Open"),
+        }, ctx.t?.("openTask") ?? "Open"),
       );
     }
     row.append(buttons);
@@ -418,9 +419,9 @@ defineBlock("reminder", (el, props: { reminder?: DayReminder }, ctx: Ctx) => {
     tabindex: 0,
     "data-testid": "day-reminder",
   });
-  root.append(h("h2", { class: "iui-card-title", text: "Day reminder" }));
+  root.append(h("h2", { class: "iui-card-title", text: ctx.t?.("dayReminder") ?? "Day reminder" }));
   root.append(h("div", { class: "iui-day-plan-reminder__title", text: title }));
-  if (when) root.append(h("div", { class: "iui-day-plan-reminder__time", text: `Reminder at ${when}` }));
+  if (when) root.append(h("div", { class: "iui-day-plan-reminder__time", text: `${ctx.t?.("reminderAtLabel") ?? "Reminder at"} ${when}` }));
   if (reminder?.note) root.append(h("div", { class: "iui-muted", text: reminder.note }));
   const actions = h("div", { class: "iui-day-plan-reminder__actions" });
   const push = (label: string, testId: string, name: "show_task" | "open_calendar" | "set_reminder" | "request_notification", args: Record<string, unknown>) =>
@@ -431,10 +432,10 @@ defineBlock("reminder", (el, props: { reminder?: DayReminder }, ctx: Ctx) => {
       "data-testid": testId,
       onclick: () => ctx.emit?.(name, args),
     }, label));
-  push("Open task", `day-reminder-open-${taskId}`, "show_task", { taskId });
-  push("Open calendar", `day-reminder-calendar-${taskId}`, "open_calendar", { reminderAt: reminder?.reminderAt });
-  push("Set reminder", `day-reminder-set-${taskId}`, "set_reminder", { taskId, reminderAt: reminder?.reminderAt });
-  push("Notify", `day-reminder-notify-${taskId}`, "request_notification", { taskId });
+  push(ctx.t?.("openTask") ?? "Open task", `day-reminder-open-${taskId}`, "show_task", { taskId });
+  push(ctx.t?.("openCalendar") ?? "Open calendar", `day-reminder-calendar-${taskId}`, "open_calendar", { reminderAt: reminder?.reminderAt });
+  push(ctx.t?.("setReminder") ?? "Set reminder", `day-reminder-set-${taskId}`, "set_reminder", { taskId, reminderAt: reminder?.reminderAt });
+  push(ctx.t?.("notifyAction") ?? "Notify", `day-reminder-notify-${taskId}`, "request_notification", { taskId });
   root.append(actions);
   el.append(root);
 });

@@ -257,6 +257,7 @@ function createToolView(ctx: Context) {
       const host = createIuiHost({
         container,
         embedded: true,
+        locale: (typeof document !== "undefined" && document.documentElement.lang) || "zh-CN",
         theme: "inherit",
         darkSelector: "[data-ds-dark-theme]",
         tokens: DSH_TOKENS,

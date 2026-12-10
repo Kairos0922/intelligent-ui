@@ -164,7 +164,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
   {
     type: "chart",
     title: "Chart",
-    description: "Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions; keep it to one question per chart.",
+    description: "Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions; keep it to one question per chart and never mix units on one axis, use one chart per metric.",
     kind: "content",
     props: {
       type: "object",
