@@ -171,16 +171,31 @@ defineBlock(
     const height = int(props.height, 170, 420, 240);
     const variant = props.variant === "bar" ? "bar" : props.variant === "area" ? "area" : "line";
     const width = 640;
-    const pad = { left: 56, right: 16, top: 16, bottom: 38 };
+    // Secondary axis (P9-52): series more than 20x smaller than the largest
+    // series (steps vs sleep hours) get their own right-hand scale instead
+    // of flattening against the baseline.
+    const seriesMax = series.map((item) => Math.max(0, ...item.values.map((v) => Math.abs(num(v, 0)))));
+    const globalMax = Math.max(0, ...seriesMax);
+    const secondaryIdx = new Set(
+      seriesMax
+        .map((max, idx) => (globalMax > 0 && max > 0 && max < globalMax / 20 ? idx : -1))
+        .filter((idx) => idx >= 0),
+    );
+    const hasSecondary = secondaryIdx.size > 0;
+    const pad = { left: 56, right: hasSecondary ? 56 : 16, top: 16, bottom: 38 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
     const format = props.format;
     const currency = props.currency ?? ctx.i18n?.currency;
     const locale = ctx.i18n?.locale ?? "en-US";
 
-    const allValues = series.flatMap((item) =>
-      labels.map((_, index) => num(item.values[index], 0)),
-    );
+    const valuesOf = (idxs: Set<number>) =>
+      series
+        .filter((_, idx) => idxs.has(idx))
+        .flatMap((item) => labels.map((_, index) => num(item.values[index], 0)));
+    const allIdx = new Set(series.map((_, idx) => idx));
+    const primaryIdx = hasSecondary ? new Set([...allIdx].filter((idx) => !secondaryIdx.has(idx))) : allIdx;
+    const allValues = valuesOf(primaryIdx);
     const zeroBaseline = variant === "bar" || props.baseline === "zero";
     let scaleMin = Math.min(...allValues);
     let scaleMax = Math.max(...allValues);
@@ -202,6 +217,11 @@ defineBlock(
     const scale = niceScale(scaleMin, scaleMax);
     const y = (value: number) =>
       pad.top + ((scale.max - value) / (scale.max - scale.min || 1)) * plotH;
+    const scale2 = hasSecondary ? niceScale(Math.min(...valuesOf(secondaryIdx)), Math.max(...valuesOf(secondaryIdx))) : null;
+    const yFor = (seriesIndex: number, value: number) =>
+      scale2 && secondaryIdx.has(seriesIndex)
+        ? pad.top + ((scale2.max - value) / (scale2.max - scale2.min || 1)) * plotH
+        : y(value);
     const n = labels.length;
 
     const root = svg("svg", {
@@ -228,6 +248,20 @@ defineBlock(
           class: "iui-chart-tick",
         }, fmtValue(value, format, currency, true, locale)),
       );
+    }
+
+    if (scale2) {
+      for (let value = scale2.min; value <= scale2.max + scale2.step / 2; value += scale2.step) {
+        root.append(
+          svg("text", {
+            x: width - pad.right + 9,
+            y: yFor([...secondaryIdx][0] ?? 0, value),
+            "text-anchor": "start",
+            "dominant-baseline": "middle",
+            class: "iui-chart-tick iui-chart-tick-secondary",
+          }, fmtValue(value, props.format === "percent" || props.format === "currency" ? undefined : "number", undefined, true, locale)),
+        );
+      }
     }
 
     const labelEvery = Math.max(1, Math.ceil(n / 8));
@@ -263,9 +297,9 @@ defineBlock(
         const groupCenter = plotW / n;
         item.values.forEach((raw, index) => {
           const value = num(raw, 0);
-          const base = y(0);
-          const top = y(Math.max(0, value));
-          const bottom = y(Math.min(0, value));
+          const base = yFor(seriesIndex, 0);
+          const top = yFor(seriesIndex, Math.max(0, value));
+          const bottom = yFor(seriesIndex, Math.min(0, value));
           const x =
             pad.left +
             groupCenter * index +
@@ -292,10 +326,10 @@ defineBlock(
         value: num(item.values[index], 0),
       }));
       const line = points
-        .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${y(point.value).toFixed(2)}`)
+        .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${yFor(seriesIndex, point.value).toFixed(2)}`)
         .join(" ");
       if (variant === "area") {
-        const baselineY = y(zeroBaseline ? 0 : scale.min);
+        const baselineY = yFor(seriesIndex, zeroBaseline ? 0 : scale2 && secondaryIdx.has(seriesIndex) ? scale2.min : scale.min);
         root.append(
           svg("path", {
             d: `${line} L${xForIndex(n - 1)} ${baselineY} L${xForIndex(0)} ${baselineY} Z`,
@@ -320,7 +354,7 @@ defineBlock(
       points.forEach((point, index) => {
         const dot = svg("circle", {
           cx: point.x,
-          cy: y(point.value),
+          cy: yFor(seriesIndex, point.value),
           r: "2.8",
           fill: color,
           stroke: "var(--iui-bg)",
