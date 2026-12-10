@@ -5,7 +5,7 @@ and phone examples, plus the Slack section example. Diagram
 pixels are read at roughly 2x; CSS values below are the rendered
 equivalents, stated as ranges where the diagram is ambiguous.
 
-## ChatGPT inline cards, measured from the layout diagram
+## Reference platform inline cards, measured from the layout diagram
 
 - Card surface: white on a grey chat background, large radius
   (about 16-20px at CSS scale), no visible border. Separation
