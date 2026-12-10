@@ -136,7 +136,7 @@ const DSH_TOKENS: Record<string, string> = {
   "--iui-completed": "var(--dsw-alias-label-tertiary)",
   "--iui-font": "var(--dsw-font-family, ui-sans-serif, -apple-system, sans-serif)",
   "--iui-font-size": "14px",
-  "--iui-line-height": "1.6",
+  "--iui-line-height": "1.5",
   "--iui-accent": "var(--dsw-alias-brand-primary-new-colorprimary-new-color)",
   "--iui-radius-lg": "12px",
   "--iui-radius-md": "8px",

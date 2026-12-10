@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const DIR = "packages/core/src/styles";
-const FONT_SIZES = new Set(["11", "12", "13", "14", "15", "17", "20", "24"]);
+const FONT_SIZES = new Set(["11", "12", "13", "14", "15", "16", "17", "20", "24"]);
 const problems = [];
 
 function checkFile(path) {

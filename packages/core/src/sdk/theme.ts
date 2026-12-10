@@ -97,7 +97,7 @@ export const DENSITY_PRESETS: Record<ThemeDensity, DensityPreset> = {
     optionMinHeight: "48px",
     optionGap: "4px",
     groupGap: "24px",
-    sectionGap: "28px",
+    sectionGap: "32px",
     buttonHeight: "44px",
   },
   spacious: {
@@ -107,7 +107,7 @@ export const DENSITY_PRESETS: Record<ThemeDensity, DensityPreset> = {
     optionMinHeight: "56px",
     optionGap: "8px",
     groupGap: "32px",
-    sectionGap: "36px",
+    sectionGap: "40px",
     buttonHeight: "48px",
   },
 };

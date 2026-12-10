@@ -22,8 +22,8 @@
   --iui-accent-700: #25528f;
   /* Semantic layer (light). Components consume only these and below. */
   --iui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --iui-font-size: 14px;
-  --iui-line-height: 1.6;
+  --iui-font-size: 16px;
+  --iui-line-height: 1.5;
   --iui-tracking: 0;
   --iui-bg: var(--iui-neutral-50);
   --iui-text: var(--iui-neutral-900);
@@ -116,7 +116,7 @@
   --iui-option-min-height: 48px;
   --iui-option-gap: 4px;
   --iui-group-gap: 24px;
-  --iui-section-gap: 28px;
+  --iui-section-gap: 32px;
   --iui-page-padding-inline: 20px;
   --iui-grid-gap: 16px;
   --iui-content-gap: 16px;

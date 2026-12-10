@@ -437,7 +437,7 @@ test("P9-42 layout group resolves and validates", async () => {
     "../packages/core/dist-lib/agent.js"
   );
   assert.equal(DENSITY_PRESETS.comfortable.pagePaddingInline, "20px");
-  assert.equal(DENSITY_PRESETS.comfortable.sectionGap, "28px");
+  assert.equal(DENSITY_PRESETS.comfortable.sectionGap, "32px");
   assert.equal(DENSITY_PRESETS.compact.pagePaddingInline, "16px");
   const resolved = resolveTheme({
     layout: { pagePaddingInline: "24px", gridGap: "20px", timelineColumnWidth: "120px" },

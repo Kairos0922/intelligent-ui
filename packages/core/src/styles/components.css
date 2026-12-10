@@ -17,24 +17,26 @@
 .iui-prose :is(h1, h2, h3, h4) {
   margin-block: 32px 12px;
   font-weight: 600;
-  line-height: 1.35;
 }
 
 .iui-prose h1 {
   font-size: 24px;
-  line-height: 1.3;
+  line-height: 32px;
 }
 
 .iui-prose h2 {
   font-size: 20px;
+  line-height: 28px;
 }
 
 .iui-prose h3 {
   font-size: 17px;
+  line-height: 24px;
 }
 
 .iui-prose h4 {
   font-size: 15px;
+  line-height: 20px;
 }
 
 .iui-prose :is(ul, ol) {
@@ -119,9 +121,9 @@
 
 .iui-card-title {
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 20px;
 }
 
 .iui-muted {
@@ -570,9 +572,9 @@
 }
 
 .iui-panel-title {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 20px;
 }
 
 .iui-panel-sub {
