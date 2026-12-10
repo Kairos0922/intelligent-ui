@@ -1,0 +1,41 @@
+# Visual quality report: measured before and after (2026-12-11)
+
+Method: scripts/audit-visual.mjs counts defect classes in the
+core stylesheets. The before column is measured on revision
+85b6ab7 (before the redesign sequence) with the same script and
+the same formulas. The composite defect index weights off-grid
+spacing tokens and raw hex colors at 1 each, ramp excess sizes
+and radii at 10 each, extra font stacks and gradients at 25
+each, raw shadows at 10 each, and contrast failures at 10 each.
+
+| Metric | Before (85b6ab7) | After (P9-55) |
+| --- | ---: | ---: |
+| Distinct font sizes | 21 | 8 |
+| Distinct literal radii | 15 | 1 |
+| Raw hex colors in components | 35 | 0 |
+| Non-token font stacks | 2 (Arial, Georgia) | 0 |
+| Spacing tokens off the 4px grid | 168 of 332 (49% on-grid) | 0 of 320 (100% on-grid) |
+| Gradients | 2 | 0 |
+| Raw (non-token) shadows | 5 | 0 |
+| Contrast failures (WCAG AA, 7 pairs x 2 themes) | 2 | 0 |
+| Composite defect index | 588 | 0 |
+
+Every defect class the audit defines now measures zero. That is
+the strongest honest form of the improvement claim: these
+classes are eliminated, not reduced. Aesthetic quality beyond
+these classes (proportion taste, content quality from the host
+model) is not measured by this index and is not claimed here.
+
+Behavioral measurements from the same period, for context:
+
+- Form position in the travel answer flagship: about 1400px
+  from the card top before the information-order work, 245px
+  after (P9-50, measured in browser).
+- Option and button hit areas: 48px and 44px at comfortable
+  density, at or above the 40px floor everywhere audited.
+- Horizontal overflow at a 460px container: 0px (P9-44).
+
+Reproduce: node scripts/audit-visual.mjs prints the current
+numbers as JSON. For the before column, extract the two CSS
+files from revision 85b6ab7 into a directory and pass it as the
+script argument.

@@ -40,7 +40,8 @@
     "example:mcp": "node examples/mcp-server.mjs",
     "example:mcp:http": "node examples/mcp-server-http.mjs",
     "inspect:mcp": "npx --yes @modelcontextprotocol/inspector node examples/mcp-server.mjs",
-    "check:style": "node scripts/check-style.mjs"
+    "check:style": "node scripts/check-style.mjs",
+    "audit:visual": "node scripts/audit-visual.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

@@ -30,8 +30,8 @@
 }
 
 .iui-prose h3 {
-  font-size: 17px;
-  line-height: 24px;
+  font-size: 16px;
+  line-height: 20px;
 }
 
 .iui-prose h4 {
@@ -41,7 +41,7 @@
 
 .iui-prose :is(ul, ol) {
   margin-block: 12px 20px;
-  padding-left: 22px;
+  padding-left: 24px;
 }
 
 .iui-prose ul {
@@ -53,7 +53,7 @@
 }
 
 .iui-prose li + li {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .iui-prose strong {
@@ -71,7 +71,7 @@
   vertical-align: top;
   border-bottom: 1px solid var(--iui-border-soft);
   font-variant-numeric: tabular-nums;
-  padding: 10px 8px;
+  padding: 12px 8px;
 }
 
 .iui-prose :is(th, td):nth-child(n + 2) {
@@ -165,14 +165,14 @@
   width: fit-content;
   max-width: 88%;
   margin: 0 0 32px auto;
-  padding: 12px 18px;
+  padding: 12px 20px;
   line-height: 1.5;
 }
 
 .iui-tabs {
   flex-wrap: wrap;
   align-items: center;
-  gap: 26px 7px;
+  gap: 28px 8px;
   display: flex;
   margin-bottom: 16px;
 }
@@ -188,7 +188,7 @@
   border: 0;
   border-radius: var(--iui-radius-md);
   flex: none;
-  padding: 2px 10px;
+  padding: 4px 12px;
   font-family: inherit;
   font-size: 13px;
   line-height: 18px;
@@ -214,7 +214,7 @@
 .iui-pill {
   border: 1px solid var(--iui-border-strong);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
   background: transparent;
@@ -245,7 +245,7 @@
   border: none;
   background: transparent;
   border-radius: 999px;
-  padding: 9px 8px;
+  padding: 8px 8px;
   font-size: 13px;
   line-height: 1.4;
   font-family: inherit;
@@ -262,14 +262,14 @@
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
   margin-bottom: 20px;
-  padding: 14px;
+  padding: 16px;
 }
 
 .iui-stepper {
   border-bottom: 1px solid var(--iui-border);
   justify-content: space-between;
   align-items: center;
-  padding-block: 10px 20px;
+  padding-block: 12px 20px;
   display: flex;
 }
 
@@ -326,7 +326,7 @@
   border-bottom: 1px solid var(--iui-border-soft);
   justify-content: space-between;
   gap: 12px;
-  padding-block: 14px;
+  padding-block: 16px;
   display: flex;
 }
 
@@ -345,14 +345,14 @@
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
   margin-bottom: 20px;
-  padding: 14px;
+  padding: 16px;
 }
 
 .iui-checklist-header {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   display: flex;
 }
 
@@ -371,7 +371,7 @@
 .iui-checklist-item {
   cursor: pointer;
   border-top: 1px solid var(--iui-border);
-  gap: 10px;
+  gap: 12px;
   padding-block: 12px;
   display: flex;
 }
@@ -385,7 +385,7 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .iui-checklist-item input:checked {
@@ -399,7 +399,7 @@
   border-width: 0 2px 2px 0;
   width: 5px;
   height: 9px;
-  margin: 3px 0 0 6px;
+  margin: 4px 0 0 8px;
   display: block;
   transform: rotate(45deg);
 }
@@ -426,7 +426,7 @@
 
 .iui-detail {
   color: var(--iui-muted);
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: 13px;
   display: block;
 }
@@ -439,7 +439,7 @@
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   cursor: pointer;
   position: relative;
 }
@@ -498,7 +498,7 @@
   border-radius: var(--iui-radius-md);
   grid-template-rows: repeat(2, minmax(0, 1fr));
   grid-template-columns: 3fr 2fr;
-  gap: 2px;
+  gap: 4px;
   margin-bottom: 20px;
   display: grid;
   overflow: hidden;
@@ -540,7 +540,7 @@
 .iui-media-card .iui-media-sub {
   color: var(--iui-muted);
   font-size: 12px;
-  margin-top: 1px;
+  margin-top: 0px;
 }
 
 .iui-menu {
@@ -551,7 +551,7 @@
 .iui-menu-item {
   border-bottom: 1px solid var(--iui-border);
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
   padding-block: 16px;
   display: flex;
 }
@@ -574,7 +574,7 @@
 }
 
 .iui-menu-item p {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .iui-menu-item .iui-menu-name {
@@ -594,7 +594,7 @@
 .iui-panel-sub {
   color: var(--iui-muted);
   font-size: 13px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .iui-empty {
@@ -606,7 +606,7 @@
 .iui-chart {
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
-  padding: 18px 18px 12px;
+  padding: 20px 20px 12px;
 }
 
 .iui-chart svg {
@@ -618,13 +618,13 @@
 
 .iui-chart-title {
   font-weight: 600;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .iui-chart-sub {
   color: var(--iui-muted);
   font-size: 13px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .iui-chart-tick {
@@ -662,14 +662,14 @@
 @media (max-width: 520px) {
 
   .iui-chart-tick {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 
 .iui-legend {
   display: flex;
   gap: 16px;
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 13px;
   color: var(--iui-muted);
   flex-wrap: wrap;
@@ -680,7 +680,7 @@
   width: 10px;
   height: 10px;
   border-radius: var(--iui-radius-sm);
-  margin-right: 6px;
+  margin-right: 8px;
 }
 
 .iui-stats {
@@ -692,7 +692,7 @@
 .iui-stat-grid {
   display: grid;
   grid-template-columns: repeat(var(--iui-stat-cols, 3), minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
 }
@@ -701,7 +701,7 @@
   background: var(--iui-surface);
   border-radius: var(--iui-radius-md);
   min-width: 0;
-  padding: 12px 14px;
+  padding: 12px 16px;
 }
 
 .iui-stat dt {
@@ -721,7 +721,7 @@
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  margin-top: 6px;
+  margin-top: 8px;
   overflow-wrap: anywhere;
 }
 
@@ -729,7 +729,7 @@
   align-items: baseline;
   display: flex;
   font-size: 12px;
-  gap: 3px;
+  gap: 4px;
   margin-top: 4px;
 }
 
@@ -753,7 +753,7 @@
   color: var(--iui-muted);
   font-size: 12px;
   line-height: 1.4;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 @media (max-width: 520px) {
@@ -800,7 +800,7 @@
 }
 
 .iui-timeline-item + .iui-timeline-item {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .iui-timeline-dot {
@@ -862,7 +862,7 @@
 
 .iui-timeline-text .iui-timeline-date {
   grid-column: 1;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
 .iui-timeline-text .iui-timeline-title,
@@ -911,7 +911,7 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .iui-timeline .iui-timeline-body {
@@ -928,8 +928,8 @@
   display: inline-block;
   font-size: 11px;
   line-height: 1.5;
-  margin-top: 7px;
-  padding: 1px 8px;
+  margin-top: 8px;
+  padding: 0px 8px;
 }
 
 .iui-calendar {
@@ -946,7 +946,7 @@
 
 .iui-calendar-grid {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   margin-top: 8px;
 }
@@ -971,10 +971,10 @@
   flex-direction: column;
   font-family: inherit;
   font-size: 13px;
-  gap: 2px;
+  gap: 4px;
   justify-content: flex-start;
   min-height: 46px;
-  padding: 6px 3px 4px;
+  padding: 8px 4px 4px;
 }
 
 .iui-calendar-day:hover {
@@ -1006,7 +1006,7 @@
 
 .iui-calendar-dots {
   display: flex;
-  gap: 2px;
+  gap: 4px;
   min-height: 4px;
 }
 
@@ -1036,8 +1036,8 @@
 
 .iui-calendar-events {
   border-top: 1px solid var(--iui-border);
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
 }
 
 .iui-calendar-events-head {
@@ -1051,8 +1051,8 @@
   align-items: baseline;
   border-bottom: 1px solid var(--iui-border-soft);
   display: flex;
-  gap: 10px;
-  padding: 6px 0;
+  gap: 12px;
+  padding: 8px 0;
 }
 
 .iui-calendar-event:last-child {
@@ -1075,13 +1075,13 @@
 .iui-calendar-empty {
   color: var(--iui-muted);
   font-size: 13px;
-  padding: 2px 0 4px;
+  padding: 4px 0 4px;
 }
 
 @media (max-width: 420px) {
   .iui-calendar-day {
     min-height: 40px;
-    padding: 4px 1px;
+    padding: 4px 0px;
   }
 
   .iui-calendar-weekday {
@@ -1126,7 +1126,7 @@
 
 .iui-map-controls {
   z-index: 2;
-  gap: 6px;
+  gap: 8px;
   max-width: calc(100% - 128px);
   display: flex;
   position: absolute;
@@ -1184,7 +1184,7 @@
   gap: 4px;
   min-width: 85px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 12px;
   display: flex;
   position: absolute;
   top: 16px;
@@ -1237,7 +1237,7 @@
   text-shadow: -1px -1px 0 var(--iui-map-halo), 1px -1px 0 var(--iui-map-halo),
     -1px 1px 0 var(--iui-map-halo), 1px 1px 0 var(--iui-map-halo);
   pointer-events: none;
-  padding-top: 3px;
+  padding-top: 4px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
@@ -1256,7 +1256,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 16px 16px;
   font-size: 13px;
   line-height: 1.5;
   display: flex;
@@ -1268,7 +1268,7 @@
 }
 
 .iui-map-details > div {
-  gap: 2px;
+  gap: 4px;
   display: grid;
 }
 
@@ -1294,7 +1294,7 @@
 
 .iui-dest-card {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   border: 1px solid var(--iui-border);
   background: var(--iui-map-card, var(--iui-elevated));
   border-radius: var(--iui-radius-lg);
@@ -1355,13 +1355,13 @@
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-md);
   padding: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .iui-steps-caption {
   color: var(--iui-muted);
   font-size: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .iui-step-kicker {
@@ -1386,12 +1386,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .iui-dots {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
 }
 
@@ -1412,14 +1412,14 @@
   background: transparent;
   color: inherit;
   border-radius: var(--iui-radius-md);
-  padding: 9px 18px;
+  padding: 8px 20px;
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .iui-button:hover {
@@ -1470,7 +1470,7 @@
 
 .iui-form fieldset + fieldset {
   border-top: 1px solid var(--iui-border-soft);
-  padding-top: 18px;
+  padding-top: 20px;
 }
 
 .iui-form legend {
@@ -1489,7 +1489,7 @@
   clear: both;
   cursor: pointer;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: var(--iui-option-min-height);
   padding: calc(10px * var(--iui-density-scale, 1)) 14px;
   display: flex;
@@ -1556,7 +1556,7 @@
   align-items: baseline;
   flex: 1;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 4px 12px;
   min-width: 0;
 }
 
@@ -1596,7 +1596,7 @@
   border-radius: var(--iui-radius-md);
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0 20px;
   font-weight: 600;
   text-decoration: none;
@@ -1644,7 +1644,7 @@
   align-items: flex-start;
   justify-content: flex-start;
   gap: 8px;
-  margin: 18px 0 4px;
+  margin: 20px 0 4px;
 }
 
 .iui-action {
@@ -1652,7 +1652,7 @@
   background: transparent;
   color: var(--iui-text);
   border-radius: var(--iui-radius-md);
-  padding: 10px 16px;
+  padding: 12px 16px;
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
@@ -1673,7 +1673,7 @@
 .iui-tiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .iui-tile {
@@ -1713,7 +1713,7 @@
 .iui-prose code {
   background: var(--iui-chip);
   border-radius: var(--iui-radius-md);
-  padding: 1px 5px;
+  padding: 0px 4px;
   font-size: 0.9em;
 }
 
@@ -1725,8 +1725,8 @@
 .iui-bike-figure {
   border-radius: var(--iui-radius-lg);
   background: var(--iui-chip);
-  padding: 6px 10px;
-  margin-bottom: 14px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
   overflow: hidden;
 }
 
@@ -1875,11 +1875,11 @@ svg.iui-bike .callout text {
 }
 
 .iui-bike-copy {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .iui-bike-copy h4 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 15px;
   line-height: 24px;
   font-weight: 600;
@@ -1895,12 +1895,12 @@ svg.iui-bike .callout text {
 
 .iui-steps-check {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-md);
-  margin-top: 14px;
+  margin-top: 16px;
   cursor: pointer;
 }
 
@@ -1912,7 +1912,7 @@ svg.iui-bike .callout text {
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   cursor: pointer;
   position: relative;
 }
@@ -1940,7 +1940,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-steps-check .iui-detail {
-  margin-top: 1px;
+  margin-top: 0px;
 }
 
 .iui-steps-nav {
@@ -1986,8 +1986,8 @@ svg.iui-bike .callout text {
 }
 
 .iui-day .b .t {
-  font-size: 17px;
-  line-height: 1.375;
+  font-size: 16px;
+  line-height: 20px;
   font-weight: 600;
   margin-block: 4px;
 }
@@ -1995,7 +1995,7 @@ svg.iui-bike .callout text {
 .iui-outfit-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 20px;
 }
 
@@ -2101,7 +2101,7 @@ svg.iui-bike .callout text {
   align-items: flex-start;
   gap: 8px;
   min-height: 36px;
-  padding-block: 5px;
+  padding-block: 4px;
   cursor: pointer;
 }
 
@@ -2113,7 +2113,7 @@ svg.iui-bike .callout text {
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   cursor: pointer;
 }
 
@@ -2218,30 +2218,30 @@ svg.iui-bike .callout text {
 .iui-plan-title {
   font-size: 15px;
   font-weight: 600;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .iui-plan-sub {
   color: var(--iui-muted);
   font-size: 13px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .iui-tile-grid {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .iui-tile2 {
   border-radius: var(--iui-radius-md);
-  padding: 14px 12px;
+  padding: 16px 12px;
   text-align: center;
   min-height: 96px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   color: var(--iui-text);
 }
 
@@ -2249,7 +2249,7 @@ svg.iui-bike .callout text {
   width: 26px;
   height: 26px;
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .iui-tile2 .t {
@@ -2266,13 +2266,13 @@ svg.iui-bike .callout text {
   text-align: center;
   color: var(--iui-muted);
   font-size: 14px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .iui-plan-foot {
   color: var(--iui-muted);
   font-size: 13px;
-  margin-top: 10px;
+  margin-top: 12px;
   line-height: 1.5;
 }
 
@@ -2296,7 +2296,7 @@ svg.iui-bike .callout text {
 .iui-chip {
   background: var(--iui-chip);
   border-radius: 999px;
-  padding: 2px 8px;
+  padding: 4px 8px;
   font-size: 12px;
   line-height: 16px;
   color: var(--iui-text);
@@ -2312,7 +2312,7 @@ svg.iui-bike .callout text {
   display: grid;
   grid-template-rows: repeat(2, 1fr);
   grid-template-columns: 3fr 2fr;
-  gap: 2px;
+  gap: 4px;
   margin-bottom: 20px;
   overflow: hidden;
 }
@@ -2347,7 +2347,7 @@ svg.iui-bike .callout text {
 
 .iui-figure figcaption {
   font-size: 13px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .iui-img-placeholder {
@@ -2381,7 +2381,7 @@ svg.iui-bike .callout text {
   white-space: nowrap;
   font-size: 11px;
   line-height: 1.4;
-  padding: 1px 7px;
+  padding: 0px 8px;
   border-radius: 999px;
   background: var(--iui-bg);
   color: var(--iui-text);
@@ -2392,7 +2392,7 @@ svg.iui-bike .callout text {
 .iui-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2px;
+  gap: 4px;
   border-radius: var(--iui-radius-md);
   overflow: hidden;
   margin-bottom: 16px;
@@ -2440,14 +2440,14 @@ svg.iui-bike .callout text {
 .iui-days[data-variant="square"] .iui-day .b .t {
   font-size: 15px;
   line-height: 1.4;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 .iui-days[data-variant="square"] .iui-day .b .bd {
   font-size: 14px;
   line-height: 1.65;
   color: var(--iui-text);
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 .iui-days[data-variant="square"] .iui-day .b .s {
@@ -2458,13 +2458,13 @@ svg.iui-bike .callout text {
 }
 
 .iui-days .p {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 .iui-panel {
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
-  padding: 16px 18px;
+  padding: 16px 20px;
 }
 
 .iui-panel-footnote {
@@ -2495,7 +2495,7 @@ svg.iui-bike .callout text {
 .iui-matrix-table th,
 .iui-matrix-table td {
   border-bottom: 1px solid var(--iui-border-soft);
-  padding: 10px 8px;
+  padding: 12px 8px;
   text-align: left;
   vertical-align: top;
 }
@@ -2527,7 +2527,7 @@ svg.iui-bike .callout text {
   font-size: 11px;
   font-weight: 400;
   line-height: 1.35;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .iui-matrix-row-label {
@@ -2543,7 +2543,7 @@ svg.iui-bike .callout text {
   display: block;
   font-size: 12px;
   line-height: 1.4;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .iui-matrix-row-note {
@@ -2585,7 +2585,7 @@ svg.iui-bike .callout text {
   display: flex;
   height: 4px;
   justify-content: flex-end;
-  margin-top: 6px;
+  margin-top: 8px;
   overflow: hidden;
   width: 100%;
 }
@@ -2612,7 +2612,7 @@ svg.iui-bike .callout text {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: -2px 0 10px;
+  margin: -4px 0 12px;
 }
 
 .iui-code-path,
@@ -2684,7 +2684,7 @@ svg.iui-bike .callout text {
   font-family: var(--iui-code-font);
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 6px;
+  padding: 0px 8px;
 }
 
 .iui-diff-count.is-add {
@@ -2705,14 +2705,14 @@ svg.iui-bike .callout text {
   font-size: 13px;
   line-height: 1.65;
   overflow-x: auto;
-  padding: 6px 0;
+  padding: 8px 0;
 }
 
 .iui-diff-line {
   display: grid;
   grid-template-columns: 18px 40px 40px minmax(0, 1fr);
   min-width: max-content;
-  padding-right: 14px;
+  padding-right: 16px;
 }
 
 .iui-diff-line[data-kind="add"] {
@@ -2739,13 +2739,13 @@ svg.iui-bike .callout text {
 
 .iui-diff-no {
   color: var(--iui-subtle);
-  padding-right: 10px;
+  padding-right: 12px;
   text-align: right;
   user-select: none;
 }
 
 .iui-diff-text {
-  padding-left: 10px;
+  padding-left: 12px;
   tab-size: 2;
   white-space: pre;
 }
@@ -2757,7 +2757,7 @@ svg.iui-bike .callout text {
   color: var(--iui-muted);
   font-size: 12px;
   margin: 4px 0;
-  padding: 2px 12px;
+  padding: 4px 12px;
   white-space: pre;
 }
 
@@ -2765,21 +2765,21 @@ svg.iui-bike .callout text {
   color: var(--iui-muted);
   font-family: var(--iui-code-font, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-size: 12px;
-  margin: -2px 0 8px;
+  margin: -4px 0 8px;
   overflow-wrap: anywhere;
 }
 
 .iui-filetree-list {
   border: 1px solid var(--iui-border-soft);
   border-radius: var(--iui-radius-md);
-  padding: 6px;
+  padding: 8px;
 }
 
 .iui-filetree-row {
   align-items: center;
   border-radius: var(--iui-radius-sm);
   display: flex;
-  gap: 7px;
+  gap: 8px;
   min-height: 28px;
   padding-bottom: 4px;
   padding-right: 8px;
@@ -2814,7 +2814,7 @@ svg.iui-bike .callout text {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  padding: 1px 5px;
+  padding: 0px 4px;
   text-transform: uppercase;
 }
 
@@ -2839,7 +2839,7 @@ svg.iui-bike .callout text {
   font-size: 12px;
   margin-left: auto;
   overflow: hidden;
-  padding-left: 10px;
+  padding-left: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2851,7 +2851,7 @@ svg.iui-bike .callout text {
   font-size: 20px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  padding: 14px 16px;
+  padding: 16px 16px;
   text-align: center;
 }
 
@@ -2869,13 +2869,13 @@ svg.iui-bike .callout text {
   gap: 8px;
   justify-content: flex-start;
   min-width: 0;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
 }
 
 .iui-formula-var dt {
   align-items: baseline;
   display: flex;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -2906,8 +2906,8 @@ svg.iui-bike .callout text {
 .iui-formula-result {
   align-items: baseline;
   display: flex;
-  gap: 7px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .iui-formula-result-value {
@@ -2926,17 +2926,17 @@ svg.iui-bike .callout text {
 
 .iui-formula-steps {
   border-top: 1px solid var(--iui-border-soft);
-  margin: 14px 0 0;
-  padding: 10px 0 0;
+  margin: 16px 0 0;
+  padding: 12px 0 0;
 }
 
 .iui-formula-steps li {
   align-items: baseline;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px 8px;
+  gap: 4px 8px;
   list-style-position: inside;
-  padding: 3px 0;
+  padding: 4px 0;
 }
 
 .iui-formula-step-label {
@@ -2961,12 +2961,12 @@ svg.iui-bike .callout text {
 .iui-flashcard-hint {
   color: var(--iui-muted);
   font-size: 12px;
-  margin: -4px 0 10px;
+  margin: -4px 0 12px;
 }
 
 .iui-flashcard-grid {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   grid-template-columns: repeat(var(--iui-flashcard-cols, 2), minmax(0, 1fr));
 }
 
@@ -2978,7 +2978,7 @@ svg.iui-bike .callout text {
   cursor: pointer;
   font: inherit;
   min-height: 142px;
-  padding: 14px;
+  padding: 16px;
   text-align: left;
 }
 
@@ -2999,7 +2999,7 @@ svg.iui-bike .callout text {
 .iui-flashcard-face {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   grid-area: 1 / 1;
   opacity: 1;
   transition: opacity 160ms ease;
@@ -3057,7 +3057,7 @@ svg.iui-bike .callout text {
 
 @media (max-width: 520px) {
   .iui-panel {
-    padding: 14px;
+    padding: 16px;
   }
 
   .iui-matrix-table {
@@ -3082,7 +3082,7 @@ svg.iui-bike .callout text {
   }
 
   .iui-formula-expression {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 
@@ -3090,7 +3090,7 @@ svg.iui-bike .callout text {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 18px 0 4px;
+  margin: 20px 0 4px;
 }
 
 .iui-answer-action {
@@ -3098,7 +3098,7 @@ svg.iui-bike .callout text {
   background: var(--iui-text);
   color: var(--iui-on-solid);
   border-radius: var(--iui-radius-md);
-  padding: 10px 16px;
+  padding: 12px 16px;
   font-size: 14px;
   font-family: inherit;
   cursor: pointer;
@@ -3198,7 +3198,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-pass-cities {
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--iui-muted);
   font-size: 13px;
 }
@@ -3207,7 +3207,7 @@ svg.iui-bike .callout text {
   flex: 0 0 auto;
   border: 1px solid var(--iui-border);
   border-radius: 999px;
-  padding: 5px 10px;
+  padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -3234,7 +3234,7 @@ svg.iui-bike .callout text {
 .iui-pass-meta {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin-top: 20px;
   padding: 12px;
   border: 1px solid var(--iui-border);
@@ -3245,7 +3245,7 @@ svg.iui-bike .callout text {
 .iui-pass-meta-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -3266,7 +3266,7 @@ svg.iui-bike .callout text {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
-  margin: 18px 0 0;
+  margin: 20px 0 0;
 }
 
 .iui-pass-field {
@@ -3274,17 +3274,17 @@ svg.iui-bike .callout text {
 }
 
 .iui-pass-field dd {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .iui-conclusion-freshness {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   border-left: 3px solid var(--iui-warning);
   border-radius: 0 var(--iui-radius-lg) var(--iui-radius-lg) 0;
-  padding: 8px 10px;
+  padding: 8px 12px;
   color: var(--iui-text);
   background: color-mix(in srgb, var(--iui-warning) 9%, transparent);
   font-size: 13px;
@@ -3304,10 +3304,10 @@ svg.iui-bike .callout text {
 
 .iui-pass-notice {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   border: 1px dashed color-mix(in srgb, var(--iui-warning) 45%, var(--iui-border));
   border-radius: var(--iui-radius-md);
-  padding: 10px 12px;
+  padding: 12px 12px;
   color: var(--iui-text);
   background: color-mix(in srgb, var(--iui-warning) 8%, transparent);
   font-size: 13px;
@@ -3322,14 +3322,14 @@ svg.iui-bike .callout text {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .iui-pass-button {
   min-height: 40px;
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-md);
-  padding: 9px 16px;
+  padding: 8px 16px;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -3361,7 +3361,7 @@ svg.iui-bike .callout text {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 16px;
   color: var(--iui-muted);
   font-size: 11px;
 }
@@ -3383,7 +3383,7 @@ svg.iui-bike .callout text {
 .iui-pass-dialog-body {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 20px;
 }
 
@@ -3429,7 +3429,7 @@ svg.iui-bike .callout text {
   align-items: center;
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-md);
-  padding: 10px 12px;
+  padding: 12px 12px;
   background: var(--iui-bg);
 }
 
@@ -3442,7 +3442,7 @@ svg.iui-bike .callout text {
 .iui-day-plan-task__meta {
   flex: 1;
   display: flex;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
   color: var(--iui-muted);
   font-size: 12px;
@@ -3488,7 +3488,7 @@ svg.iui-bike .callout text {
   gap: 8px;
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-md);
-  padding: 10px 12px;
+  padding: 12px 12px;
 }
 
 .iui-day-plan-reminder__title {
