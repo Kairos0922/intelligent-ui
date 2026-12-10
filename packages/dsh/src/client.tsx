@@ -138,6 +138,7 @@ const DSH_TOKENS: Record<string, string> = {
   "--iui-font-size": "14px",
   "--iui-line-height": "1.5",
   "--iui-accent": "var(--dsw-alias-brand-primary-new-colorprimary-new-color)",
+  "--iui-page-padding-inline": "18px",
   "--iui-radius-lg": "12px",
   "--iui-radius-md": "8px",
   "--iui-radius-sm": "6px",

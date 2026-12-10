@@ -96,6 +96,20 @@
   border-radius: 0;
 }
 
+.iui-theme[data-embedded="true"] .iui-figure {
+  margin-inline: calc(-1 * var(--iui-page-padding-inline));
+  border-radius: var(--iui-radius-lg);
+  overflow: hidden;
+}
+
+.iui-theme[data-embedded="true"] .iui-figure img {
+  border-radius: 0;
+}
+
+.iui-theme[data-embedded="true"] .iui-figure figcaption {
+  padding-inline: var(--iui-page-padding-inline);
+}
+
 .iui-theme[data-embedded="true"] :is(.iui-code-scroll, .iui-diff-body) {
   border: 0;
   border-radius: 0;
@@ -878,8 +892,8 @@
 }
 
 .iui-timeline-media {
-  width: 76px;
-  height: 57px;
+  width: 64px;
+  height: 48px;
   border-radius: var(--iui-radius-md);
   object-fit: cover;
   flex: none;
