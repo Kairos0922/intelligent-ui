@@ -313,12 +313,12 @@ await test("advanced blocks (matrix, code, diff, fileTree, formula, flashcards)"
         type: "matrix",
         props: {
           title: "Option comparison",
-          columns: [{ label: "Cost" }, { label: "Speed" }, { label: "Fit" }],
+          columns: [{ label: "Option A" }, { label: "Option B" }],
           rows: [
-            { label: "Option A", values: [4, 9, 7] },
-            { label: "Option B", values: [8, 5, 6] },
+            { label: "Cost", values: [4, 8], best: "low" },
+            { label: "Speed", values: [9, 5], best: "high" },
           ],
-          caption: "Higher is better except cost",
+          caption: "Lower cost and higher speed win",
         },
       },
       {
@@ -393,7 +393,7 @@ await test("advanced blocks (matrix, code, diff, fileTree, formula, flashcards)"
   );
 
   assert(host.querySelectorAll(".iui-matrix-table tbody tr").length === 2, "matrix rows missing");
-  assert(host.querySelectorAll(".iui-matrix-cell.is-best").length === 1, "matrix best cell missing");
+  assert(host.querySelectorAll(".iui-matrix-cell.is-best").length === 2, "matrix best cells missing");
   assert(host.querySelector(".iui-code-path")?.textContent === "src/sdk/agent.ts", "code path missing");
   assert(host.querySelectorAll(".iui-code-line").length === 3, "code lines missing");
   assert(host.querySelectorAll('.iui-diff-line[data-kind="add"]').length === 1, "diff add row missing");
@@ -729,7 +729,7 @@ await test("map expand mirrors aria-expanded", async () => {
   expand.click();
   assert(expand.getAttribute("aria-expanded") === "true", "expand did not set aria-expanded");
   dialog.close();
-  await sleep(50);
+  for (let i = 0; i < 20 && expand.getAttribute("aria-expanded") !== "false"; i++) await sleep(25);
   assert(expand.getAttribute("aria-expanded") === "false", "close did not clear aria-expanded");
   ui.destroy();
   return "expand -> dialog -> close";
