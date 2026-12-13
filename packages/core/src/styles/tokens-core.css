@@ -65,8 +65,8 @@
   --iui-space-12: 48px;
   --iui-density-scale: 1;
   --iui-focus: var(--iui-accent-600);
-  --iui-success: #2e7d46;
-  --iui-warning: #9a6206;
+  --iui-success: #276c3b;
+  --iui-warning: #8a5600;
   --iui-danger: #b42318;
   --iui-series-1: #3d7bd6;
   --iui-series-2: #177e70;
@@ -76,7 +76,7 @@
   --iui-progress: var(--iui-accent-600);
   --iui-progress-track: var(--iui-neutral-100);
   --iui-chip: var(--iui-neutral-100);
-  --iui-completed: var(--iui-neutral-500);
+  --iui-completed: var(--iui-neutral-600);
   --iui-overlay: rgb(23 24 27 / 0.7);
   /* Component tokens */
   --iui-option-selected-bg: var(--iui-accent-50);
@@ -85,10 +85,10 @@
   --iui-button-primary-text: #ffffff;
   /* GDS v1 semantic roles */
   --iui-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --iui-text-disabled: var(--iui-neutral-400);
+  --iui-text-disabled: var(--iui-neutral-600);
   --iui-text-inverse: #ffffff;
   --iui-link: var(--iui-accent-600);
-  --iui-placeholder: var(--iui-neutral-500);
+  --iui-placeholder: var(--iui-neutral-700);
   --iui-surface-page: #ffffff;
   --iui-surface-subtle: var(--iui-neutral-100);
   --iui-surface-selected: var(--iui-neutral-100);
@@ -124,6 +124,8 @@
   --iui-timeline-column-width: 96px;
   --iui-button-height: 44px;
   --iui-radius-2xl: 20px;
+  --iui-ink-on-light-surface: var(--iui-neutral-900);
+  --iui-ink-on-dark-surface: var(--iui-neutral-50);
 }
 :root.dark,
 .iui-theme[data-theme="dark"] {
@@ -169,7 +171,7 @@
   --iui-button-primary-bg: var(--iui-neutral-50);
   --iui-button-primary-text: var(--iui-neutral-950);
   /* GDS v1 semantic roles (dark) */
-  --iui-text-disabled: var(--iui-neutral-600);
+  --iui-text-disabled: var(--iui-neutral-400);
   --iui-text-inverse: var(--iui-neutral-950);
   --iui-link: var(--iui-accent-300);
   --iui-placeholder: var(--iui-neutral-400);

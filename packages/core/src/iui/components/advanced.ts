@@ -76,6 +76,7 @@ type MatrixRow = {
   sub?: string;
   values: (string | number)[];
   note?: string;
+  best?: "high" | "low" | "none";
 };
 
 defineBlock(
@@ -107,6 +108,7 @@ defineBlock(
           sub: text(row?.sub, 160) || undefined,
           values: Array.isArray(row?.values) ? row.values.slice(0, columns.length) : [],
           note: text(row?.note, 200) || undefined,
+          best: row?.best === "high" || row?.best === "low" || row?.best === "none" ? row.best : undefined,
         }))
       : [];
 
@@ -120,25 +122,38 @@ defineBlock(
       return;
     }
 
-    const numeric = rows.flatMap((row) =>
-      row.values.map((value) => num(value)).filter((value): value is number => value !== null),
-    );
-    const scaleMax = (() => {
-      const explicit = num(props.max);
-      if (explicit !== null && explicit > 0) return explicit;
+    // Bars compare options within one criterion, so each row scales to its
+    // own maximum. A table-wide scale flattens cheap rows next to expensive
+    // ones (a 4.8 rating next to a 200 price becomes a two-pixel stub).
+    const explicitMax = num(props.max);
+    const rowScale = (row: MatrixRow) => {
+      if (explicitMax !== null && explicitMax > 0) return explicitMax;
       if (props.format === "percent") return 100;
-      return Math.max(1, ...numeric.map((value) => Math.abs(value)));
-    })();
+      const numbers = row.values
+        .map((value) => num(value))
+        .filter((value): value is number => value !== null);
+      return Math.max(1, ...numbers.map((value) => Math.abs(value)));
+    };
 
+    // Best is a per-row question: the highlighted cell is the best option
+    // for one criterion, so each row can point its own direction (price
+    // lower, rating higher). A global direction only supplies the default.
+    const defaultDirection = props.best ?? "none";
+    const rowDirections = rows.map((row) => row.best ?? defaultDirection);
     const bestCells = new Set<string>();
-    if (props.best !== "none" && numeric.length) {
-      const extreme = props.best === "low" ? Math.min(...numeric) : Math.max(...numeric);
-      rows.forEach((row, rowIndex) => {
-        row.values.forEach((value, columnIndex) => {
-          if (num(value) === extreme) bestCells.add(`${rowIndex}:${columnIndex}`);
-        });
+    rows.forEach((row, rowIndex) => {
+      const direction = rowDirections[rowIndex];
+      if (direction === "none") return;
+      const rowNumbers = row.values
+        .map((value) => num(value))
+        .filter((value): value is number => value !== null);
+      if (!rowNumbers.length) return;
+      const extreme = direction === "low" ? Math.min(...rowNumbers) : Math.max(...rowNumbers);
+      row.values.forEach((value, columnIndex) => {
+        if (num(value) === extreme) bestCells.add(`${rowIndex}:${columnIndex}`);
       });
-    }
+    });
+    const directionLabels = new Set(rowDirections.filter((direction) => direction !== "none"));
 
     const scroll = h("div", { class: "iui-matrix-scroll" });
     const table = h("table", {
@@ -176,7 +191,7 @@ defineBlock(
         } else {
           const track = h("span", { class: "iui-matrix-track", "aria-hidden": "true" });
           const fill = h("span", { class: "iui-matrix-fill" });
-          const width = Math.max(0, Math.min(100, (Math.abs(numericValue) / scaleMax) * 100));
+          const width = Math.max(0, Math.min(100, (Math.abs(numericValue) / rowScale(row)) * 100));
           fill.style.width = `${width}%`;
           track.append(fill);
           cell.append(
@@ -198,13 +213,15 @@ defineBlock(
     section.append(scroll);
     const note =
       footnote(props.caption) ||
-      (numeric.length && props.best !== "none"
+      (bestCells.size
         ? h("p", {
             class: "iui-panel-footnote",
             text:
-              props.best === "low"
-                ? "Lower is better · highlighted cell is best"
-                : "Higher is better · highlighted cell is best",
+              directionLabels.size > 1
+                ? ctx.t?.("bestPerRow") ?? "Highlighted cell is the best value in each row"
+                : directionLabels.has("low")
+                  ? ctx.t?.("bestLower") ?? "Lower is better · highlighted cell is best in each row"
+                  : ctx.t?.("bestHigher") ?? "Higher is better · highlighted cell is best in each row",
           })
         : null);
     if (note) section.append(note);

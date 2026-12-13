@@ -614,6 +614,37 @@ defineBlock(
   },
 );
 
+// Tiles take an arbitrary host/model background, so the ink cannot come
+// from the active theme. Pick whichever fixed ink contrasts more with the
+// actual color, measured through the browser's own color parser.
+function inkForSurface(background: string): string {
+  try {
+    const probe = document.createElement("span");
+    probe.style.color = background;
+    probe.style.display = "none";
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    const match = /^rgba?\(([^)]+)\)$/.exec(resolved);
+    if (!match) return "var(--iui-ink-on-light-surface)";
+    const channels = (match[1] ?? "").split(/[\s,/]+/).filter(Boolean).map(Number);
+    const [r = 0, g = 0, b = 0] = channels;
+    const channel = (value: number) => {
+      const x = value / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    };
+    const surface = 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    const darkInk = 0.0116; // #17181b
+    const lightInk = 0.949; // #f8f9fa
+    const contrastWith = (ink: number) => (Math.max(surface, ink) + 0.05) / (Math.min(surface, ink) + 0.05);
+    return contrastWith(darkInk) >= contrastWith(lightInk)
+      ? "var(--iui-ink-on-light-surface)"
+      : "var(--iui-ink-on-dark-surface)";
+  } catch {
+    return "var(--iui-ink-on-light-surface)";
+  }
+}
+
 defineBlock(
   "tiles",
   (
@@ -634,7 +665,9 @@ defineBlock(
     grid.style.gridTemplateColumns = `repeat(${props.cols ?? 2}, minmax(0,1fr))`;
     for (const t of props.tiles) {
       const tile = h("div", { class: "iui-tile2" });
-      tile.style.background = safeColor(t.bg);
+      const background = safeColor(t.bg);
+      tile.style.background = background;
+      tile.style.color = inkForSurface(background);
       if (t.icon) tile.append(h("div", { class: "ic", html: sanitizeSvgIcon(t.icon) }));
       tile.append(h("div", { class: "t", text: t.label }));
       if (t.sub) tile.append(h("div", { class: "s", text: t.sub }));

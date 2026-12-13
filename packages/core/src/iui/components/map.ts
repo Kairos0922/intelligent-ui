@@ -95,7 +95,7 @@ defineBlock(
   ) => {
     const card = h("div", { class: "iui-map-card", "data-theme": "light" });
     const map = h("div", {
-      class: "iui-map",
+      class: ctx.isDark() ? "iui-map dark" : "iui-map",
       role: "group",
       "aria-label": props.label ?? ctx.t?.("interactiveMap") ?? "Interactive map",
       "data-expanded": "false",
@@ -262,7 +262,9 @@ defineBlock(
     });
 
     const dialog = h("dialog", { class: "iui-map-dialog" }) as HTMLDialogElement;
-    const dialogMap = h("div", { class: "iui-map iui-map-expanded" });
+    const dialogMap = h("div", {
+      class: ctx.isDark() ? "iui-map iui-map-expanded dark" : "iui-map iui-map-expanded",
+    });
     dialogMap.append(terrain(), dash.cloneNode(true), markerWrap.cloneNode(true));
     const dlgClose = h("button", { class: "iui-map-expand", type: "button", text: `${ctx.t?.("close") ?? "Close"} ✕` });
     dlgClose.addEventListener("click", () => dialog.close());

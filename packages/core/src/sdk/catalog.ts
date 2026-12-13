@@ -760,7 +760,7 @@ export const BLOCK_CATALOG: BlockSpec[] = [
   {
     type: "matrix",
     title: "Comparison matrix",
-    description: "Rows × columns comparison matrix with numeric score bars, optional best-value highlighting and text cells. Use for product/job/option trade-offs.",
+    description: "Rows × columns comparison matrix with numeric score bars, optional best-value highlighting and text cells. Use for product/job/option trade-offs. Best value is marked per row so price (lower) and rating (higher) can coexist.",
     kind: "content",
     props: {
       type: "object",
@@ -780,12 +780,15 @@ export const BLOCK_CATALOG: BlockSpec[] = [
               sub: s("Optional row note"),
               values: arr(s("Cell value; numbers become bars, strings stay text"), "One value per column"),
               note: s("Optional footnote for this row"),
+              best: s("Best direction for this row when it differs from the table default", {
+                enum: ["high", "low", "none"],
+              }),
             },
             ["label", "values"],
           ),
           "2–8 rows",
         ),
-        best: s("Highlight the highest or lowest numeric cell", {
+        best: s("Default best direction for numeric rows; each row can override it. Use low for cost rows and high for score rows. Omit or none to disable highlighting", {
           enum: ["high", "low", "none"],
         }),
         max: n("Score-scale upper bound for bars; defaults to the largest value"),

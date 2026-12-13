@@ -39,3 +39,32 @@ Reproduce: node scripts/audit-visual.mjs prints the current
 numbers as JSON. For the before column, extract the two CSS
 files from revision 85b6ab7 into a directory and pass it as the
 script argument.
+
+## Rendered audit (P9-57)
+
+The stylesheet audit cannot see what the browser paints, so a second
+gate renders every catalog block in light and dark and measures the
+DOM. Spec: `tests/rendered-audit.spec.ts`. It composites the real
+foreground over the effective background (including translucent
+layers and opacity), applies the WCAG AA threshold for the text size,
+checks interactive hit areas against a 40px floor, and checks block
+overflow. Results land in `test-results/rendered-audit.json`.
+
+| Metric | Before P9-57 | After P9-57 |
+| --- | ---: | ---: |
+| Block/theme pairs audited | 66 | 66 |
+| Visible text runs measured | 479 | 479 |
+| Contrast failures (WCAG AA) | 19 | 0 |
+| Hit areas below 40px | 24 | 0 |
+| Interactive pairs, minimum target | 20px | 40px |
+| Horizontal overflow | 0 | 0 |
+
+Two defects were invisible to the count but visible in the recorded
+screenshots: the steps bicycle rendered no strokes because its color
+variable was scoped to the standalone bike block, and light-theme map
+pins rendered transparent because their colors were only defined in
+the dark block. Both are fixed and covered by the regenerated
+baselines.
+
+Reproduce: `npm run audit:rendered` (starts the dev server through the
+Playwright config).

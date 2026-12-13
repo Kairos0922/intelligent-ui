@@ -401,7 +401,7 @@ The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `intera
 | `map` | interactive | Route map | Schematic interactive map with numbered stops, a group filter, a details panel and optional destination cards. |
 | `bike` | domain | Annotated figure + system tabs | Exploded technical illustration with system tabs (frame, wheels, drivetrain…) and a copy panel per system. |
 | `steps` | interactive | Step-by-step walkthrough | Illustrated multi-step guide with progress dots, assembled/exploded toggle and a per-step check-off. |
-| `matrix` | content | Comparison matrix | Rows × columns comparison matrix with numeric score bars, optional best-value highlighting and text cells. Use for product/job/option trade-offs. |
+| `matrix` | content | Comparison matrix | Rows × columns comparison matrix with numeric score bars, optional best-value highlighting and text cells. Use for product/job/option trade-offs. Best value is marked per row so price (lower) and rating (higher) can coexist. |
 | `code` | content | Code block | A file path, language badge and line-numbered code snippet. Use for implementation snippets, config and API examples. |
 | `diff` | content | Code diff | Unified diff with added/deleted/context lines, optional old/new line numbers and hunk headers. Use for reviews and proposed patches. |
 | `fileTree` | content | File tree | Repository file tree with directories, files, change status and notes. Use for codebase orientation, review scope and patch plans. |

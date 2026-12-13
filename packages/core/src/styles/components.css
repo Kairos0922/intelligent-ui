@@ -181,14 +181,18 @@
   overflow-wrap: anywhere;
   background: var(--iui-chip);
   max-width: 100%;
-  min-height: 22px;
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
   color: var(--iui-text);
   letter-spacing: -0.08px;
   cursor: pointer;
   border: 0;
   border-radius: var(--iui-radius-md);
   flex: none;
-  padding: 4px 12px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
   font-family: inherit;
   font-size: 13px;
   line-height: 18px;
@@ -214,6 +218,7 @@
 .iui-pill {
   border: 1px solid var(--iui-border-strong);
   border-radius: 999px;
+  min-height: 40px;
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -245,7 +250,10 @@
   border: none;
   background: transparent;
   border-radius: 999px;
-  padding: 8px 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
   font-size: 13px;
   line-height: 1.4;
   font-family: inherit;
@@ -1102,6 +1110,12 @@
 
   --iui-map-control: rgba(255, 255, 255, 0.95);
   --iui-map-control-border: rgba(0, 0, 0, 0.05);
+  --iui-map-ink: var(--iui-neutral-900);
+  --iui-map-pin: var(--iui-neutral-900);
+  --iui-map-pin-selected: var(--iui-neutral-0);
+  --iui-map-pin-border: rgb(23 24 27 / 0.08);
+  --iui-map-label: var(--iui-neutral-900);
+  --iui-map-halo: var(--iui-neutral-0);
   background: var(--iui-map-bg, var(--iui-border-soft));
   height: 400px;
   position: relative;
@@ -1110,6 +1124,7 @@
 
 .iui-map.dark {
   --iui-map-bg: #212121;
+  --iui-map-ink: var(--iui-neutral-50);
   --iui-map-control: #212121f2;
   --iui-map-control-border: #ffffff26;
   --iui-map-pin: #000;
@@ -1138,8 +1153,8 @@
 .iui-map-controls button {
   border: 1px solid var(--iui-map-control-border);
   background: var(--iui-map-control);
-  height: 36px;
-  color: var(--iui-text);
+  height: 40px;
+  color: var(--iui-map-ink);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: pointer;
@@ -1172,7 +1187,7 @@
 .iui-map-reset {
   flex-shrink: 0;
   place-items: center;
-  width: 36px;
+  width: 40px;
   padding: 0;
   display: grid;
 }
@@ -1182,8 +1197,8 @@
   justify-content: center;
   align-items: center;
   gap: 4px;
-  min-width: 85px;
-  height: 28px;
+  min-width: 88px;
+  height: 40px;
   padding: 0 12px;
   display: flex;
   position: absolute;
@@ -1191,7 +1206,7 @@
   right: 16px;
   border: 1px solid var(--iui-map-control-border);
   background: var(--iui-map-control);
-  color: var(--iui-text);
+  color: var(--iui-map-ink);
   border-radius: 999px;
   font-size: 12px;
   backdrop-filter: blur(12px);
@@ -1203,8 +1218,8 @@
 .iui-map-marker {
   border: 1px solid var(--iui-map-pin-border);
   background: var(--iui-map-pin);
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   color: var(--iui-map-pin-selected);
   cursor: pointer;
   border-radius: 50%;
@@ -1226,7 +1241,7 @@
 .iui-map-marker:hover,
 .iui-map-marker:focus-visible {
   z-index: 4;
-  border: 2px solid var(--iui-map-pin-selected);
+  border: 2px solid var(--iui-focus);
 }
 
 .iui-map-label {
@@ -1278,7 +1293,11 @@
 
 .iui-map-details button {
   cursor: pointer;
-  padding: 0 4px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   font-size: 20px;
   background: transparent;
   border: none;
@@ -1413,6 +1432,7 @@
   color: inherit;
   border-radius: var(--iui-radius-md);
   padding: 8px 20px;
+  min-height: var(--iui-button-height, 40px);
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
@@ -1717,7 +1737,8 @@
   font-size: 0.9em;
 }
 
-.iui-bike-block {
+.iui-bike-block,
+.iui-steps-diagram {
   --bike-idle: #c9c9c9;
   --bike-ink: #6b6b6b;
 }
@@ -2169,7 +2190,7 @@ svg.iui-bike .callout text {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 40px;
 }
 
 .iui-map-dialog {
@@ -2259,7 +2280,6 @@ svg.iui-bike .callout text {
 
 .iui-tile2 .s {
   font-size: 12px;
-  opacity: 0.78;
 }
 
 .iui-plan-arrow {
@@ -2274,10 +2294,6 @@ svg.iui-bike .callout text {
   font-size: 13px;
   margin-top: 12px;
   line-height: 1.5;
-}
-
-.dark .iui-tile2 {
-  color: var(--iui-on-media);
 }
 
 .iui-chips {
@@ -2353,7 +2369,7 @@ svg.iui-bike .callout text {
 .iui-img-placeholder {
   background: var(--iui-surface-subtle);
   border-radius: var(--iui-radius-md);
-  color: var(--iui-muted);
+  color: var(--iui-placeholder);
   display: grid;
   font-size: 12px;
   min-height: 120px;
@@ -2617,7 +2633,7 @@ svg.iui-bike .callout text {
 
 .iui-code-path,
 .iui-diff-path {
-  color: var(--iui-muted);
+  color: var(--iui-placeholder);
   font-family: var(--iui-code-font);
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -3155,6 +3171,7 @@ svg.iui-bike .callout text {
 
 .iui-pass {
   --iui-pass-accent: #1f6feb;
+  --iui-pass-on-accent: var(--iui-neutral-0);
   position: relative;
   overflow: hidden;
   border: 1px solid var(--iui-border);
@@ -3343,7 +3360,7 @@ svg.iui-bike .callout text {
 .iui-pass-button--primary {
   border-color: var(--iui-pass-accent);
   background: var(--iui-pass-accent);
-  color: var(--iui-on-solid);
+  color: var(--iui-pass-on-accent);
 }
 
 .iui-pass-button--secondary {

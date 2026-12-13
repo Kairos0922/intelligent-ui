@@ -124,6 +124,9 @@ type MessageKey =
   | "noMatrixData"
   | "comparisonMatrix"
   | "bestValue"
+  | "bestHigher"
+  | "bestLower"
+  | "bestPerRow"
   | "fewerPeople"
   | "morePeople"
   | "formSelected"
@@ -218,6 +221,9 @@ const EN: Record<MessageKey, string> = {
   noMatrixData: "No matrix data",
   comparisonMatrix: "Comparison matrix",
   bestValue: "Best value",
+  bestHigher: "Higher is better · highlighted cell is best in each row",
+  bestLower: "Lower is better · highlighted cell is best in each row",
+  bestPerRow: "Highlighted cell is the best value in each row",
   fewerPeople: "Fewer people",
   morePeople: "More people",
   formSelected: "Selected",
@@ -313,6 +319,9 @@ const ZH: Partial<Record<MessageKey, string>> = {
   noMatrixData: "暂无对比数据",
   comparisonMatrix: "对比矩阵",
   bestValue: "最佳值",
+  bestHigher: "数值越高越好 · 每行高亮为最佳值",
+  bestLower: "数值越低越好 · 每行高亮为最佳值",
+  bestPerRow: "每行高亮为最佳值",
   fewerPeople: "减少人数",
   morePeople: "增加人数",
   formSelected: "已选",
