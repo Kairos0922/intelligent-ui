@@ -53,7 +53,7 @@ overflow. Results land in `test-results/rendered-audit.json`.
 | Metric | Before P9-57 | After P9-57 |
 | --- | ---: | ---: |
 | Block/theme pairs audited | 66 | 66 |
-| Visible text runs measured | 479 | 479 |
+| Visible text runs measured | 485 | 485 |
 | Contrast failures (WCAG AA) | 19 | 0 |
 | Hit areas below 40px | 24 | 0 |
 | Interactive pairs, minimum target | 20px | 40px |
