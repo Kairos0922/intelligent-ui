@@ -365,10 +365,10 @@ export class Compiler {
         if (this.ctx.animate !== false && density === "rich") {
           mounted.el.animate?.(
             [
-              { opacity: 0, transform: "translateY(6px)" },
+              { opacity: 0, transform: "translateY(4px)" },
               { opacity: 1, transform: "none" },
             ],
-            { duration: 260, easing: "cubic-bezier(.2,.7,.3,1)" },
+            { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" },
           );
         }
         break;

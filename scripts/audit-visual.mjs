@@ -110,6 +110,28 @@ const contrastFails = contrastChecks.filter((c) => !c.pass).length;
 // Composite defect index: every off-grid spacing token, raw hex,
 // distinct size beyond 8-step ramp, distinct radius beyond 4,
 // distinct font stack beyond 1, gradient, raw shadow, contrast fail x10.
+// Interaction and signal coverage. These are reported separately from the
+// defect index because motion is a quality signal, not a zero-sum count.
+const motion = {
+  transitions: count(/transition:/g, css),
+  activeStates: count(/:active/g, css),
+  focusVisibleStates: count(/:focus-visible/g, css),
+  reducedMotionGuard: /@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css),
+  durations: [...tokens.matchAll(/--iui-duration-(instant|fast|normal|slow):\s*([^;]+);/g)].map((m) => ({
+    step: m[1],
+    value: m[2].trim(),
+  })),
+  easings: [...tokens.matchAll(/--iui-easing-([\w-]+):\s*([^;]+);/g)].map((m) => ({
+    name: m[1],
+    value: m[2].trim(),
+  })),
+};
+const signal = {
+  primaryActionUsesAccent: /--iui-button-primary-bg:\s*var\(--iui-accent\)/.test(lightBlock),
+  pillRadiusToken: /--iui-radius-pill:\s*999px/.test(lightBlock),
+  accentReferences: count(/var\(--iui-accent\)/g, css),
+};
+
 const defectIndex =
   offGrid +
   rawHex +
@@ -136,6 +158,8 @@ const report = {
   rawShadows,
   contrastFails,
   contrastChecks,
+  motion,
+  signal,
   defectIndex,
 };
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

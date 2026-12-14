@@ -1,25 +1,25 @@
 :root {
-  /* Foundation primitives: cool neutral scale and accent scale. */
+  /* Foundation primitives: warm paper neutral scale and cobalt signal scale. */
   --iui-neutral-0: #ffffff;
-  --iui-neutral-50: #f8f9fa;
-  --iui-neutral-100: #f1f2f4;
-  --iui-neutral-200: #e4e6ea;
-  --iui-neutral-300: #c9cdd4;
-  --iui-neutral-400: #a6abb5;
-  --iui-neutral-500: #868c97;
-  --iui-neutral-600: #6b707a;
-  --iui-neutral-700: #55595f;
-  --iui-neutral-800: #2e2f33;
-  --iui-neutral-900: #232428;
-  --iui-neutral-950: #17181b;
-  --iui-accent-50: #eef4fc;
-  --iui-accent-100: #dce9f8;
-  --iui-accent-200: #b9d2f0;
-  --iui-accent-400: #6b9ae0;
-  --iui-accent-300: #8fb4e3;
-  --iui-accent-500: #3d7bd6;
-  --iui-accent-600: #2f66b8;
-  --iui-accent-700: #25528f;
+  --iui-neutral-50: #f7f4ed;
+  --iui-neutral-100: #f0ece2;
+  --iui-neutral-200: #e4ded1;
+  --iui-neutral-300: #d0c8b8;
+  --iui-neutral-400: #aaa091;
+  --iui-neutral-500: #82796b;
+  --iui-neutral-600: #625b50;
+  --iui-neutral-700: #4b463e;
+  --iui-neutral-800: #2c2924;
+  --iui-neutral-900: #1b1916;
+  --iui-neutral-950: #11100e;
+  --iui-accent-50: #eef3ff;
+  --iui-accent-100: #dce7ff;
+  --iui-accent-200: #bcd3ff;
+  --iui-accent-400: #6b93ff;
+  --iui-accent-300: #94b4ff;
+  --iui-accent-500: #3d6ff5;
+  --iui-accent-600: #1d4ed8;
+  --iui-accent-700: #173ea8;
   /* Semantic layer (light). Components consume only these and below. */
   --iui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --iui-font-size: 16px;
@@ -34,26 +34,28 @@
   --iui-border-strong: var(--iui-neutral-300);
   --iui-control-border: var(--iui-neutral-300);
   --iui-check-border: var(--iui-neutral-300);
-  --iui-control-bg: #ffffff;
-  --iui-surface: #ffffff;
+  --iui-control-bg: #fffdf8;
+  --iui-surface: #fffdf8;
   --iui-elevated: #ffffff;
   --iui-hover: var(--iui-neutral-100);
-  --iui-solid: var(--iui-neutral-900);
-  --iui-on-solid: #ffffff;
+  --iui-solid: var(--iui-accent);
+  --iui-on-solid: var(--iui-on-accent);
   --iui-on-media: #ffffff;
   --iui-accent: var(--iui-accent-600);
+  --iui-on-accent: #ffffff;
   --iui-accent-soft: var(--iui-accent-50);
   --iui-prompt: var(--iui-neutral-100);
   --iui-prompt-after: var(--iui-accent-50);
   --iui-switcher: var(--iui-neutral-100);
-  --iui-switcher-shadow: 0 1px 2px rgb(23 24 27 / 0.06);
-  --iui-shadow-1: 0 1px 2px rgb(23 24 27 / 0.06);
-  --iui-shadow-2: 0 12px 32px rgb(23 24 27 / 0.1);
+  --iui-switcher-shadow: 0 1px 2px rgb(27 25 22 / 0.06);
+  --iui-shadow-1: 0 1px 2px rgb(27 25 22 / 0.06);
+  --iui-shadow-2: 0 12px 32px rgb(27 25 22 / 0.1);
   --iui-radius-xs: 4px;
   --iui-radius-sm: 6px;
   --iui-radius-md: 8px;
   --iui-radius-lg: 12px;
   --iui-radius-xl: 16px;
+  --iui-radius-pill: 999px;
   --iui-space-1: 4px;
   --iui-space-2: 8px;
   --iui-space-3: 12px;
@@ -68,7 +70,7 @@
   --iui-success: #276c3b;
   --iui-warning: #8a5600;
   --iui-danger: #b42318;
-  --iui-series-1: #3d7bd6;
+  --iui-series-1: #3d6ff5;
   --iui-series-2: #177e70;
   --iui-series-3: #a86a12;
   --iui-series-4: #6d4fa1;
@@ -77,11 +79,11 @@
   --iui-progress-track: var(--iui-neutral-100);
   --iui-chip: var(--iui-neutral-100);
   --iui-completed: var(--iui-neutral-600);
-  --iui-overlay: rgb(23 24 27 / 0.7);
+  --iui-overlay: rgb(27 25 22 / 0.7);
   /* Component tokens */
   --iui-option-selected-bg: var(--iui-accent-50);
   --iui-option-selected-border: var(--iui-accent);
-  --iui-button-primary-bg: var(--iui-neutral-900);
+  --iui-button-primary-bg: var(--iui-accent);
   --iui-button-primary-text: #ffffff;
   /* GDS v1 semantic roles */
   --iui-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -89,7 +91,7 @@
   --iui-text-inverse: #ffffff;
   --iui-link: var(--iui-accent-600);
   --iui-placeholder: var(--iui-neutral-700);
-  --iui-surface-page: #ffffff;
+  --iui-surface-page: var(--iui-neutral-50);
   --iui-surface-subtle: var(--iui-neutral-100);
   --iui-surface-selected: var(--iui-neutral-100);
   --iui-surface-disabled: var(--iui-neutral-50);
@@ -106,11 +108,12 @@
   --iui-info-bg: var(--iui-accent-50);
   --iui-info-border: var(--iui-accent-100);
   /* Motion */
-  --iui-duration-fast: 120ms;
-  --iui-duration-normal: 180ms;
-  --iui-duration-slow: 240ms;
-  --iui-easing-standard: ease-out;
-  --iui-easing-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --iui-duration-instant: 90ms;
+  --iui-duration-fast: 140ms;
+  --iui-duration-normal: 200ms;
+  --iui-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --iui-easing-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --iui-easing-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   /* Density component defaults (comfortable) */
   --iui-card-padding: 16px;
   --iui-option-min-height: 48px;
@@ -134,21 +137,22 @@
   --iui-text: var(--iui-neutral-50);
   --iui-muted: var(--iui-neutral-300);
   --iui-subtle: var(--iui-neutral-400);
-  --iui-border: #34373d;
-  --iui-border-soft: #26282c;
-  --iui-border-strong: #4a4e57;
-  --iui-control-border: #4a4e57;
-  --iui-check-border: #4a4e57;
+  --iui-border: #34312b;
+  --iui-border-soft: #26241f;
+  --iui-border-strong: #4a463e;
+  --iui-control-border: #4a463e;
+  --iui-check-border: #4a463e;
   --iui-control-bg: var(--iui-neutral-900);
   --iui-surface: var(--iui-neutral-900);
   --iui-elevated: var(--iui-neutral-800);
   --iui-hover: var(--iui-neutral-800);
-  --iui-solid: var(--iui-neutral-50);
-  --iui-on-solid: var(--iui-neutral-950);
+  --iui-solid: var(--iui-accent);
+  --iui-on-solid: var(--iui-on-accent);
   --iui-accent: var(--iui-accent-300);
-  --iui-accent-soft: #22334d;
+  --iui-on-accent: var(--iui-neutral-950);
+  --iui-accent-soft: #1b2740;
   --iui-prompt: var(--iui-neutral-800);
-  --iui-prompt-after: #22334d;
+  --iui-prompt-after: #1b2740;
   --iui-switcher: var(--iui-neutral-800);
   --iui-switcher-shadow: none;
   --iui-shadow-1: 0 1px 2px rgb(0 0 0 / 0.25);
@@ -166,9 +170,9 @@
   --iui-progress-track: var(--iui-neutral-800);
   --iui-chip: var(--iui-neutral-800);
   --iui-completed: var(--iui-neutral-400);
-  --iui-option-selected-bg: #22334d;
+  --iui-option-selected-bg: #1b2740;
   --iui-option-selected-border: var(--iui-accent);
-  --iui-button-primary-bg: var(--iui-neutral-50);
+  --iui-button-primary-bg: var(--iui-accent-300);
   --iui-button-primary-text: var(--iui-neutral-950);
   /* GDS v1 semantic roles (dark) */
   --iui-text-disabled: var(--iui-neutral-400);
@@ -182,15 +186,15 @@
   --iui-surface-inverse: var(--iui-neutral-50);
   --iui-border-focus: var(--iui-accent-300);
   --iui-border-selected: var(--iui-neutral-400);
-  --iui-border-disabled: #26282c;
+  --iui-border-disabled: #26241f;
   --iui-success-bg: #17301f;
   --iui-success-border: #245232;
   --iui-warning-bg: #33270e;
   --iui-warning-border: #574212;
   --iui-danger-bg: #3a1a16;
   --iui-danger-border: #5f2a22;
-  --iui-info-bg: #22334d;
-  --iui-info-border: #2f4a75;
+  --iui-info-bg: #1b2740;
+  --iui-info-border: #2c3f66;
 }
 
 /* GDS public variable names, scoped to the SDK root only. */

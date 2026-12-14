@@ -1,3 +1,20 @@
+.iui-theme :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--iui-focus);
+  outline-offset: 2px;
+}
+
+.iui-theme button {
+  transition:
+    background-color var(--iui-duration-fast) var(--iui-easing-standard),
+    border-color var(--iui-duration-fast) var(--iui-easing-standard),
+    color var(--iui-duration-fast) var(--iui-easing-standard),
+    scale var(--iui-duration-instant) var(--iui-easing-spring);
+}
+
+.iui-theme button:active {
+  scale: 0.98;
+}
+
 .iui-prose {
   overflow-wrap: anywhere;
 }
@@ -22,11 +39,13 @@
 .iui-prose h1 {
   font-size: 24px;
   line-height: 32px;
+  letter-spacing: -0.02em;
 }
 
 .iui-prose h2 {
   font-size: 20px;
   line-height: 28px;
+  letter-spacing: -0.012em;
 }
 
 .iui-prose h3 {
@@ -138,6 +157,7 @@
   font-size: 16px;
   font-weight: 600;
   line-height: 20px;
+  letter-spacing: -0.01em;
 }
 
 .iui-muted {
@@ -210,14 +230,9 @@
   opacity: 1;
 }
 
-.iui-tab:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 3px;
-}
-
 .iui-pill {
   border: 1px solid var(--iui-border-strong);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   min-height: 40px;
   padding: 8px 16px;
   font-size: 13px;
@@ -240,7 +255,7 @@
 
 .iui-switcher {
   background: var(--iui-switcher);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   gap: 4px;
   padding: 4px;
   display: inline-flex;
@@ -249,7 +264,7 @@
 .iui-switcher button {
   border: none;
   background: transparent;
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   min-height: 40px;
   padding: 0 12px;
   display: inline-flex;
@@ -298,16 +313,6 @@
 
 .iui-stepper button:active {
   transform: scale(0.96);
-}
-
-.iui-stepper button:focus-visible,
-.iui-button:focus-visible,
-.iui-action:focus-visible,
-.iui-form .iui-cta:focus-visible,
-.iui-checklist-item input:focus-visible,
-.iui-pack-item input:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
 }
 
 .iui-stepper div {
@@ -471,7 +476,7 @@
 
 .iui-progress {
   background: var(--iui-progress-track);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   height: 3px;
   margin-block: 8px 4px;
   overflow: hidden;
@@ -482,7 +487,7 @@
   background: var(--iui-progress);
   height: 100%;
   display: block;
-  transition: width 200ms ease;
+  transition: width var(--iui-duration-normal) var(--iui-easing-standard);
 }
 
 .iui-image-strip {
@@ -727,10 +732,11 @@
 .iui-stat-value {
   font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   line-height: 1.2;
   margin-top: 8px;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .iui-stat-change {
@@ -931,7 +937,7 @@
 
 .iui-timeline-tag {
   background: var(--iui-chip);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   color: var(--iui-muted);
   display: inline-block;
   font-size: 11px;
@@ -987,11 +993,6 @@
 
 .iui-calendar-day:hover {
   background: var(--iui-hover);
-}
-
-.iui-calendar-day:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 1px;
 }
 
 .iui-calendar-day[aria-pressed="true"] {
@@ -1158,7 +1159,7 @@
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   font-size: 12px;
   box-shadow: var(--iui-shadow-1);
   font-family: inherit;
@@ -1207,7 +1208,7 @@
   border: 1px solid var(--iui-map-control-border);
   background: var(--iui-map-control);
   color: var(--iui-map-ink);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   font-size: 12px;
   backdrop-filter: blur(12px);
   cursor: pointer;
@@ -1430,7 +1431,7 @@
   border: 1px solid var(--iui-border-strong);
   background: transparent;
   color: inherit;
-  border-radius: var(--iui-radius-md);
+  border-radius: var(--iui-radius-pill);
   padding: 8px 20px;
   min-height: var(--iui-button-height, 40px);
   font-size: 13px;
@@ -1454,8 +1455,8 @@
 }
 
 .iui-button[data-variant="solid"]:hover {
-  background: var(--iui-accent);
-  border-color: var(--iui-accent);
+  background: color-mix(in srgb, var(--iui-solid) 88%, var(--iui-text));
+  border-color: color-mix(in srgb, var(--iui-solid) 88%, var(--iui-text));
 }
 
 .iui-button:disabled {
@@ -1555,7 +1556,7 @@
   border-radius: 50%;
   background: var(--iui-accent);
   transform: scale(0);
-  transition: transform 120ms ease;
+  transition: transform var(--iui-duration-fast) var(--iui-easing-spring);
 }
 
 .iui-form input[type="radio"]:checked {
@@ -1564,11 +1565,6 @@
 
 .iui-form input[type="radio"]:checked::after {
   transform: scale(1);
-}
-
-.iui-form input[type="radio"]:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
 }
 
 .iui-form-option-text {
@@ -1613,7 +1609,7 @@
   background: var(--iui-button-primary-bg);
   min-height: var(--iui-button-height);
   color: var(--iui-button-primary-text);
-  border-radius: var(--iui-radius-md);
+  border-radius: var(--iui-radius-pill);
   justify-content: center;
   align-items: center;
   gap: 8px;
@@ -1630,7 +1626,7 @@
 }
 
 .iui-form .iui-cta:hover {
-  background: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-accent) 12%);
+  background: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-text));
 }
 
 .iui-form .iui-cta[data-confirmed="true"] {
@@ -1671,7 +1667,7 @@
   border: 1px solid var(--iui-border-strong);
   background: transparent;
   color: var(--iui-text);
-  border-radius: var(--iui-radius-md);
+  border-radius: var(--iui-radius-pill);
   padding: 12px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -2085,7 +2081,7 @@ svg.iui-bike .callout text {
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   background: rgb(255 255 255 / 0.14);
   color: var(--iui-on-media);
   font-size: 20px;
@@ -2224,12 +2220,6 @@ svg.iui-bike .callout text {
   background: var(--iui-bg);
 }
 
-.iui-dest-card:focus-visible,
-.iui-map-marker:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
-}
-
 .iui-plan {
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
@@ -2311,7 +2301,7 @@ svg.iui-bike .callout text {
 
 .iui-chip {
   background: var(--iui-chip);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   padding: 4px 8px;
   font-size: 12px;
   line-height: 16px;
@@ -2398,7 +2388,7 @@ svg.iui-bike .callout text {
   font-size: 11px;
   line-height: 1.4;
   padding: 0px 8px;
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   background: var(--iui-bg);
   color: var(--iui-text);
   border: 1px solid var(--iui-border-soft);
@@ -2597,7 +2587,7 @@ svg.iui-bike .callout text {
 
 .iui-matrix-track {
   background: var(--iui-border-soft);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   display: flex;
   height: 4px;
   justify-content: flex-end;
@@ -2652,11 +2642,6 @@ svg.iui-bike .callout text {
   border: 1px solid var(--iui-border-soft);
   border-radius: var(--iui-radius-md);
   overflow-x: auto;
-}
-
-.iui-code-scroll:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
 }
 
 .iui-code-pre {
@@ -3002,11 +2987,6 @@ svg.iui-bike .callout text {
   border-color: var(--iui-border-strong);
 }
 
-.iui-flashcard:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
-}
-
 .iui-flashcard-inner {
   display: grid;
   min-height: 112px;
@@ -3113,7 +3093,7 @@ svg.iui-bike .callout text {
   border: 1px solid var(--iui-text);
   background: var(--iui-text);
   color: var(--iui-on-solid);
-  border-radius: var(--iui-radius-md);
+  border-radius: var(--iui-radius-pill);
   padding: 12px 16px;
   font-size: 14px;
   font-family: inherit;
@@ -3124,11 +3104,6 @@ svg.iui-bike .callout text {
 
 .iui-answer-action:hover {
   opacity: 0.86;
-}
-
-.iui-answer-action:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
 }
 
 .iui-answer-action[data-risk="reversible"] {
@@ -3170,8 +3145,8 @@ svg.iui-bike .callout text {
  * ----------------------------------------------------------------------- */
 
 .iui-pass {
-  --iui-pass-accent: #1f6feb;
-  --iui-pass-on-accent: var(--iui-neutral-0);
+  --iui-pass-accent: var(--iui-accent);
+  --iui-pass-on-accent: var(--iui-on-accent);
   position: relative;
   overflow: hidden;
   border: 1px solid var(--iui-border);
@@ -3223,7 +3198,7 @@ svg.iui-bike .callout text {
 .iui-pass-badge {
   flex: 0 0 auto;
   border: 1px solid var(--iui-border);
-  border-radius: 999px;
+  border-radius: var(--iui-radius-pill);
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -3494,12 +3469,6 @@ svg.iui-bike .callout text {
   flex-shrink: 0;
 }
 
-.iui-day-plan-task .iui-pass-button:focus-visible,
-.iui-day-plan-reminder__actions .iui-pass-button:focus-visible {
-  outline: 2px solid var(--iui-focus);
-  outline-offset: 2px;
-}
-
 .iui-day-plan-reminder {
   display: grid;
   gap: 8px;
@@ -3522,4 +3491,12 @@ svg.iui-bike .callout text {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iui-theme *,
+  .iui-theme input::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

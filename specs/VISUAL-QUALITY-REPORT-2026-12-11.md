@@ -68,3 +68,34 @@ baselines.
 
 Reproduce: `npm run audit:rendered` (starts the dev server through the
 Playwright config).
+
+## Brand-reference pass (P9-58, 2026-12-13)
+
+The reference analysis is in
+`BRAND-REFERENCE-PRINCIPLES-2026-12-13.md`. This pass changed the design
+language rather than adding block-level patches. The measured effect:
+
+| Metric | Before 2224701 | After P9-58 |
+| --- | ---: | ---: |
+| Stylesheet defect index | 0 | 0 |
+| Static contrast failures (14 checks) | 0 | 0 |
+| Minimum contrast across both themes | 4.72:1 | 6.10:1 |
+| Rendered contrast failures (66 pairs) | 0 | 0 |
+| Rendered hit areas below 40px | 0 | 0 |
+| Rendered horizontal overflow | 0 | 0 |
+| Transition declarations | 5 | 7 |
+| Active-state declarations | 1 | 2 |
+| Focus-visible declarations | 19 | 4 declarations, global fallback plus specific overrides |
+| Reduced-motion guard | absent | present |
+| Primary action fill | neutral ink | accent |
+| Selection fill | neutral ink | accent |
+| Primary action radius | 8px | pill |
+
+The rendered audit is `npm run audit:rendered`. The painted interaction
+contract is `tests/design-rules.spec.ts`: it checks a pill primary action,
+44px height, accent fill, 4.5:1 label contrast, non-zero transition, active
+transform, focus ring and reduced-motion removal. The stylesheet counts come
+from `npm run audit:visual`.
+
+This pass does not measure taste, content quality or ten-second preference.
+Those remain unproven until a human panel and real host pages are used.
