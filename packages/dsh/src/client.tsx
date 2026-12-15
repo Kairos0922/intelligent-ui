@@ -15,6 +15,7 @@ import {
   type PassActionRunner,
 } from "./pass-actions.js";
 import { installPassLifecycleCleanup } from "./pass-lifecycle.js";
+import { createSessionViewRegistry } from "./session-views.js";
 
 export const name = "intelligent-ui";
 
@@ -36,10 +37,11 @@ const STYLE_ID = "iui-dsh-styles";
 /**
  * Latest card per session (desktop fix, 2026-12-07). The desktop host
  * renders one toolview per call, so repeated render_iui calls stack
- * duplicate cards. The client keeps only the newest mount per session
- * visible and destroys the previous host.
+ * duplicate cards. The client keeps only the newest DOM mount visible and
+ * keeps the older host alive so a transient duplicate that unmounts cannot
+ * leave the surviving card hidden and empty (DSH 0.3 retry/stream mounts).
  */
-const latestBySession = new Map<string, { root: HTMLElement; destroy: () => void }>();
+const sessionViews = createSessionViewRegistry<HTMLElement>();
 
 let sharedPassHost: DshPassHost | null = null;
 let sharedPassActions: PassActionRunner | null = null;
@@ -420,12 +422,7 @@ function createToolView(ctx: Context) {
       });
       hostRef.current = host;
       const wrapper = container.parentElement ?? container;
-      const previous = latestBySession.get(props.sessionId);
-      if (previous && previous.root !== wrapper) {
-        previous.root.style.display = "none";
-        try { previous.destroy(); } catch { /* already destroyed */ }
-      }
-      latestBySession.set(props.sessionId, { root: wrapper, destroy: () => host.destroy() });
+      sessionViews.mount(props.sessionId, wrapper);
       const syncTheme = () => host.ui.setTheme("inherit");
       syncTheme();
       const observer = new MutationObserver(syncTheme);
@@ -437,9 +434,7 @@ function createToolView(ctx: Context) {
       if (document.body) observer.observe(document.body, options);
       return () => {
         observer.disconnect();
-        if (latestBySession.get(props.sessionId)?.root === wrapper) {
-          latestBySession.delete(props.sessionId);
-        }
+        sessionViews.unmount(props.sessionId, wrapper);
         host.destroy();
         hostRef.current = null;
       };

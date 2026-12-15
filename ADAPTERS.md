@@ -242,15 +242,21 @@ The package does not import the `ai` package. It accepts the structural tool-par
 
 ## 7. DeepSeek Harness
 
-The DSH adapter is for the DSH web profile. It targets DSH `0.2.2-rc.3` (peer range `>=0.2.2-rc.3 <0.3.0`). A hosted-provider web smoke passed with `deepseek-flash` using an explicit complete-ops second-turn recovery. Read [packages/dsh/SMOKE.md](packages/dsh/SMOKE.md) for the caveats.
+The DSH adapter supports the DSH web and desktop profiles. The verified host line is DSH `0.3.0-rc.2` on the desktop profile. The peer ranges are `@deepseek-ai/dsh-tools >=0.2.2-rc.3 <0.4.0` and `@deepseek-ai/cordis >=4.1.0 <5.0.0`. A hosted-provider web smoke passed with `deepseek-flash` using an explicit complete-ops second-turn recovery. Read [packages/dsh/SMOKE.md](packages/dsh/SMOKE.md) for the caveats.
 
-The package is not on npm. Use the self-contained DSH tarball from the GitHub release:
+The package is not on npm. Use the self-contained DSH tarball from the GitHub release. For DSH `0.3.0` desktop, use this tarball. A source link can expose local `0.2.2` host packages under Cordis `4.2` and block plugin startup:
 
 ```bash
 dsh plugin --profile web add /absolute/path/to/intelligent-ui-dsh-0.2.2.tgz
 ```
 
-Or use a link to the local source. The repository must have the build output:
+For the desktop app:
+
+```bash
+dsh plugin --profile desktop add /absolute/path/to/intelligent-ui-dsh-0.2.2.tgz
+```
+
+On older hosts, you can use a link to the local source. The repository must have the build output:
 
 ```bash
 cd /absolute/path/to/intelligent-ui
@@ -259,7 +265,7 @@ npm run build
 dsh plugin --profile web add link:/absolute/path/to/intelligent-ui/packages/dsh
 ```
 
-Then add these items to `$DSH_HOME/profiles/web/cordis.patch.yml` when the bundle patch does not add them. DSH `0.2.2-rc.1` reads `dsh.bundle.patch` and appends `@intelligent-ui/dsh` to `dsh.profile.bundles`:
+Then add these items to `$DSH_HOME/profiles/<profile>/cordis.patch.yml` when the bundle patch does not add them. DSH `0.2.2` and later release lines read `dsh.bundle.patch` and append `@intelligent-ui/dsh` to `dsh.profile.bundles`:
 
 ```yaml
 - insert:
@@ -275,15 +281,15 @@ Keep the other entries in the file. Use the package name, not an absolute path. 
 
 The `ui-chat` item keeps completed tool rows open. If the file already has a `ui-chat` item, add `transcriptView: verbose` to that item.
 
-Restart DSH:
-
-```bash
-dsh web
-```
+Restart the web app or the desktop app after the install.
 
 Ask for an interactive card, for example a laptop comparison with tabs. DSH must show one keyed tool row. A chip or a tab selection must return to the session as one `[iui-action]` message.
 
 ### 7.1 DSH status
+
+On 2026-12-15, a real-host desktop check passed on DSH `0.3.0-rc.2` with adapter `0.2.2` and DeepSeek-V4.1-Flash. One live travel prompt made one `render_iui` call with 11 valid ops. DSH mounted overlapping tool views during a host retry. The client registry in `packages/dsh/src/session-views.ts` keeps the older host alive and restores the surviving card when the transient view unmounts.
+
+Reopening the stored turn restored one visible card with no new model call. The card had a form, a timeline, and a budget table with zero horizontal overflow. A local radio selection changed the selected row and summary with zero requests and zero new turns. Evidence is in `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json`.
 
 The synthetic replay test passes in light and dark themes. The test covers keyed toolview replay, the no-meta fallback, block actions, suggestion chips, and hot module replacement cleanup.
 
@@ -291,7 +297,7 @@ A live signed-in test passed on DSH `0.2.1-rc.2` and `0.2.1-rc.3`. It covers a r
 
 A deterministic web test passed on DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` with a local DeepSeek Messages server and the self-contained `0.2.2` tarball. It covers the same toolview and action path. It does not use an account and does not measure model compliance.
 
-The adapter declares only read actions (`copy_text`, `open_link`, `show_code`, `refresh`, `request_verification`, `open_issuer_link`, and Day plan actions) and the reversible `save_note`. `save_note` requires confirmation. Every `render_iui` call is a complete replacement, and the model is told to resend all blocks with stable ids after an `[iui-action]` message. The DSH `0.2.2-rc.1` bundle patch adds the plugin to the profile through `dsh.bundle.patch`.
+The adapter declares only read actions (`copy_text`, `open_link`, `show_code`, `refresh`, `request_verification`, `open_issuer_link`, and Day plan actions) and the reversible `save_note`. `save_note` requires confirmation. Every `render_iui` call is a complete replacement, and the model is told to resend all blocks with stable ids after an `[iui-action]` message. DSH `0.2.2` and later release lines add the plugin to the profile through `dsh.bundle.patch`.
 
 Stage 1b adds the travel `pass` profile to the same host. DSH verifies Ed25519 signatures from the configured issuer, stores a sealed snapshot in IndexedDB, and disables the QR for revoked, invalid, or expired passes. URL QR payloads and issuer links require an exact `https` origin from the host allowlist. Refresh actions use the action runtime and reconcile a timeout without retrying. Session disposal clears sealed snapshots and the action ledger.
 

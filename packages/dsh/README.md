@@ -1,8 +1,8 @@
 # @intelligent-ui/dsh
 
-DeepSeek Harness (DSH) adapter for Intelligent UI. It registers the `render_iui` tool, gives the model the IUI-1 rules, and renders the result as a keyed tool row in the DSH web client.
+DeepSeek Harness (DSH) adapter for Intelligent UI. It registers the `render_iui` tool, gives the model the IUI-1 rules, and renders the result as a keyed tool row in the DSH client.
 
-- Host: DSH `0.2.2-rc.3`, web profile. The peer range requires `0.2.2-rc.3` or later within the `0.2.x` line. This source tree targets `0.2.2-rc.3` because DSH 0.2.2-rc.3 uses `zod 4.6.6`, which clears [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). A hosted-provider web smoke passed on `0.2.2-rc.1` with an explicit complete-ops second-turn recovery. See [SMOKE.md](SMOKE.md).
+- Host: DSH `0.3.0-rc.2` on the desktop profile is the current verified line. The peer range accepts `@deepseek-ai/dsh-tools` versions from `0.2.2-rc.3` up to `0.4.0` and `@deepseek-ai/cordis` versions from `4.1.0` up to `5.0.0`. The lower DSH bound keeps the `zod 4.6.6` fix for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Earlier hosted web smoke passed on `0.2.2-rc.1` with an explicit complete-ops second-turn recovery. See [SMOKE.md](SMOKE.md).
 - Runtime: DSH supplies React.
 - Package entries: `.` for the server and `./client` for the browser. The `dsh.client` field declares the client entry.
 - Package contents: one self-contained tarball. The server bundle includes the core validator. The client bundle includes the core and the adapter. The package has no npm runtime dependency on `@intelligent-ui/*`.
@@ -26,19 +26,25 @@ The adapter sets no global CSS reset and makes no network request at render time
 
 ## Install
 
-Use the DSH web profile. The adapter does not support another DSH profile.
+The adapter supports the DSH web profile and the DSH desktop profile. Replace `web` with `desktop` in the profile flag when you install for the desktop app.
 
 ### 1. Install the package
 
-Use the DSH tarball from the GitHub release:
+Use the DSH tarball from the GitHub release. For DSH `0.3.0` desktop, use this self-contained tarball. A source link can expose local `0.2.2` dependencies to Cordis `4.2` and block plugin startup.
 
 ```bash
 dsh plugin --profile web add /absolute/path/to/intelligent-ui-dsh-0.2.2.tgz
 ```
 
+For the desktop app:
+
+```bash
+dsh plugin --profile desktop add /absolute/path/to/intelligent-ui-dsh-0.2.2.tgz
+```
+
 The tarball is self-contained. It installs without a registry copy of `@intelligent-ui/core` or `@intelligent-ui/adapter`.
 
-Or build the repository and link the source package:
+On older DSH hosts, you can build the repository and link the source package:
 
 ```bash
 git clone https://github.com/Kairos0922/intelligent-ui.git
@@ -48,7 +54,7 @@ npm run build
 dsh plugin --profile web add link:/absolute/path/to/intelligent-ui/packages/dsh
 ```
 
-`dsh plugin` uses pnpm inside `$DSH_HOME/profiles/web`. The link uses the built `lib` directory.
+`dsh plugin` uses pnpm inside `$DSH_HOME/profiles/<profile>`. The link uses the built `lib` directory.
 
 The package name command works after npm publication:
 
@@ -58,7 +64,7 @@ dsh plugin --profile web add @intelligent-ui/dsh
 
 ### 2. Let the bundle patch add the plugin
 
-The DSH `0.2.2` release line reads the `dsh.bundle.patch` field in the package and appends `@intelligent-ui/dsh` to `dsh.profile.bundles` in `$DSH_HOME/profiles/web/package.json`. Check that the list contains the package. If it does not, add it:
+DSH `0.2.2` and later release lines read the `dsh.bundle.patch` field in the package. The field appends `@intelligent-ui/dsh` to `dsh.profile.bundles` in `$DSH_HOME/profiles/<profile>/package.json`. Check that the list contains the package. If it does not, add it:
 
 ```json
 {
@@ -74,7 +80,7 @@ The DSH `0.2.2` release line reads the `dsh.bundle.patch` field in the package a
 }
 ```
 
-For older hosts, or when you use an overlay, add the plugin to `$DSH_HOME/profiles/web/cordis.patch.yml`:
+For older hosts, or when you use an overlay, add the plugin to `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
 
 ```yaml
 - insert:
@@ -97,9 +103,7 @@ If the file already has a `ui-chat` item, add `transcriptView: verbose` to that 
 
 ### 3. Restart DSH
 
-```bash
-dsh web
-```
+Restart the web app or the desktop app after the install.
 
 Ask for an interface, for example:
 
@@ -172,6 +176,10 @@ Start it with `npm run issuer:test`. It supports `normal`, `gate-change`, `revok
 
 ## Test status
 
+On 2026-12-15, a real-host desktop check passed on DSH `0.3.0-rc.2` with adapter `0.2.2` and DeepSeek-V4.1-Flash. The live travel turn made one `render_iui` call with 11 valid ops. DSH mounted overlapping tool views during a host retry. The client registry in `src/session-views.ts` keeps the older host alive and restores the surviving card when the transient view unmounts.
+
+Reopening the stored turn restored one visible card with no new model call. A local radio selection changed the selected row and summary with zero requests and zero new turns. Read [SMOKE.md](SMOKE.md) and `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json` for the evidence and limits.
+
 A live signed-in test passed on DSH `0.2.1-rc.2` and `0.2.1-rc.3` with adapter `0.2.1`. A deterministic web test passed on DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` with the self-contained `0.2.2` tarball and a local DeepSeek Messages server. The tests cover:
 
 - A `render_iui` call that returned tabs and stats.
@@ -197,18 +205,20 @@ Read [SMOKE.md](https://github.com/Kairos0922/intelligent-ui/blob/main/packages/
 ## Remove the adapter
 
 1. Remove the `intelligent-ui` item from `cordis.patch.yml`.
-2. Run `dsh plugin --profile web remove @intelligent-ui/dsh`.
+2. Run `dsh plugin --profile <profile> remove @intelligent-ui/dsh` with `web` or `desktop`.
 3. Restart DSH.
 
 An old session uses the generic DSH tool row. The adapter removes its stylesheet, React roots, and theme listeners when the client plugin unloads.
 
 ## Compatibility
 
-- The package targets DSH `0.2.2-rc.3`. The peer range requires `0.2.2-rc.3` or later within the `0.2.x` line.
-- The peer range is `@deepseek-ai/dsh-tools` `>=0.2.2-rc.3 <0.3.0`.
-- DSH 0.2.1 uses `zod 4.4.3`, which is affected by [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). DSH 0.2.2-rc.3 uses `zod 4.6.6`, so the adapter no longer supports the 0.2.1 line.
-- DSH compares the runtime version with each `@deepseek-ai/dsh*` peer range and includes prerelease versions. Version 0.2.0 declared `0.2.1-rc.2` exactly. DSH rejected `0.2.1-rc.3` before it loaded the plugin. The current range requires rc.3 or later, so no exact-version exemption is necessary.
-- DSH 0.2.2-rc.3 is a release candidate. Test the adapter after each DSH upgrade.
+- The verified host line is DSH `0.3.0-rc.2` on the desktop profile. The web profile has earlier live and deterministic coverage on the `0.2.x` line.
+- The `@deepseek-ai/dsh-tools` peer range is `>=0.2.2-rc.3 <0.4.0`.
+- The `@deepseek-ai/cordis` peer range is `>=4.1.0 <5.0.0`.
+- DSH 0.2.1 uses `zod 4.4.3`, which is affected by [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). DSH 0.2.2-rc.3 uses `zod 4.6.6`, so the adapter does not support the 0.2.1 line.
+- DSH compares the runtime version with each `@deepseek-ai/dsh*` peer range and includes prerelease versions. Version 0.2.0 declared `0.2.1-rc.2` exactly. DSH rejected `0.2.1-rc.3` before it loaded the plugin. The current range starts at rc.3, so no exact-version exemption is necessary.
+- DSH `0.3.0-rc.2` is a release candidate. Test the adapter after each DSH upgrade.
+- Use the self-contained tarball for DSH `0.3.0` desktop installs. A source link can resolve local `0.2.2` host packages under Cordis `4.2` and fail with `cannot get property "root" without inject`.
 - The package uses the DSH `tools`, `systemPrompt`, `slots`, and `sessions` services.
 - The client uses the DSH `window.__ModuleLoader__` format and keeps React external.
 - The `exports["./client"]` map must use the `default` condition.

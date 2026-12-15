@@ -70,3 +70,30 @@
 3. 评分口径：动作声明比对改用宿主清单，信封错误单独计数不混入块通过率；
 4. 流坏 JSON：属模型提供方问题，记录频次（4/60），宿主层可加一次自动重试
    （上层任务提示词不变），重试次数与结果单独报告。
+
+## 2026-12-15 补充：DSH 桌面端 `0.3.0-rc.2` 兼容与单卡恢复
+
+- 宿主：DSH 桌面端 `0.3.0-rc.2`（Electron `44.11.5`，Chromium `152.0.7977.169`），
+  `desktop` profile，DeepSeek-V4.1-Flash，推理等级 Max，适配器 `0.2.2`。
+- 安装：使用自包含 tarball 执行 `dsh plugin --profile desktop add`，插件页显示运行状态。
+  source link 在 Cordis `4.2` 下会加载包内本地 `0.2.2` 依赖并报
+  `cannot get property "root" without inject`，因此本次使用干净 tarball。
+- 真实模型单次旅行回合：43.2 秒，52.4K tokens，1 轮 2 步，1 次 `render_iui` 调用，
+  11 个合法算子。宿主出现一次模型请求重试提示。信封校验报出 1 个 `copy_text`
+  动作缺少 `args.text` 的问题，合法算子仍完成渲染。
+- 发现并修复显示层缺陷：DSH `0.3.0` 在重试期间同时挂载了两个 toolview。
+  旧去重逻辑在临时副本先挂载时隐藏并销毁了最终保留的卡片，临时副本卸载后
+  屏幕上只剩一个隐藏且空挂载的 `.iui-dsh-tool`。
+- 修复：`packages/dsh/src/session-views.ts` 的 `createSessionViewRegistry()`
+  保留所有 host，按 DOM 顺序选择最新已连接根节点，并在临时副本卸载时恢复
+  存活卡片。`tests/dsh-session-views.spec.ts` 覆盖临时副本卸载恢复和跨会话隔离。
+- 修复后重新构建并重装插件，直接重开已存会话读取该回合的 `render_iui` meta 算子。
+  未发出新的模型调用。恢复后可见卡片恰好 1 张，包含表单、时间线和预算表，
+  横向溢出 0，控制台错误 0。主操作按钮 44px 高、999px 圆角、宿主强调色填充。
+- 本地交互：点击第二个表单选项，选中行背景与边框切换到强调色，顶部摘要同步更新。
+  点击期间网络请求 0，模型回合数不变，可见文本无动作信封，卡片数保持 1。
+- 证据：`specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json`、
+  `specs/evidence/dsh-real-host/dsh-0.3.0-travel-restored.png`、
+  `specs/evidence/dsh-real-host/dsh-0.3.0-travel-selected.png`。
+- 边界：重开验证使用该次真实回合已存的 meta 算子，修复后没有追加新的模型调用。
+  表单提交、回答动作按钮与后续模型更新未重跑；本地交互只覆盖单选。

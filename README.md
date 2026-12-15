@@ -30,7 +30,7 @@ The core does not depend on DSH or on a browser chat shell. The agent entry poin
 | `@intelligent-ui/react` | React component and imperative handle | Ready |
 | `@intelligent-ui/ai-sdk` | Vercel AI SDK tool-part renderer | Ready |
 | `@intelligent-ui/mcp-apps` | MCP server helper and self-contained MCP App | Ready |
-| `@intelligent-ui/dsh` | DSH tool and web client adapter | Adapter 0.2.2 targets DSH `0.2.2-rc.3`, which uses `zod 4.6.6`. Earlier live and deterministic passes cover `0.2.1-rc.2` through `0.2.1-rc.4`. Hosted DeepSeek smoke passed on `0.2.2-rc.1` with explicit complete-ops recovery. The rc.3 release has package-level verification, not a new hosted smoke. |
+| `@intelligent-ui/dsh` | DSH tool and web or desktop client adapter | Adapter 0.2.2 is verified on DSH `0.3.0-rc.2` desktop. The peer ranges are `@deepseek-ai/dsh-tools >=0.2.2-rc.3 <0.4.0` and Cordis `>=4.1.0 <5.0.0`. Earlier live and deterministic passes cover `0.2.1-rc.2` through `0.2.1-rc.4`. Hosted DeepSeek smoke passed on `0.2.2-rc.1` with explicit complete-ops recovery. |
 
 The root package is private. Do not install the root package from a Git URL. Build the six package tarballs and install the packages that your host needs.
 
@@ -89,7 +89,7 @@ Then install the `ai` package and the React packages in your application, if the
 
 ### 3. Install in DSH
 
-The DSH adapter targets DSH `0.2.2-rc.3`. The peer range requires `0.2.2-rc.3` or later within the `0.2.x` line. It uses a self-contained tarball and is not an npm dependency of your application.
+The DSH adapter supports the web profile and the desktop profile. The verified host line is DSH `0.3.0-rc.2` on the desktop profile. The peer ranges are `@deepseek-ai/dsh-tools >=0.2.2-rc.3 <0.4.0` and `@deepseek-ai/cordis >=4.1.0 <5.0.0`. It uses a self-contained tarball and is not an npm dependency of your application.
 
 Download `intelligent-ui-dsh-0.2.2.tgz` from the [v0.2.2 release](https://github.com/Kairos0922/intelligent-ui/releases/tag/v0.2.2). You can also use the tarball in `dist-pkg/` after step 1.
 
@@ -99,7 +99,13 @@ Install the tarball in the DSH web profile:
 dsh plugin --profile web add /absolute/path/to/intelligent-ui-dsh-0.2.2.tgz
 ```
 
-The DSH `0.2.2` release line reads the `dsh.bundle.patch` field and appends `@intelligent-ui/dsh` to `$DSH_HOME/profiles/web/package.json` under `dsh.profile.bundles`. Check that the list contains the package. If it does not, add it:
+For the desktop app, use the desktop profile:
+
+```bash
+dsh plugin --profile desktop add /absolute/path/to/intelligent-ui-dsh-0.2.2.tgz
+```
+
+The DSH `0.2.2` and `0.3.0` release lines read the `dsh.bundle.patch` field. The field appends `@intelligent-ui/dsh` to `dsh.profile.bundles` in `$DSH_HOME/profiles/<profile>/package.json`. Check that the list contains the package. If it does not, add it:
 
 ```json
 {
@@ -115,7 +121,7 @@ The DSH `0.2.2` release line reads the `dsh.bundle.patch` field and appends `@in
 }
 ```
 
-For older hosts, add the plugin to `$DSH_HOME/profiles/web/cordis.patch.yml`:
+For older hosts, add the plugin to `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
 
 ```yaml
 - insert:
@@ -132,15 +138,11 @@ Keep the other items in the file. The `- insert:` wrapper is necessary. To keep 
     transcriptView: verbose
 ```
 
-Restart the DSH web app:
-
-```bash
-dsh web
-```
+Restart the DSH web app or the desktop app after the install.
 
 Ask for an interactive card, for example a laptop comparison with tabs. DSH must show one keyed tool row. A tab click must return to the session as one `[iui-action]` message.
 
-Read [packages/dsh/README.md](packages/dsh/README.md) for the full DSH guide and the source link option.
+Read [packages/dsh/README.md](packages/dsh/README.md) for the full DSH guide. Use the self-contained tarball for DSH `0.3.0` desktop. A source link can expose local `0.2.2` host packages under Cordis `4.2` and block plugin startup.
 
 ### 4. Add the runtime to the host
 
@@ -238,6 +240,7 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 | DSH web smoke test | Pass with a synthetic replay |
 | Live DSH model update | Pass on DSH `0.2.1-rc.2` and `0.2.1-rc.3` with a signed-in profile |
 | DSH deterministic update | Pass on DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` with a local Messages server and the self-contained tarball |
+| DSH desktop real-host check | Pass on DSH `0.3.0-rc.2` desktop with adapter `0.2.2` and DeepSeek-V4.1-Flash. One live travel turn made one `render_iui` call with 11 valid ops. Reopening the stored turn restored one visible card. A local radio selection made zero requests and added no model turn. Evidence is in `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json` |
 
 The mock benchmark result is not a model result. The scenario fixture is a contract check, not model coverage. The hosted row uses DeepSeek `deepseek-flash` (served by `DeepSeek-V4.1-Flash-1017`). It reports each scenario on its own 20-task registry. The local Qwen row is historical comparison only.
 

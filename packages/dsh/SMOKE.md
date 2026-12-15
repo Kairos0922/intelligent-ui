@@ -1,8 +1,8 @@
 # DSH live and replay smoke test
 
-Date: 2026-10-27 (updated 2026-11-18 for the hosted pass smoke)
+Date: 2026-10-27 (updated 2026-12-15 for DSH 0.3.0-rc.2 desktop compatibility)
 
-Hosts: DeepSeek Harness Web `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4`
+Hosts: DeepSeek Harness Web `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4`. DeepSeek Harness Desktop `0.3.0-rc.2`.
 
 Runtime: Node `v26.11.1`, Chromium through Playwright
 
@@ -10,8 +10,41 @@ Environment:
 
 - Live runs: DSH `0.2.1-rc.2` and `0.2.1-rc.3` with adapter `0.2.1`, a temporary signed-in web profile, DeepSeek-V4.1-Flash, and Work details set to Verbose.
 - Deterministic runs: DSH `0.2.1-rc.2` npm runtime, the installed `0.2.1-rc.3` application, and DSH `0.2.1-rc.4` npm runtime. These runs used the self-contained `@intelligent-ui/dsh@0.2.2` tarball, a local DeepSeek Messages server, and no account.
+- Desktop live run: DSH `0.3.0-rc.2` with adapter `0.2.2`, the desktop profile, and DeepSeek-V4.1-Flash with Max reasoning.
 
-The repository contains no credential, token, screenshot, or session data.
+The package contains no credential, token, or session record. The sanitized evidence for the 2026-12-15 desktop run is in `specs/evidence/dsh-real-host/`.
+
+## DSH 0.3.0-rc.2 desktop compatibility (2026-12-15)
+
+Host: DeepSeek Harness desktop `0.3.0-rc.2` with Electron `44.11.5` and Chromium `152.0.7977.169`.
+
+Environment: desktop profile, adapter `0.2.2`, DeepSeek-V4.1-Flash, and Max reasoning.
+
+The adapter peer ranges are `@deepseek-ai/dsh-tools >=0.2.2-rc.3 <0.4.0` and `@deepseek-ai/cordis >=4.1.0 <5.0.0`.
+
+The desktop profile installed the self-contained tarball with `dsh plugin --profile desktop add`. The plugin page showed the running state. A source link was not used for this check. The linked package exposed local `0.2.2` host packages under Cordis `4.2` and failed with `cannot get property "root" without inject`.
+
+One live travel prompt ran with explicit limits. The prompt asked for no images, no search, no files, no shell, and one `render_iui` call. It asked for a Shanghai to Hangzhou 3-day trip for 2 people in Chinese. The answer was to include a conclusion, key numbers, a 3-option form, a day-grouped timeline, and a budget table.
+
+The turn used 52.4K tokens in 43.2 seconds. It made one `render_iui` call with 11 valid ops. DSH showed one model request retry notice. The envelope reported one invalid `copy_text` action with a missing text argument. The valid ops still rendered.
+
+DSH mounted two tool views during the retry. The old client dedupe hid and destroyed the surviving view when the transient duplicate mounted first and unmounted last. The final DOM had one hidden wrapper with an empty mount and zero visible cards.
+
+The client now uses `createSessionViewRegistry()` in `src/session-views.ts`. The registry keeps every host alive and picks the latest connected root by DOM order. When a transient view unmounts, the surviving card becomes visible. `tests/dsh-session-views.spec.ts` covers both cases.
+
+After the plugin rebuild and profile reinstall, reopening the stored turn restored one visible card. This check made no new model call. The card had a form, a timeline, and a budget table. It had zero horizontal overflow and no console errors. The primary action measured 44px high with a 999px radius and the host accent fill.
+
+A click on the second form option changed the selected row and the summary. The click made zero network requests and added no model turn. The visible text had no action envelope. The visible card count stayed at one.
+
+The evidence files are `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json`, `specs/evidence/dsh-real-host/dsh-0.3.0-travel-restored.png`, and `specs/evidence/dsh-real-host/dsh-0.3.0-travel-selected.png`.
+
+Limits:
+
+- The reopen check used stored `render_iui` meta ops from the single live turn.
+- No new model call ran after the client fix.
+- The form submit, answer action, and later model update were not rerun.
+- The local interaction check covered one radio selection.
+- This check covers one model, one prompt, and one host version.
 
 ## 2026-11-16 security update
 
@@ -25,7 +58,7 @@ DSH reads each `@deepseek-ai/dsh` or `@deepseek-ai/dsh-*` peer range. It compare
 
 Version 0.2.1 changed the peer to `>=0.2.1-rc.2 <0.3.0`. DSH accepts rc.2, rc.3, and rc.4 without an exemption. The install log has no `incompatible` or `exemption` message.
 
-The current peer range is `>=0.2.2-rc.3 <0.3.0`. The 0.2.1 line is no longer supported because DSH 0.2.1 pins `zod 4.4.3`, which is affected by GHSA-mrhx-c7xc-m3w5. DSH 0.2.2-rc.3 pins `zod 4.6.6`.
+The current DSH peer range is `>=0.2.2-rc.3 <0.4.0`. The current Cordis peer range is `>=4.1.0 <5.0.0`. The 0.2.1 line is no longer supported because DSH 0.2.1 pins `zod 4.4.3`, which is affected by GHSA-mrhx-c7xc-m3w5. DSH 0.2.2-rc.3 pins `zod 4.6.6`.
 
 ## Result
 
@@ -192,9 +225,9 @@ contains no credential or route token.
 - The deterministic runs used a local server, not a signed-in model. They check the DSH protocol, tool registration, toolview, and action path. They do not measure model compliance.
 - The live runs used one model and one click for each host version. They do not cover every block or model.
 - The rc.3 live model made one malformed op and corrected it. Another model can make a different error.
-- The tests check the DSH web profile only. They do not check the DSH desktop profile.
+- The 0.2.x smoke tests check the DSH web profile only. The 2026-12-15 check covers the DSH desktop profile.
 - DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` are release candidates. DSH `0.2.2-rc.3` is also a release candidate. A hosted pass web smoke was recorded on rc.3 on 2026-11-18. The older signed-in table/tabs runs used the 0.2.1 line. Run the tests after each DSH upgrade.
-- The tests kept screenshots and session records in a local temporary directory. The repository contains no screenshot or session data.
+- The smoke runs kept full session records in local temporary directories. The repository holds only sanitized evidence in `specs/evidence/`.
 
 ## Test files
 
