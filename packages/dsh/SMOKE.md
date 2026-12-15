@@ -36,6 +36,8 @@ After the plugin rebuild and profile reinstall, reopening the stored turn restor
 
 A click on the second form option changed the selected row and the summary. The click made zero network requests and added no model turn. The visible text had no action envelope. The visible card count stayed at one.
 
+A follow-up P9-60 fix in `packages/core/src/iui/md.ts` groups mixed label and list lines into real lists. Reopening the same stored turn showed two bullet lists with 4 and 3 items. Literal hyphen lines and numbered lines were 0. The check made no new model call. Evidence is in `specs/evidence/dsh-real-host/dsh-0.3.0-markdown-lists.json` and `specs/evidence/dsh-real-host/dsh-0.3.0-travel-lists.png`.
+
 The evidence files are `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json`, `specs/evidence/dsh-real-host/dsh-0.3.0-travel-restored.png`, and `specs/evidence/dsh-real-host/dsh-0.3.0-travel-selected.png`.
 
 Limits:

@@ -97,3 +97,9 @@
   `specs/evidence/dsh-real-host/dsh-0.3.0-travel-selected.png`。
 - 边界：重开验证使用该次真实回合已存的 meta 算子，修复后没有追加新的模型调用。
   表单提交、回答动作按钮与后续模型更新未重跑；本地交互只覆盖单选。
+- 后续 P9-60：该回合的“关键数字 + 4 条 `- `”和“小贴士 + 3 条 `- `”两个 `md`
+  算子原先把列表行显示成字面 `-`。修复 `packages/core/src/iui/md.ts` 后，重开同一已存
+  回合显示 2 个真实无序列表（4 项与 3 项），字面 `-` 行数为 0，横向溢出仍为 0，
+  时间线有序列表不受影响。仍无新增模型调用。证据见
+  `specs/evidence/dsh-real-host/dsh-0.3.0-markdown-lists.json` 和
+  `specs/evidence/dsh-real-host/dsh-0.3.0-travel-lists.png`。

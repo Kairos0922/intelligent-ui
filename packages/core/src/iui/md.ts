@@ -34,6 +34,17 @@ export function renderInline(md: string): DocumentFragment {
 const UL = /^\s*[-*]\s/;
 const OL = /^\s*\d+[.)]\s/;
 
+function appendMarkdownLine(f: DocumentFragment, line: string): void {
+  const heading = line.match(/^\s{0,3}#{1,6}\s+(.+)$/);
+  if (heading) {
+    const strong = document.createElement("strong");
+    strong.append(renderInline(heading[1] ?? ""));
+    f.append(strong);
+  } else {
+    f.append(renderInline(line.replace(/^\s{0,3}#{1,6}\s*/, "")));
+  }
+}
+
 /**
  * Render a streamed block whose markdown is still growing.
  * The block element may be swapped (p -> ul -> ol) while streaming;
@@ -53,8 +64,11 @@ export function renderBlock(
    *  element's own tag (headings keep their level) */
   const baseTag = (el: HTMLElement) => (el.dataset.tag ?? el.tagName).toUpperCase();
   const isHeading = /^H[1-6]$/.test(baseTag(container));
-  const isUl = allowList && !isHeading && lines.length > 0 && lines.every((l) => UL.test(l));
-  const isOl = allowList && !isHeading && lines.length > 0 && lines.every((l) => OL.test(l));
+  const canList = allowList && !isHeading;
+  const isList = (line: string) => UL.test(line) || OL.test(line);
+  const isUl = canList && lines.length > 0 && lines.every((l) => UL.test(l));
+  const isOl = canList && lines.length > 0 && lines.every((l) => OL.test(l));
+  const hasList = canList && lines.some(isList);
   const wantTag = isUl ? "UL" : isOl ? "OL" : baseTag(container);
 
   let el = container;
@@ -74,18 +88,41 @@ export function renderBlock(
       f.append(li);
     }
     el.replaceChildren(f);
+  } else if (hasList) {
+    const f = frag();
+    let index = 0;
+    while (index < lines.length) {
+      const line = lines[index] ?? "";
+      const ordered = OL.test(line);
+      if (ordered || UL.test(line)) {
+        const list = document.createElement(ordered ? "ol" : "ul");
+        while (index < lines.length) {
+          const item = lines[index] ?? "";
+          if (ordered ? !OL.test(item) : !UL.test(item)) break;
+          const li = document.createElement("li");
+          li.append(renderInline(item.replace(/^\s*(?:[-*]|\d+[.)])\s/, "")));
+          list.append(li);
+          index += 1;
+        }
+        f.append(list);
+      } else {
+        let first = true;
+        while (index < lines.length) {
+          const text = lines[index] ?? "";
+          if (isList(text)) break;
+          if (!first) f.append(document.createElement("br"));
+          appendMarkdownLine(f, text);
+          first = false;
+          index += 1;
+        }
+      }
+    }
+    el.replaceChildren(f);
   } else {
     const f = frag();
     lines.forEach((p, i) => {
       if (i) f.append(document.createElement("br"));
-      const heading = p.match(/^\s{0,3}#{1,6}\s+(.+)$/);
-      if (heading) {
-        const strong = document.createElement("strong");
-        strong.append(renderInline(heading[1] ?? ""));
-        f.append(strong);
-      } else {
-        f.append(renderInline(p.replace(/^\s{0,3}#{1,6}\s*/, "")));
-      }
+      appendMarkdownLine(f, p);
     });
     el.replaceChildren(f);
   }
