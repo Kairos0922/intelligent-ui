@@ -2,7 +2,7 @@
   "name": "@intelligent-ui/core",
   "version": "0.2.2",
   "type": "module",
-  "description": "Host-neutral runtime for agent apps: IUI-1 NDJSON compiler, 34 UI blocks, agent prompt and tool schema, validation, extractors, and action envelope.",
+  "description": "Host-neutral runtime for agent apps: IUI-1 NDJSON compiler, 35 UI blocks, agent prompt and tool schema, validation, extractors, and action envelope.",
   "license": "MIT",
   "author": "Intelligent UI contributors",
   "repository": {
@@ -39,6 +39,10 @@
       "types": "./dist-lib/types/sdk/agent.d.ts",
       "import": "./dist-lib/agent.js"
     },
+    "./compose": {
+      "types": "./dist-lib/types/sdk/compose.d.ts",
+      "import": "./dist-lib/compose.js"
+    },
     "./a2ui": {
       "types": "./dist-lib/types/sdk/a2ui-entry.d.ts",
       "import": "./dist-lib/a2ui.js"
@@ -53,7 +57,7 @@
   "scripts": {
     "dev": "vite --port 5173 --strictPort --host 127.0.0.1",
     "build": "npm run build:lib",
-    "build:lib": "vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/postbuild-lib.mjs",
+    "build:lib": "vite build -c vite.lib.config.ts && vite build -c vite.compose.config.ts && tsc -p tsconfig.lib.json && node scripts/postbuild-lib.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --port 4173 --strictPort",
     "prepack": "npm run build:lib"

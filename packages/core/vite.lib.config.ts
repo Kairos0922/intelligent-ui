@@ -7,6 +7,7 @@ import { defineConfig } from "vite";
  *
  * Emits dist-lib/index.js (runtime), dist-lib/agent.js (model-facing helpers),
  * dist-lib/intelligent-ui.css and declaration files under dist-lib/types.
+ * The separate vite.compose.config.ts emits dist-lib/compose.js.
  */
 export default defineConfig({
   publicDir: false,

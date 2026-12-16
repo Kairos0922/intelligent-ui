@@ -58,6 +58,7 @@ The host keeps its chat shell, sidebar, and input box. The package controls only
 | `BLOCK_CATALOG` | `.` | The 35 block specifications. |
 | `createTheme(theme, env?)` | `.`, `./agent` | Resolve a host theme and art-direction preset. |
 | `ART_DIRECTION_PRESETS` | `.`, `./agent` | Named host palettes, shapes and caption styles. |
+| `composeClaimProofAction(input)` | `./compose` | Build a claim, proof block and host action in order. |
 | `iuiSystemPrompt(options)` | `./agent` | Build a system prompt section. |
 | `iuiTool(options)` | `./agent` | Build the `render_iui` tool definition. |
 | `parseAgentText(text)` | `./agent` | Extract `iui` fences from a complete answer. |
@@ -96,6 +97,12 @@ const ui = createIntelligentUI({
 ```
 
 Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md#63-empty-state-actions) for the full contract.
+
+## Claim-proof-action composition
+
+The `./compose` entry builds an ordered landing answer from existing blocks. It does not create a new block. The host supplies the claim, one proof block, an optional explanation and provenance note, and an optional action. When an action is set, the host manifest must declare it and its arguments must pass the schema.
+
+Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md#92-claim-proof-action-composition) for the full contract.
 
 ## Agent use
 

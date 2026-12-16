@@ -132,23 +132,19 @@ default, not the stylesheet text: pill radius, 44px height, accent fill,
 4.5:1 label contrast, non-zero transition, a forced active transform, a
 forced focus ring and a reduced-motion transition near zero.
 
-## Deferred, with reasons
+## Resolved since this record
 
-- **Filter bar.** Airbnb's search and filter language is still missing as a
-  first-class block. The map select and chips are not a replacement. This
-  needs a schema, action contract and renderer, not only CSS.
-- **Empty-state action.** Duolingo's one-next-action principle is not yet
-  applied to empty blocks. Those blocks need a host action, so this is a
-  contract change.
-- **Property rows.** Notion's inline property model would improve dashboards,
-  but the current table block is already close and a new block would expand
-  the catalog.
-- **Art-direction presets.** Aesop and Pentagram suggest warm image presets
-  and caption hierarchy. These belong in a host theme preset, not in block
-  defaults, because the host owns media and brand.
-- **Landing composition.** Stripe's claim-proof-action sequence is already
-  reflected in the travel information order. A reusable landing block is a
-  larger product decision.
+- **Filter bar.** P9-61 added the 34th catalog block, localized chrome and a
+  DSH plain-prompt route.
+- **Empty-state action.** P9-62 added the host-owned resolver, one manifest
+  action and the quiet-signal pill style.
+- **Property rows.** P9-63 added the 35th block with label and value rows,
+  notes, tone dots and a localized empty state.
+- **Art-direction presets.** P9-64 added the quietSignal, gallery and
+  technical presets, host overrides and caption tokens.
+- **Landing composition.** P9-65 added `composeClaimProofAction` in the
+  `./compose` entry. It uses existing blocks, requires host capabilities for
+  an action and passes host provenance through unchanged.
 
 ## What this does not prove
 

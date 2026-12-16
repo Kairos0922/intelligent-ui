@@ -20,6 +20,10 @@
  * 2026-12-16 (P9-64): i18n shared chunk budget raised 38912 -> 39936
  * and DSH client budget 92160 -> 93184 for the host art-direction
  * presets and caption tokens shared with the theme engine.
+ *
+ * 2026-12-17 (P9-65): the separate ./compose entry gets a 4096 gzip
+ * budget for the host claim-proof-action helper, so hosts that do not
+ * compose landing answers do not pay for it in the core entry.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -27,6 +31,7 @@ import { gzipSync } from "node:zlib";
 const targets = [
   { path: "packages/core/dist-lib/index.js", budget: 33792 },
   { path: "packages/core/dist-lib/agent.js", budget: 11264 },
+  { path: "packages/core/dist-lib/compose.js", budget: 4096 },
   { path: "packages/core/dist-lib/a2ui.js", budget: 4096 },
   { path: "packages/core/dist-lib/agui.js", budget: 4096 },
   { path: "packages/core/dist-lib/intelligent-ui.css", budget: 12288 },

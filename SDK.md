@@ -612,13 +612,48 @@ Build sizes:
 
 | File | Raw | Gzip |
 |---|---|---|
-| `intelligent-ui.css` | 49.8 KB | 9.5 KB |
-| `index.js` | 103.8 KB | 29.0 KB |
-| `agent.js` | 31.0 KB | 10.4 KB |
-| `a2ui.js` (`./a2ui` entry) | 4.1 KB | 1.5 KB |
-| `agui.js` (`./agui` entry) | 3.9 KB | 1.3 KB |
+| `intelligent-ui.css` | 63.5 KB | 11.5 KB |
+| `index.js` | 113.2 KB | 31.6 KB |
+| `agent.js` | 32.0 KB | 10.8 KB |
+| `compose.js` (`./compose` entry) | 7.9 KB | 2.6 KB |
+| `a2ui.js` (`./a2ui` entry) | 4.0 KB | 1.5 KB |
+| `agui.js` (`./agui` entry) | 3.8 KB | 1.2 KB |
 
 The package tarball contains no images or fonts.
+
+### 9.2 Claim-proof-action composition
+
+Use `composeClaimProofAction` from the `./compose` entry to build a landing answer from existing blocks.
+
+The helper returns a complete op list. The answer envelope is first. The claim is next. The proof block follows. Optional explanation and provenance prose come after the proof. The host action is last, or in the footer of a trailing form.
+
+```ts
+import { encodeOps } from "@intelligent-ui/core";
+import { composeClaimProofAction } from "@intelligent-ui/core/compose";
+
+const ops = composeClaimProofAction({
+  claim: "Plan the day once",
+  claimLevel: 2,
+  proof: {
+    type: "properties",
+    props: {
+      title: "This week",
+      items: [{ label: "Focus time", value: "6h 20m" }],
+    },
+  },
+  explanation: "Measured from saved tasks.",
+  provenanceNote: "Source: host records.",
+  action: { name: "start_day", label: "Start the day" },
+  capabilities,
+  locale: "en-US",
+  timeZone: "UTC",
+});
+ui.ingest(encodeOps(ops));
+```
+
+The helper does not invent an action or a trust decision. When `action` is set, `capabilities` must declare it. Its arguments must pass the manifest schema. Its risk must be read or reversible. The helper puts one action in the envelope and links it from `slots.primaryAction`. Omit `action` for a read-only landing.
+
+The claim accepts Markdown. `claimLevel` can be `2`, `3` or `4` to make the claim a real heading. Generated ids use `idPrefix`, default `landing`. `provenance` is host data and passes through unchanged. `explanation` and `provenanceNote` populate the `explanation` and `provenance` slots.
 
 ## 10. Runtime API
 
@@ -773,11 +808,12 @@ Source entry points:
 |---|---|
 | `packages/core/src/sdk/index.ts` | Runtime entry. |
 | `packages/core/src/sdk/agent.ts` | Agent entry. |
+| `packages/core/src/sdk/compose.ts` | Claim-proof-action composition entry. |
 | `packages/core/src/sdk/catalog.ts` | Block catalog. |
 | `packages/core/src/sdk/transport.ts` | Stream transport. |
 | `packages/core/src/styles/sdk.css` | CSS entry. |
 
-The `exports` map supplies the type declarations for `.` and `./agent`. Keep the CSS and block registration side effects in the build. Do not mark all JavaScript as side-effect free. The block registry uses a module side effect.
+The `exports` map supplies the type declarations for `.`, `./agent` and `./compose`. Keep the CSS and block registration side effects in the build. Do not mark all JavaScript as side-effect free. The block registry uses a module side effect.
 
 ## 14. Test record
 
@@ -785,7 +821,7 @@ The `exports` map supplies the type declarations for `.` and `./agent`. Keep the
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 178 of 178 pass |
+| Node tests | 181 of 181 pass |
 | Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |
