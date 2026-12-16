@@ -1,6 +1,6 @@
 # @intelligent-ui/core
 
-Host-neutral runtime for Intelligent UI. The package supplies the IUI-1 compiler, validation and repair, the agent prompt and tool contract, and the action envelope. The catalog has 34 blocks: 6 media, 3 layout, 9 content, 9 interactive, and 7 domain, including travel pass and the Day-plan taskList/reminder.
+Host-neutral runtime for Intelligent UI. The package supplies the IUI-1 compiler, validation and repair, the agent prompt and tool contract, and the action envelope. The catalog has 35 blocks: 6 media, 3 layout, 10 content, 9 interactive, and 7 domain, including travel pass and the Day-plan taskList/reminder.
 
 No code touches the DOM outside the mount container. The `@intelligent-ui/core/agent` entry point operates on a server.
 
@@ -143,4 +143,4 @@ The core source is in `packages/core/src/`. The build output is in `packages/cor
 
 ## License
 
-MIT. Read [LICENSE](LICENSE) and [NOTICE.md](https://github.com/Kairos0922/intelligent-ui/blob/main/NOTICE.md). The catalog has 34 blocks. There are no demo blocks.
+MIT. Read [LICENSE](LICENSE) and [NOTICE.md](https://github.com/Kairos0922/intelligent-ui/blob/main/NOTICE.md). The catalog has 35 blocks. There are no demo blocks.

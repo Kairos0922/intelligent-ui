@@ -20,6 +20,17 @@ const SAMPLES: Record<string, unknown> = {
   },
   chips: { items: ["Alpha", "Beta", "Gamma"] },
   card: { eyebrow: "NOTE", title: "Card title", body: "Body copy for the card." },
+  properties: {
+    eyebrow: "BOOKING",
+    title: "Trip details",
+    items: [
+      { label: "Status", value: "Confirmed", tone: "success", note: "Paid on 2 May" },
+      { label: "Travelers", value: "2 adults" },
+      { label: "Reference", value: "`X7K2Q9`" },
+      { label: "Total", value: "**€840**" },
+    ],
+    caption: "Updated from host data.",
+  },
   chart: {
     title: "Weekly active agents",
     labels: ["Mon", "Tue", "Wed"],

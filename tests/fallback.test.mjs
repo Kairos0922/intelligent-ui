@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { BLOCK_CATALOG, opsToMarkdown } from "../packages/core/dist-lib/agent.js";
 
 test("P9-11 every catalog block has a non-empty text fallback", () => {
-  assert.equal(BLOCK_CATALOG.length, 34);
+  assert.equal(BLOCK_CATALOG.length, 35);
   for (const block of BLOCK_CATALOG) {
     const md = opsToMarkdown([{ t: "comp", id: "c1", type: block.type, props: {} }, { t: "done" }]);
     assert.ok(md.includes(`[Interactive ${block.type}`), `${block.type} fallback missing`);

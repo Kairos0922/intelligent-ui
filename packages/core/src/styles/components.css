@@ -2562,6 +2562,104 @@ svg.iui-bike .callout text {
   margin: var(--iui-content-gap) 0 0;
 }
 
+.iui-properties {
+  background: var(--iui-surface);
+  padding: var(--iui-card-padding);
+}
+
+.iui-property-list {
+  margin: 0;
+  padding: 0;
+}
+
+.iui-property-row {
+  border-top: 1px solid var(--iui-border-soft);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(110px, 0.34fr) minmax(0, 1fr);
+  padding: 12px 0;
+}
+
+.iui-property-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.iui-property-row:last-child {
+  padding-bottom: 0;
+}
+
+.iui-property-label {
+  align-items: flex-start;
+  color: var(--iui-muted);
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  line-height: 20px;
+  margin: 0;
+}
+
+.iui-property-dot {
+  background: var(--iui-subtle);
+  border-radius: 50%;
+  flex: none;
+  height: 8px;
+  margin-top: 6px;
+  width: 8px;
+}
+
+.iui-property-row[data-tone="info"] .iui-property-dot {
+  background: var(--iui-accent);
+}
+
+.iui-property-row[data-tone="success"] .iui-property-dot {
+  background: var(--iui-success);
+}
+
+.iui-property-row[data-tone="warning"] .iui-property-dot {
+  background: var(--iui-warning);
+}
+
+.iui-property-row[data-tone="danger"] .iui-property-dot {
+  background: var(--iui-danger);
+}
+
+.iui-property-value {
+  color: var(--iui-text);
+  font-size: 14px;
+  line-height: 20px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iui-property-value a {
+  color: var(--iui-link);
+}
+
+.iui-property-value code {
+  background: var(--iui-chip);
+  border-radius: var(--iui-radius-xs);
+  font-family: var(--iui-font-mono);
+  font-size: 13px;
+  padding: 0px 4px;
+}
+
+.iui-property-note {
+  color: var(--iui-muted);
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 2px;
+}
+
+@media (max-width: 520px) {
+  .iui-property-row {
+    gap: 2px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .iui-prose .iui-panel-footnote {
   margin-top: var(--iui-content-gap);
 }

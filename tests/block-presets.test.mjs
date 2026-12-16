@@ -25,10 +25,10 @@ test("every preset stays inside the catalog without demoted blocks", () => {
 });
 
 test("presetPromptBlocks matches the declared lists", () => {
-  assert.equal(presetPromptBlocks("personalAgent").length, 15);
-  assert.equal(presetPromptBlocks("dataAnalysis").length, 9);
-  assert.equal(presetPromptBlocks("dailyTravel").length, 13);
-  assert.equal(presetPromptBlocks("dailyLife").length, 12);
+  assert.equal(presetPromptBlocks("personalAgent").length, 16);
+  assert.equal(presetPromptBlocks("dataAnalysis").length, 10);
+  assert.equal(presetPromptBlocks("dailyTravel").length, 14);
+  assert.equal(presetPromptBlocks("dailyLife").length, 13);
   assert.deepEqual(
     presetPromptBlocks("personalAgent").map((block) => block.type).sort(),
     [...BLOCK_PRESETS.personalAgent].sort(),

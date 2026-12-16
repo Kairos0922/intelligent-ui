@@ -347,7 +347,7 @@ The host owns the message, label, arguments, and action destination. The runtime
 
 The default message uses the answer locale. English and Chinese defaults are available for the current empty branches. A message override can supply host copy in any language.
 
-Reason codes are `no-chart-data`, `no-metrics`, `no-timeline-entries`, `no-calendar-events`, `no-matrix-data`, `no-code`, `no-diff-lines`, `no-files`, `no-formula`, `no-flashcards`, and `no-tasks`.
+Reason codes are `no-chart-data`, `no-metrics`, `no-properties`, `no-timeline-entries`, `no-calendar-events`, `no-matrix-data`, `no-code`, `no-diff-lines`, `no-files`, `no-formula`, `no-flashcards`, and `no-tasks`.
 
 ## 7. Validation
 
@@ -397,7 +397,7 @@ The `createIuiExtractor()` `onIssue` callback does not stop the stream. Text out
 
 ## 8. Blocks
 
-The default catalog has 34 blocks: 6 `media`, 3 `layout`, 9 `content`, 9 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
+The default catalog has 35 blocks: 6 `media`, 3 `layout`, 10 `content`, 9 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
 
 <!-- generated:catalog-table:start -->
 | Type | Kind | Title | Description |
@@ -410,6 +410,7 @@ The default catalog has 34 blocks: 6 `media`, 3 `layout`, 9 `content`, 9 `intera
 | `mediaRow` | media | Media row | A row of photo cards with a title and optional subtitle (products, recipes, places). |
 | `chips` | layout | Tag chips | A single row of small tag chips (dietary tags, categories, amenities). |
 | `card` | content | Summary card | A generic bordered card with an eyebrow, heading, body copy and a list. Use for tips, summaries, key facts. |
+| `properties` | content | Property rows | Compact key-value property rows with a label column, a value column and optional status dots. Use for booking details, order facts, account fields or a short summary. Use matrix for multi-option comparisons. |
 | `chart` | content | Chart | Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions, keep it to one question per chart and never mix units on one axis, use one chart per metric. |
 | `stats` | content | Metric stats | A compact grid of KPI cards: label, display value, optional change/trend and detail. Use for dashboards, summaries and before/after comparisons. |
 | `menu` | domain | Menu list | Restaurant-style menu: a photo, dish name and description per row. |

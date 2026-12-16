@@ -163,7 +163,8 @@ export type EmptyStateReason =
   | "no-files"
   | "no-formula"
   | "no-flashcards"
-  | "no-tasks";
+  | "no-tasks"
+  | "no-properties";
 
 export interface EmptyStateAction {
   /** Action name declared in the host capability manifest. */

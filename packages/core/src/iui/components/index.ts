@@ -5,3 +5,4 @@ import "../day-plan";
 import "./insights";
 import "./map";
 import "./pass";
+import "./properties";

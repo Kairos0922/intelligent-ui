@@ -224,6 +224,7 @@ test("empty blocks use localized defaults and host translation overrides", async
     const blocks = [
       { id: "empty-chart", type: "chart", props: { title: "趋势", labels: [], series: [] } },
       { id: "empty-stats", type: "stats", props: { title: "指标", items: [] } },
+      { id: "empty-properties", type: "properties", props: { title: "详情", items: [] } },
       { id: "empty-timeline", type: "timeline", props: { title: "时间线", items: [] } },
       { id: "empty-calendar", type: "calendar", props: { month: "2026-10", events: [] } },
       { id: "empty-matrix", type: "matrix", props: { title: "对比", columns: [], rows: [] } },
@@ -253,6 +254,7 @@ test("empty blocks use localized defaults and host translation overrides", async
   const cases = [
     ["chart", "no-chart-data", "这里还没有数据"],
     ["stats", "no-metrics", "暂无指标"],
+    ["properties", "no-properties", "暂无详情"],
     ["timeline", "no-timeline-entries", "暂无时间线"],
     ["calendar", "no-calendar-events", "暂无日程"],
     ["matrix", "no-matrix-data", "暂无对比数据"],

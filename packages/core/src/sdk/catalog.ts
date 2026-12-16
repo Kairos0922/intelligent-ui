@@ -162,6 +162,41 @@ export const BLOCK_CATALOG: BlockSpec[] = [
     },
   },
   {
+    type: "properties",
+    title: "Property rows",
+    description: "Compact key-value property rows with a label column, a value column and optional status dots. Use for booking details, order facts, account fields or a short summary. Use matrix for multi-option comparisons.",
+    kind: "content",
+    props: {
+      type: "object",
+      required: ["items"],
+      properties: {
+        eyebrow: s("Optional small label above the heading"),
+        title: s("Optional section heading"),
+        sub: s("Optional subtitle"),
+        items: arr(
+          obj(
+            {
+              label: s("Property label"),
+              value: s("Property value; may contain **bold**, *italic*, `code` or a link"),
+              note: s("Optional supporting note"),
+              tone: s("Optional status dot color", {
+                enum: ["neutral", "info", "success", "warning", "danger"],
+              }),
+            },
+            ["label", "value"],
+          ),
+          "1–12 property rows",
+        ),
+        caption: s("Optional footnote"),
+      },
+    },
+    state: [
+      { path: "items", description: "replace all property rows" },
+      { path: "title", description: "replace the heading" },
+      { path: "sub", description: "replace the subtitle" },
+    ],
+  },
+  {
     type: "chart",
     title: "Chart",
     description: "Line, area or grouped-bar chart for numeric data. Use for trends, comparisons and distributions; keep it to one question per chart and never mix units on one axis, use one chart per metric.",

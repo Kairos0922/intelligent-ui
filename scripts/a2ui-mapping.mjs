@@ -13,6 +13,7 @@ const MAP = {
   mediaRow: ["composite", "List of Card(Image+Text)"],
   chips: ["composite", "Row of Button chips"],
   card: ["basic", "Card"],
+  properties: ["composite", "List of label/value Text rows"],
   chart: ["extension", "Chart"],
   stats: ["composite", "Grid of Card metrics"],
   menu: ["custom", "Domain list component"],
@@ -51,7 +52,7 @@ for (const block of BLOCK_CATALOG) {
 }
 const extras = Object.keys(MAP).filter((t) => !BLOCK_CATALOG.some((b) => b.type === t));
 if (extras.length) throw new Error(`stale mappings: ${extras.join(",")}`);
-if (rows.length !== 34) throw new Error(`expected 34 blocks, got ${rows.length}`);
+if (rows.length !== 35) throw new Error(`expected 35 blocks, got ${rows.length}`);
 
 const total = rows.length;
 console.log(`blocks=${total} ` + Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(" "));

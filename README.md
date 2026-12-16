@@ -11,7 +11,7 @@ The name separates two responsibilities. The model supplies the intelligence. Th
 ## What it does
 
 - The core runtime compiles the IUI-1 JSON Lines stream into an answer.
-- The block catalog has 34 blocks: 6 `media`, 3 `layout`, 9 `content`, 9 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
+- The block catalog has 35 blocks: 6 `media`, 3 `layout`, 10 `content`, 9 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
 - The validator checks each op before it reaches the DOM.
 - The agent contract supplies a system prompt and the `render_iui` tool.
 - The adapter layer gives one action format and one lifecycle to all hosts.
@@ -25,7 +25,7 @@ The core does not depend on DSH or on a browser chat shell. The agent entry poin
 
 | Package | Function | Source status |
 |---|---|---|
-| `@intelligent-ui/core` | Runtime, protocol, 34 blocks, validator, agent contract | Ready |
+| `@intelligent-ui/core` | Runtime, protocol, 35 blocks, validator, agent contract | Ready |
 | `@intelligent-ui/adapter` | Host-neutral action, theme, and lifecycle layer | Ready |
 | `@intelligent-ui/react` | React component and imperative handle | Ready |
 | `@intelligent-ui/ai-sdk` | Vercel AI SDK tool-part renderer | Ready |

@@ -14,6 +14,7 @@ catalog level. composite = built from basic parts. custom = domain component.
 | `mediaRow` | media | composite | List of Card(Image+Text) |
 | `chips` | layout | composite | Row of Button chips |
 | `card` | content | basic | Card |
+| `properties` | content | composite | List of label/value Text rows |
 | `chart` | content | extension | Chart |
 | `stats` | content | composite | Grid of Card metrics |
 | `menu` | domain | custom | Domain list component |
@@ -41,7 +42,7 @@ catalog level. composite = built from basic parts. custom = domain component.
 | `formula` | content | extension | Math |
 | `flashcards` | interactive | extension | FlashcardFlip |
 
-Counts: composite 17, basic 2, extension 6, custom 9 (total 34).
+Counts: composite 18, basic 2, extension 6, custom 9 (total 35).
 
 Known shape gaps (composites first, new blocks only after probe evidence):
 - Annotated figure with tappable parts: only the bike domain instance exists.

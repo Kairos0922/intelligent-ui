@@ -127,6 +127,7 @@ type MessageKey =
   | "noFiles"
   | "noFormula"
   | "noFlashcards"
+  | "noProperties"
   | "comparisonMatrix"
   | "bestValue"
   | "bestHigher"
@@ -234,6 +235,7 @@ const EN: Record<MessageKey, string> = {
   noFiles: "No files",
   noFormula: "No formula",
   noFlashcards: "No flashcards",
+  noProperties: "No details",
   comparisonMatrix: "Comparison matrix",
   bestValue: "Best value",
   bestHigher: "Higher is better · highlighted cell is best in each row",
@@ -342,6 +344,7 @@ const ZH: Partial<Record<MessageKey, string>> = {
   noFiles: "暂无文件",
   noFormula: "暂无公式",
   noFlashcards: "暂无卡片",
+  noProperties: "暂无详情",
   comparisonMatrix: "对比矩阵",
   bestValue: "最佳值",
   bestHigher: "数值越高越好 · 每行高亮为最佳值",
