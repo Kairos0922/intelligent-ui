@@ -11,7 +11,12 @@ import { mountBlock } from "./block-samples.js";
 
 const SELECTED_ACTIONS = new Set(["form", "filterBar", "tabs", "checklist", "packing", "calendar"]);
 
-function applySelectedAction(page: import("@playwright/test").Page, kind: string) {
+async function applySelectedAction(page: import("@playwright/test").Page, kind: string) {
+  // Selected snapshots capture the settled state. Disable transitions so a
+  // loaded CI runner cannot catch a control between its old and new paint.
+  await page.addStyleTag({
+    content: "*, *::before, *::after { transition: none !important; animation: none !important; }",
+  });
   return page.evaluate((actionKind) => {
     switch (actionKind) {
       case "form":
