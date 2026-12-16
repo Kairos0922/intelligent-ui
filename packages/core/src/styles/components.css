@@ -2567,6 +2567,18 @@ svg.iui-bike .callout text {
   padding: var(--iui-card-padding);
 }
 
+.iui-properties .iui-eyebrow {
+  line-height: 16px;
+}
+
+.iui-properties .iui-panel-sub {
+  line-height: 20px;
+}
+
+.iui-properties .iui-panel-footnote {
+  line-height: 18px;
+}
+
 .iui-property-list {
   margin: 0;
   padding: 0;
