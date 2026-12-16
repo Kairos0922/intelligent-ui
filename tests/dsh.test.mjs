@@ -467,6 +467,59 @@ test("P9-42 layout group resolves and validates", async () => {
   assert.match(problems[0], /layout\.gridGap/);
 });
 
+test("P9-64 art-direction presets drive host palette and figure caption hierarchy", async () => {
+  const { ART_DIRECTION_PRESETS, createTheme, resolveTheme, validateTheme } = await import(
+    "../packages/core/dist-lib/agent.js"
+  );
+  assert.deepEqual(Object.keys(ART_DIRECTION_PRESETS), ["quietSignal", "gallery", "technical"]);
+  for (const [name, preset] of Object.entries(ART_DIRECTION_PRESETS)) {
+    assert.equal(preset.light.artDirection, undefined);
+    assert.equal(preset.dark.artDirection, undefined);
+    assert.deepEqual(validateTheme({ ...preset.light, artDirection: name }), []);
+    assert.deepEqual(validateTheme({ ...preset.dark, artDirection: name, mode: "dark" }), []);
+    const resolved = createTheme({ artDirection: name, mode: "dark" }, { dark: true });
+    assert.equal(resolved.mode, "dark");
+    assert.equal(resolved.artDirection, name);
+    assert.deepEqual(resolved.warnings, []);
+  }
+  const gallery = createTheme({ artDirection: "gallery" });
+  assert.equal(gallery.cssVariables["--iui-surface"], "#fffdf8");
+  assert.equal(gallery.cssVariables["--iui-button-primary-bg"], "#6f5636");
+  assert.equal(gallery.cssVariables["--iui-link"], "#6f5636");
+  assert.equal(gallery.cssVariables["--iui-caption-size"], "12px");
+  assert.equal(gallery.cssVariables["--iui-caption-tracking"], "0.08em");
+  assert.equal(gallery.cssVariables["--iui-caption-transform"], "uppercase");
+  assert.equal(gallery.cssVariables["--iui-radius-lg"], "4px");
+  const galleryDark = createTheme({ artDirection: "gallery", mode: "auto", density: "compact" }, { dark: true });
+  assert.equal(galleryDark.mode, "dark");
+  assert.equal(galleryDark.cssVariables["--iui-surface"], "#211e1a");
+  assert.equal(galleryDark.cssVariables["--iui-button-primary-text"], "#1b1814");
+  assert.equal(galleryDark.cssVariables["--iui-option-min-height"], "40px");
+  const overridden = createTheme({
+    artDirection: "gallery",
+    colors: { actionPrimary: "#123456", link: "#654321" },
+    typography: { captionSize: "14px", captionTracking: "0.02em", captionTransform: "none" },
+  });
+  assert.equal(overridden.cssVariables["--iui-button-primary-bg"], "#123456");
+  assert.equal(overridden.cssVariables["--iui-link"], "#654321");
+  assert.equal(overridden.cssVariables["--iui-caption-size"], "14px");
+  assert.equal(overridden.cssVariables["--iui-caption-tracking"], "0.02em");
+  assert.equal(overridden.cssVariables["--iui-caption-transform"], "none");
+  assert.equal(overridden.cssVariables["--iui-radius-lg"], "4px");
+  const directDark = resolveTheme({ artDirection: "technical", mode: "dark" });
+  assert.equal(directDark["--iui-surface"], "#181b21");
+  assert.equal(resolveTheme({ artDirection: "quietSignal" })["--iui-surface"], undefined);
+  const problems = validateTheme({
+    artDirection: "retro",
+    typography: { captionSize: "20px", captionTracking: "wide", captionTransform: "smallcaps" },
+  });
+  assert.equal(problems.length, 4);
+  assert.match(problems[0], /captionSize/);
+  assert.match(problems[1], /captionTracking/);
+  assert.match(problems[2], /captionTransform/);
+  assert.match(problems[3], /artDirection/);
+});
+
 test("P9-43 timeline pattern guidance reaches the prompt", async () => {
   const { prompt } = register();
   assert.match(prompt, /one event per item/);

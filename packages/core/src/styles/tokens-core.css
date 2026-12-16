@@ -25,6 +25,9 @@
   --iui-font-size: 16px;
   --iui-line-height: 1.5;
   --iui-tracking: 0;
+  --iui-caption-size: 13px;
+  --iui-caption-tracking: 0;
+  --iui-caption-transform: none;
   --iui-bg: var(--iui-neutral-50);
   --iui-text: var(--iui-neutral-900);
   --iui-muted: var(--iui-neutral-600);

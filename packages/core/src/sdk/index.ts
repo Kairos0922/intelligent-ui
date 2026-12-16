@@ -660,8 +660,24 @@ export function encodeOps(ops: Op[]): string {
 }
 
 export { defineBlock, BLOCK_CATALOG, DEMOTED_BLOCK_TYPES, registerBlockSpec };
-export { createTheme, DENSITY_PRESETS, isResolvedTheme, resolveTheme, validateTheme } from "./theme.js";
-export type { DensityPreset, GUITheme, GuiDensity, GuiMode, ResolvedTheme, ThemeDensity } from "./theme.js";
+export {
+  ART_DIRECTION_PRESETS,
+  createTheme,
+  DENSITY_PRESETS,
+  isResolvedTheme,
+  resolveTheme,
+  validateTheme,
+} from "./theme.js";
+export type {
+  ArtDirectionName,
+  ArtDirectionPreset,
+  DensityPreset,
+  GUITheme,
+  GuiDensity,
+  GuiMode,
+  ResolvedTheme,
+  ThemeDensity,
+} from "./theme.js";
 export type { Op, Mount, ValidationIssue };
 export type { ConnectOptions, StreamSource } from "./transport";
 export {

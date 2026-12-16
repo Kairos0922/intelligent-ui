@@ -55,7 +55,9 @@ The host keeps its chat shell, sidebar, and input box. The package controls only
 | `createIntelligentUI(options)` | `.` | Mount a streaming answer surface. |
 | `encodeOps(ops)` | `.` | Convert ops to IUI-1 NDJSON. |
 | `defineBlock(type, mount)` | `.` | Register a custom block. |
-| `BLOCK_CATALOG` | `.` | The 34 block specifications. |
+| `BLOCK_CATALOG` | `.` | The 35 block specifications. |
+| `createTheme(theme, env?)` | `.`, `./agent` | Resolve a host theme and art-direction preset. |
+| `ART_DIRECTION_PRESETS` | `.`, `./agent` | Named host palettes, shapes and caption styles. |
 | `iuiSystemPrompt(options)` | `./agent` | Build a system prompt section. |
 | `iuiTool(options)` | `./agent` | Build the `render_iui` tool definition. |
 | `parseAgentText(text)` | `./agent` | Extract `iui` fences from a complete answer. |

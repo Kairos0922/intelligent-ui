@@ -571,6 +571,40 @@ Common tokens:
 | `--iui-solid`, `--iui-on-solid` | Strong button colors. |
 | `--iui-focus` | Focus ring color. |
 | `--iui-font`, `--iui-font-size`, `--iui-line-height` | Text style. |
+| `--iui-caption-size`, `--iui-caption-tracking`, `--iui-caption-transform` | Figure caption style. |
+
+### 9.1 Art direction presets
+
+Hosts can select a preset instead of setting every color and shape token. Presets change color, shape and caption style only. They do not change block structure or hit areas.
+
+| Preset | Direction |
+|---|---|
+| `quietSignal` | Warm paper neutrals and a cobalt action signal. |
+| `gallery` | Warm gallery neutrals and umber actions with tracked captions. |
+| `technical` | Cool document neutrals with crisp corners and tracked captions. |
+
+Use `createTheme` to resolve a preset for the current mode:
+
+```ts
+const theme = createTheme({ artDirection: "gallery", mode: "auto" }, { dark: isDark });
+createIntelligentUI({
+  container,
+  theme: theme.mode,
+  guiTheme: theme,
+});
+```
+
+Explicit theme fields override preset values. For example, `colors.actionPrimary` replaces the gallery action fill. The `quietSignal` preset keeps the base tokens.
+
+Figure captions use three typography fields:
+
+| Field | Range |
+|---|---|
+| `captionSize` | A length from `11px` to `15px`. |
+| `captionTracking` | `0` or a positive length, for example `0.08em`. |
+| `captionTransform` | `none` or `uppercase`. |
+
+The default values keep the 13px muted caption. The `gallery` and `technical` presets set `12px`, uppercase and tracked captions. Host theme values can replace them.
 
 The component column uses a 456 px reference width. A host column from 420 px to 720 px is best. The CSS is fluid.
 
@@ -592,6 +626,7 @@ The package tarball contains no images or fonts.
 const ui = createIntelligentUI({
   container: HTMLElement,
   theme?: "light" | "dark" | "auto" | "inherit",
+  guiTheme?: GUITheme | ResolvedTheme,
   darkSelector?: string,
   tokens?: Record<string, string>,
   className?: string,
@@ -750,7 +785,7 @@ The `exports` map supplies the type declarations for `.` and `./agent`. Keep the
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 177 of 177 pass |
+| Node tests | 178 of 178 pass |
 | Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |

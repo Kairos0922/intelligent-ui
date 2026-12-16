@@ -2434,8 +2434,11 @@ svg.iui-bike .callout text {
 }
 
 .iui-figure figcaption {
-  font-size: 13px;
+  color: var(--iui-muted);
+  font-size: var(--iui-caption-size);
+  letter-spacing: var(--iui-caption-tracking);
   margin-top: 8px;
+  text-transform: var(--iui-caption-transform);
 }
 
 .iui-img-placeholder {

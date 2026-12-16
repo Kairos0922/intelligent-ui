@@ -16,6 +16,10 @@
  * 2026-12-16 (P9-61): CSS budget raised 11264 -> 12288 and DSH host
  * budget 43008 -> 44032 for the first-class filterBar renderer, catalog
  * entry, localized chrome and DSH plain-text filter route.
+ *
+ * 2026-12-16 (P9-64): i18n shared chunk budget raised 38912 -> 39936
+ * and DSH client budget 92160 -> 93184 for the host art-direction
+ * presets and caption tokens shared with the theme engine.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -32,7 +36,7 @@ const targets = [
   { path: "packages/mcp-apps/dist/server.js", budget: 2048 },
   { path: "packages/mcp-apps/dist/app.html", budget: 148480 },
   { path: "packages/dsh/lib/index.js", budget: 44032 },
-  { path: "packages/dsh/lib/client.js", budget: 92160 },
+  { path: "packages/dsh/lib/client.js", budget: 93184 },
 ];
 
 const i18nDir = "packages/core/dist-lib";
@@ -40,7 +44,7 @@ const i18nFiles = existsSync(i18nDir)
   ? readdirSync(i18nDir).filter((name) => name.startsWith("i18n-") && name.endsWith(".js"))
   : [];
 for (const name of i18nFiles) {
-  targets.push({ path: `${i18nDir}/${name}`, budget: 38912 });
+  targets.push({ path: `${i18nDir}/${name}`, budget: 39936 });
 }
 
 let failures = 0;

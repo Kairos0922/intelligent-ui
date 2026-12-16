@@ -10,10 +10,13 @@ export type ThemeMode = "light" | "dark" | "auto";
 export type ThemeDensity = "compact" | "comfortable" | "spacious";
 export type GuiDensity = ThemeDensity;
 export type GuiMode = ThemeMode;
+export type ArtDirectionName = "quietSignal" | "gallery" | "technical";
 
 export interface GUITheme {
   mode?: ThemeMode;
   density?: ThemeDensity;
+  /** Host art direction preset, resolved before the explicit theme fields. */
+  artDirection?: ArtDirectionName;
   layout?: {
     pagePaddingInline?: string;
     gridGap?: string;
@@ -37,6 +40,7 @@ export interface GUITheme {
     borderStrong?: string;
     actionPrimary?: string;
     actionPrimaryText?: string;
+    link?: string;
     success?: string;
     warning?: string;
     danger?: string;
@@ -49,6 +53,12 @@ export interface GUITheme {
     lineHeight?: number;
     fontWeightMedium?: number;
     fontWeightSemibold?: number;
+    /** Figure caption size. The range is 11px to 15px. */
+    captionSize?: string;
+    /** Figure caption letter spacing, for example 0.08em. */
+    captionTracking?: string;
+    /** Figure caption case. */
+    captionTransform?: "none" | "uppercase";
   };
   shape?: {
     radiusCard?: string;
@@ -112,6 +122,166 @@ export const DENSITY_PRESETS: Record<ThemeDensity, DensityPreset> = {
   },
 };
 
+export interface ArtDirectionPreset {
+  title: string;
+  description: string;
+  light: GUITheme;
+  dark: GUITheme;
+}
+
+/**
+ * Host art direction presets. Each preset carries a light and a dark value
+ * set. A preset does not change block structure or the 40px hit-area floor.
+ */
+export const ART_DIRECTION_PRESETS: Record<ArtDirectionName, ArtDirectionPreset> = {
+  quietSignal: {
+    title: "Quiet Signal",
+    description: "Warm paper neutrals, warm white surfaces, warm ink and a cobalt action signal.",
+    light: {},
+    dark: {},
+  },
+  gallery: {
+    title: "Gallery",
+    description: "Warm gallery neutrals, umber actions, tight corners and tracked captions.",
+    light: {
+      colors: {
+        accent: "#6f5636",
+        textPrimary: "#221f1a",
+        textSecondary: "#655e54",
+        textTertiary: "#6f675b",
+        surfacePage: "#f4f0e7",
+        surfaceCard: "#fffdf8",
+        surfaceElevated: "#ffffff",
+        surfaceSubtle: "#ece6da",
+        surfaceSelected: "#ede4d5",
+        borderSubtle: "#e9e2d5",
+        borderDefault: "#d9cfbf",
+        borderStrong: "#bdb09a",
+        actionPrimary: "#6f5636",
+        actionPrimaryText: "#fffdf8",
+        link: "#6f5636",
+        success: "#2e6b3d",
+        warning: "#7d5200",
+        danger: "#a32c21",
+      },
+      typography: {
+        captionSize: "12px",
+        captionTracking: "0.08em",
+        captionTransform: "uppercase",
+      },
+      shape: {
+        radiusCard: "4px",
+        radiusControl: "4px",
+        radiusTag: "2px",
+        radiusPopover: "8px",
+      },
+    },
+    dark: {
+      colors: {
+        accent: "#d2b48c",
+        textPrimary: "#f4efe6",
+        textSecondary: "#c9c0b3",
+        textTertiary: "#b3a999",
+        surfacePage: "#171513",
+        surfaceCard: "#211e1a",
+        surfaceElevated: "#2a2621",
+        surfaceSubtle: "#2e2923",
+        surfaceSelected: "#332a20",
+        borderSubtle: "#302b24",
+        borderDefault: "#463f35",
+        borderStrong: "#685d4e",
+        actionPrimary: "#d2b48c",
+        actionPrimaryText: "#1b1814",
+        link: "#d2b48c",
+        success: "#7fc48f",
+        warning: "#e0b25c",
+        danger: "#f19a8e",
+      },
+      typography: {
+        captionSize: "12px",
+        captionTracking: "0.08em",
+        captionTransform: "uppercase",
+      },
+      shape: {
+        radiusCard: "4px",
+        radiusControl: "4px",
+        radiusTag: "2px",
+        radiusPopover: "8px",
+      },
+    },
+  },
+  technical: {
+    title: "Technical",
+    description: "Cool document neutrals, crisp corners and tracked captions.",
+    light: {
+      colors: {
+        accent: "#1d4ed8",
+        textPrimary: "#17191c",
+        textSecondary: "#5c626b",
+        textTertiary: "#69707a",
+        surfacePage: "#f5f6f7",
+        surfaceCard: "#ffffff",
+        surfaceElevated: "#ffffff",
+        surfaceSubtle: "#eef0f2",
+        surfaceSelected: "#e8efff",
+        borderSubtle: "#e7e9ec",
+        borderDefault: "#d5d9df",
+        borderStrong: "#b8bec7",
+        actionPrimary: "#1d4ed8",
+        actionPrimaryText: "#ffffff",
+        link: "#1d4ed8",
+        success: "#1f6f43",
+        warning: "#805600",
+        danger: "#b42318",
+      },
+      typography: {
+        captionSize: "12px",
+        captionTracking: "0.04em",
+        captionTransform: "uppercase",
+      },
+      shape: {
+        radiusCard: "8px",
+        radiusControl: "6px",
+        radiusTag: "2px",
+        radiusPopover: "12px",
+      },
+    },
+    dark: {
+      colors: {
+        accent: "#9db9ff",
+        textPrimary: "#f3f5f8",
+        textSecondary: "#b8c0cc",
+        textTertiary: "#98a2b0",
+        surfacePage: "#101216",
+        surfaceCard: "#181b21",
+        surfaceElevated: "#222630",
+        surfaceSubtle: "#242933",
+        surfaceSelected: "#1b2946",
+        borderSubtle: "#272c36",
+        borderDefault: "#3a414d",
+        borderStrong: "#586273",
+        actionPrimary: "#9db9ff",
+        actionPrimaryText: "#0f172a",
+        link: "#9db9ff",
+        success: "#6cc48c",
+        warning: "#e5b45d",
+        danger: "#ff9e92",
+      },
+      typography: {
+        captionSize: "12px",
+        captionTracking: "0.04em",
+        captionTransform: "uppercase",
+      },
+      shape: {
+        radiusCard: "8px",
+        radiusControl: "6px",
+        radiusTag: "2px",
+        radiusPopover: "12px",
+      },
+    },
+  },
+};
+
 const DENSITY_SCALE: Record<ThemeDensity, string> = {
   compact: "0.92",
   comfortable: "1",
@@ -127,12 +297,19 @@ const SHADOWS: Record<string, string> = {
 
 const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)|var\(--[\w-]+\)|[a-z]+)$/i;
 const LENGTH_RE = /^\d+(\.\d+)?(px|rem|em)$/;
+const TRACKING_RE = /^(0|\d+(\.\d+)?(px|rem|em))$/;
 
 function isColor(value: unknown): value is string {
   return typeof value === "string" && COLOR_RE.test(value.trim());
 }
 function isLength(value: unknown): value is string {
   return typeof value === "string" && LENGTH_RE.test(value.trim());
+}
+function isTracking(value: unknown): value is string {
+  return typeof value === "string" && TRACKING_RE.test(value.trim());
+}
+function isArtDirection(value: unknown): value is ArtDirectionName {
+  return typeof value === "string" && value in ART_DIRECTION_PRESETS;
 }
 
 /** Validate a host theme. Returns human-readable problems; empty is valid. */
@@ -175,11 +352,52 @@ export function validateTheme(theme: GUITheme = {}): string[] {
   if (borders.shadow !== undefined && !(borders.shadow in SHADOWS)) {
     problems.push(`borders.shadow "${borders.shadow}" must be none, low, medium or high`);
   }
+  const captionSize = theme.typography?.captionSize;
+  if (captionSize !== undefined) {
+    const px = Number.parseFloat(captionSize);
+    if (!isLength(captionSize) || px < 11 || px > 15) {
+      problems.push(`typography.captionSize "${captionSize}" must be a length between 11px and 15px`);
+    }
+  }
+  const captionTracking = theme.typography?.captionTracking;
+  if (captionTracking !== undefined && !isTracking(captionTracking)) {
+    problems.push(`typography.captionTracking "${captionTracking}" must be 0 or a positive length`);
+  }
+  const captionTransform = theme.typography?.captionTransform;
+  if (captionTransform !== undefined && !["none", "uppercase"].includes(captionTransform)) {
+    problems.push(`typography.captionTransform "${captionTransform}" must be none or uppercase`);
+  }
+  if (theme.artDirection !== undefined && !isArtDirection(theme.artDirection)) {
+    problems.push(`artDirection "${String(theme.artDirection)}" must be quietSignal, gallery or technical`);
+  }
   return problems;
+}
+
+function mergeTheme(base: GUITheme, override: GUITheme): GUITheme {
+  return {
+    ...base,
+    ...override,
+    colors: { ...(base.colors ?? {}), ...(override.colors ?? {}) },
+    typography: { ...(base.typography ?? {}), ...(override.typography ?? {}) },
+    shape: { ...(base.shape ?? {}), ...(override.shape ?? {}) },
+    borders: { ...(base.borders ?? {}), ...(override.borders ?? {}) },
+    layout: { ...(base.layout ?? {}), ...(override.layout ?? {}) },
+  };
+}
+
+function applyArtDirection(theme: GUITheme, mode: "light" | "dark"): GUITheme {
+  if (!theme.artDirection || !isArtDirection(theme.artDirection)) return theme;
+  const preset = ART_DIRECTION_PRESETS[theme.artDirection];
+  return { ...mergeTheme(mode === "dark" ? preset.dark : preset.light, theme), artDirection: undefined };
 }
 
 /** Resolve a host theme into semantic CSS variable assignments. Invalid values are skipped. */
 export function resolveTheme(theme: GUITheme = {}): Record<string, string> {
+  const mode = theme.mode === "dark" ? "dark" : "light";
+  return resolveThemeValues(applyArtDirection(theme, mode));
+}
+
+function resolveThemeValues(theme: GUITheme): Record<string, string> {
   const out: Record<string, string> = {};
   const colors = theme.colors ?? {};
   const color = (value: string | undefined) => (isColor(value) ? value : undefined);
@@ -220,6 +438,8 @@ export function resolveTheme(theme: GUITheme = {}): Record<string, string> {
     out["--iui-button-primary-text"] = actionPrimaryText;
     out["--iui-on-solid"] = actionPrimaryText;
   }
+  const link = color(colors.link);
+  if (link) out["--iui-link"] = link;
   const success = color(colors.success);
   if (success) out["--iui-success"] = success;
   const warning = color(colors.warning);
@@ -246,6 +466,16 @@ export function resolveTheme(theme: GUITheme = {}): Record<string, string> {
     typography.lineHeight <= 2.2
   ) {
     out["--iui-line-height"] = String(typography.lineHeight);
+  }
+  const captionPx = typography.captionSize ? Number.parseFloat(typography.captionSize) : NaN;
+  if (isLength(typography.captionSize) && captionPx >= 11 && captionPx <= 15) {
+    out["--iui-caption-size"] = typography.captionSize;
+  }
+  if (isTracking(typography.captionTracking)) {
+    out["--iui-caption-tracking"] = typography.captionTracking;
+  }
+  if (typography.captionTransform && ["none", "uppercase"].includes(typography.captionTransform)) {
+    out["--iui-caption-transform"] = typography.captionTransform;
   }
   const shape = theme.shape ?? {};
   if (isLength(shape.radiusCard)) out["--iui-radius-lg"] = shape.radiusCard;
@@ -285,6 +515,8 @@ export interface ResolvedTheme {
   /** Concrete mode after resolving auto against the supplied environment. */
   mode: "light" | "dark";
   density: ThemeDensity;
+  /** Selected art direction preset, when the host set one. */
+  artDirection?: ArtDirectionName;
   /** Validated host theme input (invalid fields removed by resolveTheme). */
   theme: GUITheme;
   cssVariables: Record<string, string>;
@@ -300,11 +532,14 @@ export function createTheme(theme: GUITheme = {}, env: { dark?: boolean } = {}):
   const warnings = validateTheme(theme);
   const mode = theme.mode === "dark" || (theme.mode === "auto" && env.dark) ? "dark" : "light";
   const density = theme.density && theme.density in DENSITY_PRESETS ? theme.density : "comfortable";
+  const artDirection = isArtDirection(theme.artDirection) ? theme.artDirection : undefined;
+  const effective = { ...theme, mode: theme.mode ?? "auto", density };
   return {
     mode,
     density,
+    ...(artDirection ? { artDirection } : {}),
     theme,
-    cssVariables: resolveTheme({ ...theme, mode: theme.mode ?? "auto", density }),
+    cssVariables: resolveThemeValues(applyArtDirection(effective, mode)),
     warnings,
   };
 }

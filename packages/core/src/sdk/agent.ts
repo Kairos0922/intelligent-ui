@@ -20,8 +20,25 @@ import {
 
 export { BLOCK_CATALOG, BLOCK_TYPES, DEMOTED_BLOCK_TYPES, catalogPrompt, registerBlockSpec, selectBlocks, validateNdjson, validateOps, validateAnswerOps };
 export { formCtaPrompt } from "./form-prompt.js";
-export { createTheme, DENSITY_PRESETS, isResolvedTheme, resolveTheme, validateTheme } from "./theme.js";
-export type { DensityPreset, GUITheme, GuiDensity, GuiMode, ResolvedTheme, ThemeDensity, ThemeMode } from "./theme.js";
+export {
+  ART_DIRECTION_PRESETS,
+  createTheme,
+  DENSITY_PRESETS,
+  isResolvedTheme,
+  resolveTheme,
+  validateTheme,
+} from "./theme.js";
+export type {
+  ArtDirectionName,
+  ArtDirectionPreset,
+  DensityPreset,
+  GUITheme,
+  GuiDensity,
+  GuiMode,
+  ResolvedTheme,
+  ThemeDensity,
+  ThemeMode,
+} from "./theme.js";
 export type { BlockSpec, CatalogFilter, ValidateOptions, ValidationIssue };
 export {
   PASS_SIGNATURE_ALGORITHM,
