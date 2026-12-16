@@ -7,7 +7,7 @@ import {
 } from "@intelligent-ui/adapter";
 import type { DayPlanHost, Op } from "@intelligent-ui/core";
 import coreCss from "@intelligent-ui/core/styles.css?raw";
-import { DSH_MANIFEST, dshAction, dshForwardBlockEvent } from "./manifest.js";
+import { DSH_MANIFEST, dshAction, dshFilterPrompt, dshForwardBlockEvent } from "./manifest.js";
 import { createDshDayPlanHost } from "./day-plan.js";
 import { createDshPassHost, type DshPassHost } from "./pass.js";
 import {
@@ -267,7 +267,11 @@ function createToolView(ctx: Context) {
         scroll: "none",
         animate: true,
         capabilities: DSH_MANIFEST,
-        actionPolicy: (event) => dshForwardBlockEvent(event.name),
+        actionPolicy: (event) =>
+          dshForwardBlockEvent(
+            event.name,
+            typeof event.detail.blockType === "string" ? event.detail.blockType : undefined,
+          ),
         passHost: getPassHost(),
         taskFreshness: (taskId: string) => getDayPlanHost().taskFreshness?.(taskId),
         onAction: async (action) => {
@@ -284,6 +288,23 @@ function createToolView(ctx: Context) {
                   ? action.name
                   : null;
             const descriptor = actionName ? dshAction(actionName) : null;
+            if (
+              action.kind === "block" &&
+              action.envelope.action === "filter" &&
+              action.envelope.blockType === "filterBar"
+            ) {
+              const binding = ctx.sessions.binding(props.sessionId);
+              if (!binding) throw new Error("This session is no longer available.");
+              const result = await binding.session.prompt(
+                [{ type: "text", text: dshFilterPrompt(action.envelope.payload) }],
+                "queue",
+              );
+              if (!result.ok) {
+                throw new Error(result.error?.message ?? "The host rejected the action.");
+              }
+              setSendError(null);
+              return;
+            }
             if (
               action.kind === "block" &&
               descriptor?.requiresConfirmation

@@ -12,6 +12,10 @@
  * line compiler, grants, and proactive modules. Narrow ./a2ui and
  * ./agui entries (raw about 4 KB each) got their own budgets so hosts
  * can ship adapters without the full agent contract.
+ *
+ * 2026-12-16 (P9-61): CSS budget raised 11264 -> 12288 and DSH host
+ * budget 43008 -> 44032 for the first-class filterBar renderer, catalog
+ * entry, localized chrome and DSH plain-text filter route.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -21,13 +25,13 @@ const targets = [
   { path: "packages/core/dist-lib/agent.js", budget: 11264 },
   { path: "packages/core/dist-lib/a2ui.js", budget: 4096 },
   { path: "packages/core/dist-lib/agui.js", budget: 4096 },
-  { path: "packages/core/dist-lib/intelligent-ui.css", budget: 11264 },
+  { path: "packages/core/dist-lib/intelligent-ui.css", budget: 12288 },
   { path: "packages/adapter/dist/index.js", budget: 2048 },
   { path: "packages/react/dist/index.js", budget: 2048 },
   { path: "packages/ai-sdk/dist/index.js", budget: 2048 },
   { path: "packages/mcp-apps/dist/server.js", budget: 2048 },
   { path: "packages/mcp-apps/dist/app.html", budget: 148480 },
-  { path: "packages/dsh/lib/index.js", budget: 43008 },
+  { path: "packages/dsh/lib/index.js", budget: 44032 },
   { path: "packages/dsh/lib/client.js", budget: 92160 },
 ];
 

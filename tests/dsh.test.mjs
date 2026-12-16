@@ -8,6 +8,7 @@ import {
   applyOfflineQueue,
   createDshDayPlanHost,
   createMemoryDayPlanStorage,
+  dshFilterPrompt,
   dshForwardBlockEvent,
   installPassLifecycleCleanup,
   isSignedOutAccountState,
@@ -296,9 +297,23 @@ test("desktop fix: local view events stay local, manifest actions forward", () =
   assert.equal(dshForwardBlockEvent("step"), false);
   assert.equal(dshForwardBlockEvent("view"), false);
   assert.equal(dshForwardBlockEvent("filter"), false);
+  assert.equal(dshForwardBlockEvent("filter", "map"), false);
+  assert.equal(dshForwardBlockEvent("filter", "filterBar"), true);
   assert.equal(dshForwardBlockEvent("complete_task"), true);
   assert.equal(dshForwardBlockEvent("refresh"), true);
   assert.equal(dshForwardBlockEvent("save_note"), true);
+});
+
+test("filterBar search becomes plain user text without an action envelope", () => {
+  assert.equal(
+    dshFilterPrompt({
+      query: "West Lake",
+      filters: { area: "Lakeside", budget: "Under €240" },
+    }),
+    "Search: West Lake · area: Lakeside · budget: Under €240",
+  );
+  assert.equal(dshFilterPrompt({ query: "", filters: {} }), "Search: all results");
+  assert.equal(dshFilterPrompt(undefined), "Search: all results");
 });
 
 test("P9-32 default-deny: submit and unknown events never forward", () => {
@@ -315,6 +330,7 @@ test("P9-32 default-deny: submit and unknown events never forward", () => {
 test("P9-32 prompt rules and client source carry no envelope-to-session path", async () => {
   const { prompt } = register();
   assert.match(prompt, /arrive as normal user text/);
+  assert.match(prompt, /filter bar searches arrive as normal user text/);
   assert.match(prompt, /executed by the host locally/);
   assert.match(prompt, /iui-action/);
   assert.doesNotMatch(prompt, /context reminders/);

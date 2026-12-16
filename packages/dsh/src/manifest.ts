@@ -261,18 +261,38 @@ export function dshAction(name: string) {
 
 /**
  * Local-only block events in DSH. Tab and step selections are view state
- * the card handles itself. Kept exported for callers that enumerate local
- * view events; the forwarding policy below no longer depends on it.
+ * the card handles itself. Map filter stays local through the conditional
+ * forwarding rule below. Kept exported for callers that enumerate local
+ * view events.
  */
-export const DSH_LOCAL_EVENTS = new Set(["select", "step", "view", "filter", "change", "copy", "flip"]);
+export const DSH_LOCAL_EVENTS = new Set(["select", "step", "view", "change", "copy", "flip"]);
 
 /**
  * Forwarding policy (P9-32, default-deny). Only manifest-declared actions
- * reach the host action handler, where the client executes them locally.
- * Form submit stays in the card: the CTA also emits a plain prompt, which
- * is the single user-visible message. Unknown events are never forwarded,
- * so a new core event cannot leak its envelope into the transcript.
+ * and a filterBar filter reach the host action handler. Form submit stays in
+ * the card: the CTA also emits a plain prompt, which is the single
+ * user-visible message. Unknown events are never forwarded, so a new core
+ * event cannot leak its envelope into the transcript.
  */
-export function dshForwardBlockEvent(name: string): boolean {
+export function dshForwardBlockEvent(name: string, blockType?: string): boolean {
+  if (name === "filter") return blockType === "filterBar";
   return dshAction(name) !== null;
+}
+
+/** Plain user text for a filterBar submission. Never contains an action envelope. */
+export function dshFilterPrompt(payload?: Record<string, unknown>): string {
+  const query =
+    typeof payload?.query === "string" ? payload.query.trim().slice(0, 200) : "";
+  const rawFilters =
+    payload?.filters &&
+    typeof payload.filters === "object" &&
+    !Array.isArray(payload.filters)
+      ? (payload.filters as Record<string, unknown>)
+      : {};
+  const parts = query ? [query] : [];
+  for (const [key, value] of Object.entries(rawFilters).slice(0, 4)) {
+    if (typeof value !== "string" || !value.trim()) continue;
+    parts.push(`${key.slice(0, 40)}: ${value.trim().slice(0, 80)}`);
+  }
+  return parts.length ? `Search: ${parts.join(" · ")}` : "Search: all results";
 }

@@ -9,7 +9,7 @@ import { mountBlock } from "./block-samples.js";
 //     bash -c "npm ci && npm run build && npx playwright test tests/visual.spec.ts --update-snapshots"
 // Pixel budget stays tight; font rendering is the main cross-tool variance.
 
-const SELECTED_ACTIONS = new Set(["form", "tabs", "checklist", "packing", "calendar"]);
+const SELECTED_ACTIONS = new Set(["form", "filterBar", "tabs", "checklist", "packing", "calendar"]);
 
 function applySelectedAction(page: import("@playwright/test").Page, kind: string) {
   return page.evaluate((actionKind) => {
@@ -17,6 +17,19 @@ function applySelectedAction(page: import("@playwright/test").Page, kind: string
       case "form":
         document.querySelectorAll('.iui-form fieldset input[type="radio"]')[1]?.click();
         break;
+      case "filterBar": {
+        const input = document.querySelector<HTMLInputElement>(".iui-filterbar input");
+        if (input) {
+          input.value = "West Lake";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        const select = document.querySelector<HTMLSelectElement>(".iui-filterbar select");
+        if (select && select.options.length > 1) {
+          select.selectedIndex = 1;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        break;
+      }
       case "tabs":
         document.querySelectorAll(".iui-tab")[1]?.click();
         break;

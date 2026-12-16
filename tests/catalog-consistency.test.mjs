@@ -12,7 +12,7 @@ import { BLOCK_SHAPES } from "../bench/lib/scoring.mjs";
 
 test("catalog types are unique and complete", () => {
   const types = BLOCK_CATALOG.map((block) => block.type);
-  assert.equal(types.length, 33);
+  assert.equal(types.length, 34);
   assert.equal(new Set(types).size, types.length);
   for (const type of types) {
     assert.equal(BLOCK_TYPES.has(type), true, `${type} missing from BLOCK_TYPES`);
@@ -28,7 +28,7 @@ test("catalog kind counts match the documented split", () => {
     media: 6,
     layout: 3,
     content: 9,
-    interactive: 8,
+    interactive: 9,
     domain: 7,
   });
 });

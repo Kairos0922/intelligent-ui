@@ -26,6 +26,7 @@ const MAP = {
   checklist: ["composite", "List of CheckBox"],
   packing: ["composite", "List of CheckBox groups"],
   form: ["composite", "ChoicePicker / RadioGroup extension"],
+  filterBar: ["composite", "Row of SearchField, Select filters and Button"],
   calculator: ["custom", "Slider+Text with renderer-side computation function"],
   tabs: ["basic", "Tabs"],
   tiles: ["composite", "Card with Icon grid"],
@@ -50,7 +51,7 @@ for (const block of BLOCK_CATALOG) {
 }
 const extras = Object.keys(MAP).filter((t) => !BLOCK_CATALOG.some((b) => b.type === t));
 if (extras.length) throw new Error(`stale mappings: ${extras.join(",")}`);
-if (rows.length !== 33) throw new Error(`expected 33 blocks, got ${rows.length}`);
+if (rows.length !== 34) throw new Error(`expected 34 blocks, got ${rows.length}`);
 
 const total = rows.length;
 console.log(`blocks=${total} ` + Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(" "));

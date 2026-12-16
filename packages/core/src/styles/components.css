@@ -107,7 +107,7 @@
 }
 
 /* Embedded variant (P9-39): host owns the surface, inner blocks go flat. */
-.iui-theme[data-embedded="true"] :is(.iui-form, .iui-card, .iui-stepper-card, .iui-timeline, .iui-calendar, .iui-chart, .iui-stats, .iui-panel) {
+.iui-theme[data-embedded="true"] :is(.iui-form, .iui-filterbar, .iui-card, .iui-stepper-card, .iui-timeline, .iui-calendar, .iui-chart, .iui-stats, .iui-panel) {
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -1476,6 +1476,78 @@
   background: var(--iui-hover);
 }
 
+.iui-filterbar {
+  border: 1px solid var(--iui-border);
+  border-radius: var(--iui-radius-lg);
+  padding: 16px;
+}
+
+.iui-filter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.iui-filter-field {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.iui-filter-search {
+  flex: 2 1 260px;
+}
+
+.iui-filter-label {
+  color: var(--iui-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.iui-filter-field :is(input, select) {
+  background: var(--iui-control-bg);
+  border: 1px solid var(--iui-control-border);
+  border-radius: var(--iui-radius-pill);
+  color: var(--iui-text);
+  font-family: inherit;
+  font-size: 14px;
+  height: 40px;
+  min-width: 0;
+  padding: 0 16px;
+  width: 100%;
+}
+
+.iui-filter-field select {
+  padding-right: 28px;
+}
+
+.iui-filter-input::placeholder {
+  color: var(--iui-placeholder);
+  opacity: 1;
+}
+
+.iui-filter-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.iui-filterbar .iui-pill {
+  min-height: var(--iui-button-height);
+}
+
+.iui-filterbar .iui-filter-clear:disabled {
+  background: transparent;
+  border-color: var(--iui-border);
+  color: var(--iui-text-disabled);
+  cursor: default;
+}
+
 .iui-form {
   border: 1px solid var(--iui-border);
   border-radius: var(--iui-radius-lg);
@@ -1605,7 +1677,8 @@
   min-width: 0;
 }
 
-.iui-form .iui-cta {
+.iui-form .iui-cta,
+.iui-filterbar .iui-cta {
   background: var(--iui-button-primary-bg);
   min-height: var(--iui-button-height);
   color: var(--iui-button-primary-text);
@@ -1625,7 +1698,8 @@
   white-space: nowrap;
 }
 
-.iui-form .iui-cta:hover {
+.iui-form .iui-cta:hover,
+.iui-filterbar .iui-cta:hover {
   background: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-text));
 }
 

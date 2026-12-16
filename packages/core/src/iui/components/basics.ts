@@ -444,6 +444,140 @@ defineBlock(
   },
 );
 
+defineBlock(
+  "filterBar",
+  (
+    el,
+    props: {
+      searchLabel?: string;
+      placeholder?: string;
+      query?: string;
+      filters?: { id?: string; label?: string; options?: unknown[]; value?: string }[];
+      submitLabel?: string;
+      clearLabel?: string;
+    },
+    ctx: Ctx,
+  ) => {
+    const form = h("form", { class: "iui-filterbar", role: "search" });
+    form.setAttribute("aria-label", ctx.t?.("filterBarLabel") ?? "Search and filters");
+    const fields = h("div", { class: "iui-filter-fields" });
+    const key = blockKey(el);
+    const initialQuery = typeof props.query === "string" ? props.query : "";
+    const searchLabel =
+      typeof props.searchLabel === "string" && props.searchLabel.trim()
+        ? props.searchLabel.trim()
+        : ctx.t?.("filterSearchLabel") ?? "Search";
+    const placeholder =
+      typeof props.placeholder === "string" && props.placeholder.trim()
+        ? props.placeholder
+        : ctx.t?.("filterSearchPlaceholder") ?? "Type to search";
+    const search = h("input", {
+      type: "search",
+      class: "iui-filter-input",
+      name: `iui-filter-${key}-query`,
+      placeholder,
+      autocomplete: "off",
+      maxlength: "200",
+    });
+    search.value = initialQuery;
+    fields.append(
+      h(
+        "label",
+        { class: "iui-filter-field iui-filter-search" },
+        h("span", { class: "iui-filter-label", text: searchLabel }),
+        search,
+      ),
+    );
+
+    const seen = new Set<string>();
+    const controls: { id: string; select: HTMLSelectElement }[] = [];
+    const rawFilters = Array.isArray(props.filters) ? props.filters.slice(0, 4) : [];
+    rawFilters.forEach((raw, index) => {
+      if (!raw || typeof raw !== "object") return;
+      const id = typeof raw.id === "string" ? raw.id.trim() : "";
+      const label = typeof raw.label === "string" ? raw.label.trim() : "";
+      const options = Array.isArray(raw.options)
+        ? raw.options
+            .filter((option): option is string => typeof option === "string" && option.trim().length > 0)
+            .map((option) => option.trim())
+            .slice(0, 8)
+        : [];
+      if (!id || !label || !options.length || seen.has(id)) return;
+      seen.add(id);
+      const initial =
+        typeof raw.value === "string" && options.includes(raw.value) ? raw.value : options[0]!;
+      const select = h("select", {
+        class: "iui-filter-select",
+        name: `iui-filter-${key}-${index}`,
+      });
+      for (const option of options) select.append(h("option", { value: option, text: option }));
+      select.value = initial;
+      controls.push({ id, select });
+      fields.append(
+        h(
+          "label",
+          { class: "iui-filter-field" },
+          h("span", { class: "iui-filter-label", text: label }),
+          select,
+        ),
+      );
+    });
+
+    const actions = h("div", { class: "iui-filter-actions" });
+    const clear = h("button", {
+      type: "button",
+      class: "iui-pill iui-filter-clear",
+      text:
+        typeof props.clearLabel === "string" && props.clearLabel.trim()
+          ? props.clearLabel.trim()
+          : ctx.t?.("filterClear") ?? "Clear",
+      disabled: true,
+    }) as HTMLButtonElement;
+    const submit = h("button", {
+      type: "submit",
+      class: "iui-cta",
+      text:
+        typeof props.submitLabel === "string" && props.submitLabel.trim()
+          ? props.submitLabel.trim()
+          : ctx.t?.("filterSubmit") ?? "Search",
+    }) as HTMLButtonElement;
+    const defaultSelections = controls.map((control) => control.select.options[0]?.value ?? "");
+    const refreshClear = () => {
+      clear.disabled =
+        search.value === "" &&
+        controls.every((control, index) => control.select.value === defaultSelections[index]);
+    };
+    const emitFilter = () => {
+      const filters: Record<string, string> = Object.fromEntries(
+        controls.map((control) => [control.id, control.select.value]),
+      );
+      ctx.emit?.("filter", { query: search.value.trim(), filters });
+    };
+
+    search.addEventListener("input", refreshClear);
+    for (const control of controls) control.select.addEventListener("change", refreshClear);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      emitFilter();
+    });
+    clear.addEventListener("click", () => {
+      if (clear.disabled) return;
+      search.value = "";
+      for (const [index, control] of controls.entries()) {
+        control.select.value = defaultSelections[index] ?? "";
+      }
+      refreshClear();
+      emitFilter();
+      search.focus();
+    });
+
+    actions.append(clear, submit);
+    form.append(fields, actions);
+    el.append(form);
+    refreshClear();
+  },
+);
+
 interface QtyRow {
   name: string;
   per: number;

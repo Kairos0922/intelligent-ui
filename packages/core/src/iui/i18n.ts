@@ -130,6 +130,11 @@ type MessageKey =
   | "fewerPeople"
   | "morePeople"
   | "formSelected"
+  | "filterBarLabel"
+  | "filterSearchLabel"
+  | "filterSearchPlaceholder"
+  | "filterSubmit"
+  | "filterClear"
   | "interactiveMap"
   | "chooseRouteDays"
   | "resetMapView"
@@ -227,6 +232,11 @@ const EN: Record<MessageKey, string> = {
   fewerPeople: "Fewer people",
   morePeople: "More people",
   formSelected: "Selected",
+  filterBarLabel: "Search and filters",
+  filterSearchLabel: "Search",
+  filterSearchPlaceholder: "Type to search",
+  filterSubmit: "Search",
+  filterClear: "Clear",
   interactiveMap: "Interactive map",
   chooseRouteDays: "Choose route days",
   resetMapView: "Reset map view",
@@ -325,6 +335,11 @@ const ZH: Partial<Record<MessageKey, string>> = {
   fewerPeople: "减少人数",
   morePeople: "增加人数",
   formSelected: "已选",
+  filterBarLabel: "搜索与筛选",
+  filterSearchLabel: "搜索",
+  filterSearchPlaceholder: "输入关键词",
+  filterSubmit: "搜索",
+  filterClear: "清除",
   interactiveMap: "互动地图",
   chooseRouteDays: "选择路线天数",
   resetMapView: "重置地图",

@@ -599,6 +599,35 @@ export const BLOCK_CATALOG: BlockSpec[] = [
     },
   },
   {
+    type: "filterBar",
+    title: "Filter bar",
+    description: "Search input with optional select filters, a Search action and a Clear reset. Place above the results it narrows. Submit emits a filter action with query and selected filter values keyed by filter id.",
+    kind: "interactive",
+    props: {
+      type: "object",
+      required: ["searchLabel"],
+      properties: {
+        searchLabel: s("Label for the search input"),
+        placeholder: s("Optional placeholder text"),
+        query: s("Optional initial search text"),
+        filters: arr(
+          obj(
+            {
+              id: s("Stable id used as the payload key"),
+              label: s("Filter label"),
+              options: arr(s("Filter option label"), "1–8 options"),
+              value: s("Optional initially selected option"),
+            },
+            ["id", "label", "options"],
+          ),
+          "Optional 0–4 select filters",
+        ),
+        submitLabel: s("Optional Search button label"),
+        clearLabel: s("Optional Clear button label"),
+      },
+    },
+  },
+  {
     type: "calculator",
     title: "Quantity stepper",
     description: "Interactive guest/serving stepper with a live quantities table and an optional copy-to-clipboard list. Use for shopping lists and scaling recipes.",

@@ -84,7 +84,7 @@ The default policy is `agent`. It sends prompts and the `select`, `step`, `view`
 | `all` | All block events, including a checkbox or a copy action. |
 | Function | The function selects each event. |
 
-The `submit` event is not in the `agent` policy. A form sends a raw prompt on submit. If the adapter also sends the block event, the agent receives the same interaction two times.
+The `submit` event is not in the `agent` policy. A form sends a raw prompt on submit. If the adapter also sends the block event, the agent receives the same interaction two times. A filterBar `filter` event carries `query` and `filters`.
 
 Local state stays in the UI unless the host selects a policy that sends it.
 

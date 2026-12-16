@@ -369,7 +369,7 @@ The `createIuiExtractor()` `onIssue` callback does not stop the stream. Text out
 
 ## 8. Blocks
 
-The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
+The default catalog has 34 blocks: 6 `media`, 3 `layout`, 9 `content`, 9 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
 
 <!-- generated:catalog-table:start -->
 | Type | Kind | Title | Description |
@@ -395,6 +395,7 @@ The default catalog has 33 blocks: 6 `media`, 3 `layout`, 9 `content`, 8 `intera
 | `checklist` | interactive | Timed checklist | Interactive checklist with a per-item time label and a live 'n of total' counter. Use for cooking steps, routines, procedures. |
 | `packing` | interactive | Packing list | Interactive grouped packing checklist with a progress bar and 'n/total packed' counter. |
 | `form` | interactive | Preference form | One or more radio groups plus a CTA that sends the chosen combination back as a follow-up prompt. Write each option as name · price or key fact · short note so prices align in their own column. |
+| `filterBar` | interactive | Filter bar | Search input with optional select filters, a Search action and a Clear reset. Place above the results it narrows. Submit emits a filter action with query and selected filter values keyed by filter id. |
 | `calculator` | interactive | Quantity stepper | Interactive guest/serving stepper with a live quantities table and an optional copy-to-clipboard list. Use for shopping lists and scaling recipes. |
 | `tabs` | layout | Tabbed prose | A tab bar that swaps a short markdown panel. Use for comparisons, systems, or alternate explanations. |
 | `tiles` | layout | Plan tiles | A titled card with a grid of coloured icon tiles and an optional footer arrow. Use for plans, zones, or grouped recommendations. |
@@ -626,9 +627,9 @@ Block events:
 | `copy` | calculator | `text` |
 | `step` | steps | `index`, `total` |
 | `view` | bike | `assembled` or `exploded` |
-| `filter` | map | `group` |
+| `filter` | map, filterBar | `group`, or `query` and `filters` |
 
-Each `detail` object has `blockId` and `blockType`.
+Each `detail` object has `blockId` and `blockType`. A filterBar submit emits `filter` with `query` and `filters`. Clear emits the same event with an empty query and the first option of each filter.
 
 The `prompt` event is a user prompt. Send it as a normal user message. A block event goes to the agent as one envelope:
 
@@ -719,7 +720,7 @@ The `exports` map supplies the type declarations for `.` and `./agent`. Keep the
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 176 of 176 pass |
+| Node tests | 177 of 177 pass |
 | Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |

@@ -110,6 +110,16 @@ const SAMPLES: Record<string, unknown> = {
     ],
     cta: "Confirm",
   },
+  filterBar: {
+    searchLabel: "Search stays",
+    placeholder: "City or stay",
+    filters: [
+      { id: "area", label: "Area", options: ["Old town", "Lakeside"] },
+      { id: "budget", label: "Budget", options: ["Under €120", "€120–200"] },
+    ],
+    submitLabel: "Search",
+    clearLabel: "Clear",
+  },
   calculator: {
     label: "People",
     unit: "people",

@@ -25,10 +25,10 @@ test("every preset stays inside the catalog without demoted blocks", () => {
 });
 
 test("presetPromptBlocks matches the declared lists", () => {
-  assert.equal(presetPromptBlocks("personalAgent").length, 14);
-  assert.equal(presetPromptBlocks("dataAnalysis").length, 8);
-  assert.equal(presetPromptBlocks("dailyTravel").length, 12);
-  assert.equal(presetPromptBlocks("dailyLife").length, 11);
+  assert.equal(presetPromptBlocks("personalAgent").length, 15);
+  assert.equal(presetPromptBlocks("dataAnalysis").length, 9);
+  assert.equal(presetPromptBlocks("dailyTravel").length, 13);
+  assert.equal(presetPromptBlocks("dailyLife").length, 12);
   assert.deepEqual(
     presetPromptBlocks("personalAgent").map((block) => block.type).sort(),
     [...BLOCK_PRESETS.personalAgent].sort(),
@@ -41,6 +41,7 @@ test("prompt preset option shortens the prompt and keeps personal blocks", () =>
   assert.ok(presetPrompt.length < defaultPrompt.length);
   assert.match(presetPrompt, /taskList/);
   assert.match(presetPrompt, /reminder/);
+  assert.match(presetPrompt, /filterBar/);
   assert.equal(
     selectPromptBlocks({ preset: "dailyLife" }).length,
     presetPromptBlocks("dailyLife").length,

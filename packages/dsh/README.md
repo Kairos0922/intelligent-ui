@@ -113,10 +113,10 @@ The model must call `render_iui`. DSH shows one keyed tool row. With Work detail
 
 ## Action format
 
-A tab, select, step, filter, or view interaction returns this shape:
+A block action for a declared host action returns this shape:
 
 ```json
-{"action":"select","blockId":"compare","blockType":"tabs","payload":{"value":"MCP"}}
+{"action":"complete_task","blockId":"day-plan","blockType":"taskList","payload":{"taskId":"task-1"}}
 ```
 
 A suggestion chip or form button returns this shape:
@@ -124,6 +124,8 @@ A suggestion chip or form button returns this shape:
 ```json
 {"action":"prompt","answerId":"a1","payload":{"text":"Compare the costs"}}
 ```
+
+A filter bar submit or Clear sends plain user text with the query and selected values, for example `Search: West Lake · area: Lakeside`. The text never carries an action envelope.
 
 An Answer Envelope action returns its name, id, and arguments:
 

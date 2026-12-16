@@ -27,6 +27,7 @@ catalog level. composite = built from basic parts. custom = domain component.
 | `checklist` | interactive | composite | List of CheckBox |
 | `packing` | interactive | composite | List of CheckBox groups |
 | `form` | interactive | composite | ChoicePicker / RadioGroup extension |
+| `filterBar` | interactive | composite | Row of SearchField, Select filters and Button |
 | `calculator` | interactive | custom | Slider+Text with renderer-side computation function |
 | `tabs` | layout | basic | Tabs |
 | `tiles` | layout | composite | Card with Icon grid |
@@ -40,7 +41,7 @@ catalog level. composite = built from basic parts. custom = domain component.
 | `formula` | content | extension | Math |
 | `flashcards` | interactive | extension | FlashcardFlip |
 
-Counts: composite 16, basic 2, extension 6, custom 9 (total 33).
+Counts: composite 17, basic 2, extension 6, custom 9 (total 34).
 
 Known shape gaps (composites first, new blocks only after probe evidence):
 - Annotated figure with tappable parts: only the bike domain instance exists.
