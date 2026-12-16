@@ -3,7 +3,13 @@ import "../iui/components/index";
 
 import { disposeLightboxes } from "../iui/components/lightbox";
 import { Compiler } from "../iui/compiler";
-import type { AnswerOp, HostCapabilityManifest, ProposedAction, RiskLevel } from "../iui/contracts";
+import type {
+  AnswerOp,
+  EmptyStateResolver,
+  HostCapabilityManifest,
+  ProposedAction,
+  RiskLevel,
+} from "../iui/contracts";
 import { createI18n } from "../iui/i18n";
 import type { Op } from "../iui/protocol";
 import {
@@ -99,6 +105,11 @@ export interface IntelligentUIOptions {
   units?: "metric" | "imperial";
   /** host capability manifest; required to render or validate answer actions */
   capabilities?: HostCapabilityManifest;
+  /**
+   * Host-owned empty-state contract (P9-62). Returns a localized message
+   * override and at most one action declared in the host manifest.
+   */
+  emptyState?: EmptyStateResolver;
   /** host-owned travel-pass trust and snapshot adapter (stage 1b) */
   passHost?: import("../iui/pass").PassHost;
   /** host-owned freshness per day plan task; stale marks row and conclusion */
@@ -574,6 +585,9 @@ class IntelligentUIInternal implements IntelligentUI {
     });
     return {
       capabilities: this.opts.capabilities,
+      resolveEmptyState: this.opts.emptyState
+        ? (context) => this.opts.emptyState!({ answerId, ...context })
+        : undefined,
       passHost: this.opts.passHost,
       taskFreshness: this.opts.taskFreshness,
       persistenceNote: this.opts.persistenceNote,
@@ -684,6 +698,11 @@ export type {
   AuthorizationDecision,
   CompensationRecord,
   ContractIssue,
+  EmptyStateAction,
+  EmptyStateContext,
+  EmptyStateReason,
+  EmptyStateResolution,
+  EmptyStateResolver,
   HostCapabilityManifest,
   JsonSchema,
   ProposedAction,

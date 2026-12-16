@@ -1,6 +1,10 @@
 export interface Ctx {
   /** host capability manifest; blocks use it to avoid rendering undeclared actions */
   capabilities?: import("./contracts").HostCapabilityManifest;
+  /** host-owned empty-state resolver, prefilled with the answer identity */
+  resolveEmptyState?: (
+    context: Omit<import("./contracts").EmptyStateContext, "answerId">,
+  ) => import("./contracts").EmptyStateResolution | null | undefined;
   /** host-owned pass trust store; absent in hosts that cannot verify passes */
   passHost?: import("./pass").PassHost;
   /**

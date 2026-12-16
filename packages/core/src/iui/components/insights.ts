@@ -1,4 +1,5 @@
 import { h, svg } from "../dom";
+import { emptyStateNode } from "../empty-state";
 import { defineBlock, type Ctx } from "../registry";
 import { safeColor, safeText } from "../security";
 
@@ -163,7 +164,15 @@ defineBlock(
     if (head) chart.append(head);
 
     if (!labels.length || !series.length) {
-      chart.append(h("div", { class: "iui-chart-empty", text: ctx.t?.("noChartData") ?? "No chart data" }));
+      chart.append(
+        emptyStateNode(
+          el,
+          ctx,
+          "no-chart-data",
+          ctx.t?.("noChartData") ?? "No chart data",
+          "iui-chart-empty",
+        ),
+      );
       el.append(chart);
       return;
     }
@@ -427,7 +436,9 @@ defineBlock(
 
     const items = Array.isArray(props.items) ? props.items.slice(0, 8) : [];
     if (!items.length) {
-      section.append(h("div", { class: "iui-empty", text: ctx.t?.("noMetrics") ?? "No metrics" }));
+      section.append(
+        emptyStateNode(el, ctx, "no-metrics", ctx.t?.("noMetrics") ?? "No metrics"),
+      );
       el.append(section);
       return;
     }
@@ -500,7 +511,14 @@ defineBlock(
 
     const items = Array.isArray(props.items) ? props.items.slice(0, 40) : [];
     if (!items.length) {
-      section.append(h("div", { class: "iui-empty", text: ctx.t?.("noTimeline") ?? "No timeline entries" }));
+      section.append(
+        emptyStateNode(
+          el,
+          ctx,
+          "no-timeline-entries",
+          ctx.t?.("noTimeline") ?? "No timeline entries",
+        ),
+      );
       el.append(section);
       return;
     }
@@ -732,7 +750,15 @@ defineBlock(
       details.append(h("div", { class: "iui-calendar-events-head", text: label }));
       const list = events.get(selected) ?? [];
       if (!list.length) {
-        details.append(h("div", { class: "iui-calendar-empty", text: ctx.t?.("noCalendarEvents") ?? "No events" }));
+        details.append(
+          emptyStateNode(
+            el,
+            ctx,
+            "no-calendar-events",
+            ctx.t?.("noCalendarEvents") ?? "No events",
+            "iui-calendar-empty",
+          ),
+        );
         return;
       }
       for (const event of list) {

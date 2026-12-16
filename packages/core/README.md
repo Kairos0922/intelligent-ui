@@ -78,6 +78,23 @@ You must import `@intelligent-ui/core/styles.css` one time. The runtime does not
 
 The CSS starts at `.iui-theme`. The package does not set a global `body` rule, a global font rule, or a global box-sizing rule.
 
+## Empty states
+
+An empty block shows its localized default message. Pass an `emptyState` resolver to replace the message or add one next action. The action must be in `capabilities.actions`. Its arguments must pass the action schema. A click emits the action as a block event.
+
+```ts
+const ui = createIntelligentUI({
+  container,
+  capabilities,
+  emptyState: ({ reason }) =>
+    reason === "no-tasks"
+      ? { action: { name: "reset_plan", label: "Start today" } }
+      : null,
+});
+```
+
+Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md#63-empty-state-actions) for the full contract.
+
 ## Agent use
 
 The agent entry point does not use the DOM.

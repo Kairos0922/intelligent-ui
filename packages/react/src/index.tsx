@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { CSSProperties } from "react";
 import type {
   ConnectOptions,
+  EmptyStateResolver,
+  HostCapabilityManifest,
   IuiEvent,
   Op,
   StreamSource,
@@ -36,6 +38,8 @@ export interface IntelligentUIProps {
   animate?: boolean;
   sanitize?: boolean;
   ariaLabel?: string;
+  capabilities?: HostCapabilityManifest;
+  emptyState?: EmptyStateResolver;
   className?: string;
   style?: CSSProperties;
   actionPolicy?: IuiActionPolicy;
@@ -54,8 +58,9 @@ export interface IntelligentUIProps {
  * <IntelligentUI ops={ops} onAction={(action) => send(action)} />
  * ```
  *
- * Structural options (darkSelector / scroll / animate / sanitize) are recorded
- * at mount; theme and tokens are applied reactively.
+ * Structural options (darkSelector / scroll / animate / sanitize /
+ * capabilities / emptyState) are recorded at mount; theme and tokens are
+ * applied reactively.
  */
 export const IntelligentUI = forwardRef<IntelligentUIHandle, IntelligentUIProps>(
   function IntelligentUI(props, ref) {
@@ -70,6 +75,8 @@ export const IntelligentUI = forwardRef<IntelligentUIHandle, IntelligentUIProps>
       animate,
       sanitize,
       ariaLabel,
+      capabilities,
+      emptyState,
       className,
       style,
       actionPolicy = "agent",
@@ -98,6 +105,8 @@ export const IntelligentUI = forwardRef<IntelligentUIHandle, IntelligentUIProps>
         animate,
         sanitize,
         ariaLabel,
+        capabilities,
+        emptyState,
         actionPolicy: callbacks.current.actionPolicy,
         onAction: (action) => callbacks.current.onAction?.(action),
         onEvent: (event) => callbacks.current.onEvent?.(event),

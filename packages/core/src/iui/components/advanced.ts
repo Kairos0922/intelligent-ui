@@ -1,4 +1,5 @@
 import { h } from "../dom";
+import { emptyStateNode } from "../empty-state";
 import { defineBlock, type Ctx } from "../registry";
 import { safeText } from "../security";
 
@@ -117,7 +118,9 @@ defineBlock(
     if (head) section.append(head);
 
     if (!columns.length || !rows.length) {
-      section.append(h("div", { class: "iui-empty", text: ctx.t?.("noMatrixData") ?? "No matrix data" }));
+      section.append(
+        emptyStateNode(el, ctx, "no-matrix-data", ctx.t?.("noMatrixData") ?? "No matrix data"),
+      );
       el.append(section);
       return;
     }
@@ -243,6 +246,7 @@ defineBlock(
       code?: string;
       caption?: string;
     },
+    ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-panel iui-code" });
     const head = panelHead(props);
@@ -262,7 +266,7 @@ defineBlock(
     const truncated = lines.length > 300;
     const visible = lines.slice(0, 300);
     if (!source.trim()) {
-      section.append(h("div", { class: "iui-empty", text: "No code" }));
+      section.append(emptyStateNode(el, ctx, "no-code", ctx.t?.("noCode") ?? "No code"));
       el.append(section);
       return;
     }
@@ -315,6 +319,7 @@ defineBlock(
       lines?: DiffLine[];
       caption?: string;
     },
+    ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-panel iui-diff" });
     const head = panelHead(props);
@@ -338,7 +343,9 @@ defineBlock(
       .filter((line): line is DiffLine => line !== null);
 
     if (!lines.length) {
-      section.append(h("div", { class: "iui-empty", text: "No diff lines" }));
+      section.append(
+        emptyStateNode(el, ctx, "no-diff-lines", ctx.t?.("noDiffLines") ?? "No diff lines"),
+      );
       el.append(section);
       return;
     }
@@ -423,6 +430,7 @@ defineBlock(
       items?: TreeItem[];
       caption?: string;
     },
+    ctx: Ctx,
   ) => {
     const section = h("section", { class: "iui-panel iui-filetree" });
     const head = panelHead(props);
@@ -442,7 +450,7 @@ defineBlock(
         }))
       : [];
     if (!items.length) {
-      section.append(h("div", { class: "iui-empty", text: "No files" }));
+      section.append(emptyStateNode(el, ctx, "no-files", ctx.t?.("noFiles") ?? "No files"));
       el.append(section);
       return;
     }
@@ -509,6 +517,7 @@ defineBlock(
       assumptions?: string[];
       note?: string;
     },
+    ctx: Ctx,
   ) => {
     const expression = text(props.expression, 2000);
     const section = h("section", { class: "iui-panel iui-formula" });
@@ -516,7 +525,9 @@ defineBlock(
     if (head) section.append(head);
 
     if (!expression) {
-      section.append(h("div", { class: "iui-empty", text: "No formula" }));
+      section.append(
+        emptyStateNode(el, ctx, "no-formula", ctx.t?.("noFormula") ?? "No formula"),
+      );
       el.append(section);
       return;
     }
@@ -619,7 +630,9 @@ defineBlock(
         }))
       : [];
     if (!cards.length) {
-      section.append(h("div", { class: "iui-empty", text: "No flashcards" }));
+      section.append(
+        emptyStateNode(el, ctx, "no-flashcards", ctx.t?.("noFlashcards") ?? "No flashcards"),
+      );
       el.append(section);
       return;
     }

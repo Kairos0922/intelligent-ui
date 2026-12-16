@@ -122,6 +122,11 @@ type MessageKey =
   | "eventCountOne"
   | "eventCountMany"
   | "noMatrixData"
+  | "noCode"
+  | "noDiffLines"
+  | "noFiles"
+  | "noFormula"
+  | "noFlashcards"
   | "comparisonMatrix"
   | "bestValue"
   | "bestHigher"
@@ -224,6 +229,11 @@ const EN: Record<MessageKey, string> = {
   eventCountOne: "{count} event",
   eventCountMany: "{count} events",
   noMatrixData: "No matrix data",
+  noCode: "No code",
+  noDiffLines: "No diff lines",
+  noFiles: "No files",
+  noFormula: "No formula",
+  noFlashcards: "No flashcards",
   comparisonMatrix: "Comparison matrix",
   bestValue: "Best value",
   bestHigher: "Higher is better · highlighted cell is best in each row",
@@ -327,6 +337,11 @@ const ZH: Partial<Record<MessageKey, string>> = {
   eventCountOne: "{count} 个日程",
   eventCountMany: "{count} 个日程",
   noMatrixData: "暂无对比数据",
+  noCode: "暂无代码",
+  noDiffLines: "暂无差异",
+  noFiles: "暂无文件",
+  noFormula: "暂无公式",
+  noFlashcards: "暂无卡片",
   comparisonMatrix: "对比矩阵",
   bestValue: "最佳值",
   bestHigher: "数值越高越好 · 每行高亮为最佳值",

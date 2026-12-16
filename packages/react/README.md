@@ -78,6 +78,8 @@ The component uses the first source that has a value. The priority is `ops`, the
 | `scroll` | `container`, `window`, or `none` | Read at mount only. |
 | `animate` | `boolean` | Read at mount only. |
 | `sanitize` | `boolean` | Read at mount only. |
+| `capabilities` | `HostCapabilityManifest` | Read at mount only. |
+| `emptyState` | `EmptyStateResolver` | Read at mount only. |
 | `actionPolicy` | `prompt`, `agent`, `all`, or a function | Read at event time. |
 | `onAction` | `(action: IuiHostAction) => void` | Gives a prompt or an envelope. |
 | `onEvent` | `(event: IuiEvent) => void` | Core event callback. |
@@ -86,7 +88,7 @@ The component uses the first source that has a value. The priority is `ops`, the
 | `className` | `string` | Container class. |
 | `style` | `CSSProperties` | Container style. |
 
-The `darkSelector`, `scroll`, `animate`, and `sanitize` options are read at mount. A change to one of these options does not affect the mounted runtime. Remount the component to apply a new value.
+The `darkSelector`, `scroll`, `animate`, `sanitize`, `capabilities`, and `emptyState` options are read at mount. A change to one of these options does not affect the mounted runtime. Remount the component to apply a new value.
 
 The `theme`, `tokens`, `actionPolicy`, and callback options update without a remount. A new `tokens` object replaces the previous custom token set.
 

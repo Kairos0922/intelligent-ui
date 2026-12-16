@@ -1,5 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { IuiEvent, Op, ThemeMode } from "@intelligent-ui/core";
+import type {
+  EmptyStateResolver,
+  HostCapabilityManifest,
+  IuiEvent,
+  Op,
+  ThemeMode,
+} from "@intelligent-ui/core";
 import type { IuiHostAction } from "@intelligent-ui/adapter";
 import { IntelligentUI } from "@intelligent-ui/react";
 
@@ -18,6 +24,8 @@ export interface IuiToolPartProps {
   onAction: (action: IuiHostAction) => void | Promise<void>;
   theme?: ThemeMode;
   tokens?: Record<string, string>;
+  capabilities?: HostCapabilityManifest;
+  emptyState?: EmptyStateResolver;
   className?: string;
   style?: CSSProperties;
   onEvent?: (event: IuiEvent) => void;
@@ -87,7 +95,19 @@ function FallbackRow({ children }: { children: ReactNode }) {
  * ```
  */
 export function IuiToolPart(props: IuiToolPartProps) {
-  const { part, onAction, theme, tokens, className, style, onEvent, onError, fallback } = props;
+  const {
+    part,
+    onAction,
+    theme,
+    tokens,
+    capabilities,
+    emptyState,
+    className,
+    style,
+    onEvent,
+    onError,
+    fallback,
+  } = props;
   const ops = opsFromToolPart(part);
 
   if (ops?.length) {
@@ -96,6 +116,8 @@ export function IuiToolPart(props: IuiToolPartProps) {
         ops={ops}
         theme={theme}
         tokens={tokens}
+        capabilities={capabilities}
+        emptyState={emptyState}
         className={className}
         style={style}
         onAction={onAction}

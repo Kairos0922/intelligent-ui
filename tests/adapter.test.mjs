@@ -72,6 +72,23 @@ test("manifest-declared actions are forwarded under the agent policy", () => {
   const event = { ...selectEvent, name: "refresh" };
   assert.equal(shouldSendAction(event), false);
   assert.equal(shouldSendAction(event, "agent", manifest), true);
+
+  const emptyStateEvent = {
+    type: "block",
+    answerId: "a2",
+    name: "refresh",
+    detail: { blockId: "empty-chart", blockType: "chart", source: "week" },
+  };
+  assert.equal(shouldSendAction(emptyStateEvent, "agent", manifest), true);
+  const emptyAction = actionFromBlockEvent(emptyStateEvent);
+  assert.equal(emptyAction.kind, "block");
+  assert.deepEqual(emptyAction.envelope, {
+    action: "refresh",
+    blockId: "empty-chart",
+    blockType: "chart",
+    answerId: "a2",
+    payload: { source: "week" },
+  });
 });
 
 test("answer actions become a host action", () => {

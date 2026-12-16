@@ -88,6 +88,10 @@ The `submit` event is not in the `agent` policy. A form sends a raw prompt on su
 
 Local state stays in the UI unless the host selects a policy that sends it.
 
+## Empty states
+
+Pass `capabilities` and `emptyState` to `createIuiHost()`. The resolver returns a localized message and at most one action. The action must be declared in the manifest. The adapter sends a declared action as a `block` action under the default `agent` policy. Apply the same confirmation and error policy as other manifest actions.
+
 ## API
 
 ```ts

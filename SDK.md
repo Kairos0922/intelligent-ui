@@ -321,6 +321,34 @@ The default ledger is in memory. A host must persist the ledger for cross-proces
 
 The DSH adapter's `createPassActionRunner()` wraps pass `refresh` and `request_verification` in this runtime. A timed-out refresh moves to `unknown`, enters reconciliation, and records a failed reconciliation with timeout/snapshot evidence. It calls the issuer once and never retries automatically. A second user click creates a new operation with a host-generated idempotency key.
 
+### 6.3 Empty-state actions
+
+An empty block can show one host-owned next action (P9-62). Pass an `emptyState` resolver in `IntelligentUIOptions`. The resolver receives the answer ID, block ID, block type, and a stable reason code. It returns an optional localized message and at most one action.
+
+```ts
+const ui = createIntelligentUI({
+  container,
+  capabilities,
+  emptyState: ({ blockType, reason }) => {
+    if (blockType !== "chart" || reason !== "no-chart-data") return null;
+    return {
+      message: "No activity in this range",
+      action: {
+        name: "refresh_data",
+        label: "Load activity",
+        args: { source: "personal" },
+      },
+    };
+  },
+});
+```
+
+The host owns the message, label, arguments, and action destination. The runtime shows the action only when the manifest declares its name and the arguments pass the descriptor schema. The action uses the primary pill style. A click emits the declared name as a block event. Apply the same policy, confirmation, and envelope handling as other block actions.
+
+The default message uses the answer locale. English and Chinese defaults are available for the current empty branches. A message override can supply host copy in any language.
+
+Reason codes are `no-chart-data`, `no-metrics`, `no-timeline-entries`, `no-calendar-events`, `no-matrix-data`, `no-code`, `no-diff-lines`, `no-files`, `no-formula`, `no-flashcards`, and `no-tasks`.
+
 ## 7. Validation
 
 The validator repairs an op when it can. It drops an op when it cannot repair the op.
@@ -575,6 +603,7 @@ const ui = createIntelligentUI({
   currency?: string,
   units?: "metric" | "imperial",
   capabilities?: HostCapabilityManifest,
+  emptyState?: EmptyStateResolver,
   onPrompt?: (prompt, ui) => void,
   onAction?: (action, ui) => void,
   onEvent?: (event) => void,
@@ -629,7 +658,7 @@ Block events:
 | `view` | bike | `assembled` or `exploded` |
 | `filter` | map, filterBar | `group`, or `query` and `filters` |
 
-Each `detail` object has `blockId` and `blockType`. A filterBar submit emits `filter` with `query` and `filters`. Clear emits the same event with an empty query and the first option of each filter.
+Each `detail` object has `blockId` and `blockType`. A filterBar submit emits `filter` with `query` and `filters`. Clear emits the same event with an empty query and the first option of each filter. An empty-state action emits its declared manifest action name. Its detail contains the host arguments and block identity.
 
 The `prompt` event is a user prompt. Send it as a normal user message. A block event goes to the agent as one envelope:
 

@@ -1,4 +1,5 @@
 import { h } from "./dom";
+import { emptyStateNode } from "./empty-state";
 import { defineBlock, type Ctx } from "./registry";
 import { safeText } from "./security";
 import { isInstant, isValidTimeZone, type ContractIssue, isPlainObject } from "./contracts";
@@ -339,7 +340,7 @@ defineBlock("taskList", (el, props: { payload?: TaskListPayload }, ctx: Ctx) => 
 
   const tasks = filterDayPlanTasks(payload.tasks);
   if (!tasks.length) {
-    root.append(h("div", { class: "iui-muted", text: ctx.t?.("noTasksYet") ?? "No tasks yet." }));
+    root.append(emptyStateNode(el, ctx, "no-tasks", ctx.t?.("noTasksYet") ?? "No tasks yet."));
   }
 
   for (const task of tasks) {

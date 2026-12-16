@@ -151,6 +151,52 @@ export interface ActionDescriptor {
   resultSchema?: JsonSchema;
 }
 
+/** Stable reason codes for a block that has no data to show (P9-62). */
+export type EmptyStateReason =
+  | "no-chart-data"
+  | "no-metrics"
+  | "no-timeline-entries"
+  | "no-calendar-events"
+  | "no-matrix-data"
+  | "no-code"
+  | "no-diff-lines"
+  | "no-files"
+  | "no-formula"
+  | "no-flashcards"
+  | "no-tasks";
+
+export interface EmptyStateAction {
+  /** Action name declared in the host capability manifest. */
+  name: string;
+  /** Host-localized label for the one action button. */
+  label: string;
+  /** Host-owned action arguments. The host validates them. */
+  args?: Record<string, unknown>;
+}
+
+export interface EmptyStateResolution {
+  /** Optional host-localized message override. */
+  message?: string;
+  /** At most one next action. The host owns the label and destination. */
+  action?: EmptyStateAction;
+}
+
+export interface EmptyStateContext {
+  /** Answer that contains the empty block. */
+  answerId: string;
+  /** Block instance ID when the stream supplied one. */
+  blockId?: string;
+  /** Block type, for example "chart". */
+  blockType: string;
+  /** Stable reason code for the empty branch. */
+  reason: EmptyStateReason;
+}
+
+/** Host-owned resolver for empty-state text and one next action. */
+export type EmptyStateResolver = (
+  context: EmptyStateContext,
+) => EmptyStateResolution | null | undefined;
+
 export interface HostCapabilityManifest {
   schemaVersion: "1.0";
   hostId: string;

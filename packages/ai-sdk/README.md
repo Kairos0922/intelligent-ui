@@ -72,6 +72,8 @@ message.parts.map((part, index) =>
 
 `opsFromToolPart()` also reads a nested `ops` array, a `structuredContent.ops` value, an `output.ops` value, or a `result.ops` value.
 
+`IuiToolPart` passes `capabilities` and `emptyState` to the React wrapper. Use them to map empty-block next actions.
+
 ## Tool states
 
 | Part state or data | Render |

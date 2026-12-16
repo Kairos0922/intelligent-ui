@@ -614,6 +614,14 @@
   color: var(--iui-muted);
   font-size: 13px;
   padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.iui-empty-message {
+  margin: 0;
 }
 
 .iui-chart {
@@ -666,10 +674,10 @@
 
 .iui-chart-empty {
   min-height: 140px;
-  display: grid;
-  place-items: center;
-  color: var(--iui-muted);
-  font-size: 13px;
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 @media (max-width: 520px) {
@@ -1082,9 +1090,7 @@
 }
 
 .iui-calendar-empty {
-  color: var(--iui-muted);
-  font-size: 13px;
-  padding: 4px 0 4px;
+  padding: 4px 0;
 }
 
 @media (max-width: 420px) {
@@ -1678,7 +1684,8 @@
 }
 
 .iui-form .iui-cta,
-.iui-filterbar .iui-cta {
+.iui-filterbar .iui-cta,
+.iui-empty .iui-cta {
   background: var(--iui-button-primary-bg);
   min-height: var(--iui-button-height);
   color: var(--iui-button-primary-text);
@@ -1699,7 +1706,8 @@
 }
 
 .iui-form .iui-cta:hover,
-.iui-filterbar .iui-cta:hover {
+.iui-filterbar .iui-cta:hover,
+.iui-empty .iui-cta:hover {
   background: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-text));
 }
 

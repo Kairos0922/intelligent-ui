@@ -106,7 +106,7 @@ type IuiHostAction =
 
 A `prompt` action is a suggestion chip, a form button, or other raw user intent. Send it as a normal user message.
 
-A `block` action is a block interaction. Send `formatAction(action)`. It gives one line with the `[iui-action]` prefix.
+A `block` action is a block interaction. Send `formatAction(action)`. It gives one line with the `[iui-action]` prefix. An empty-state action is a block action. The host supplies its label and action name through an `emptyState` resolver. The action name must be in the host manifest.
 
 An `action` action is a model proposal from the Answer Envelope. The host must confirm and authorize it with `createActionRuntime()`. Send `formatAction(action)` only after the host accepts the action.
 
