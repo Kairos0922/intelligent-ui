@@ -2657,6 +2657,7 @@ svg.iui-bike .callout text {
   border-radius: var(--iui-radius-xs);
   font-family: var(--iui-font-mono);
   font-size: 13px;
+  line-height: 18px;
   padding: 0px 4px;
 }
 
