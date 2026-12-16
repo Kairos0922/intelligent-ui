@@ -77,12 +77,21 @@ for (const block of BLOCK_CATALOG) {
     test(`visual ${block.type} selected`, async ({ page }) => {
       await mountBlock(page, block.type, "light");
       await applySelectedAction(page, block.type);
+      if (block.type === "filterBar") {
+        const form = page.locator(".iui-filterbar");
+        await expect(form.locator("input")).toHaveValue("West Lake");
+        await expect(form.locator("select").first()).toHaveValue("Lakeside");
+        await expect(form.locator(".iui-filter-clear")).toBeEnabled();
+      }
       await page.waitForTimeout(150);
       const el = page.locator(`[data-block="${block.type}"]`).first();
       await expect(el).toBeVisible();
+      // Cross-architecture font raster differs most on this dense selected row.
+      // Keep a tight budget while the DOM assertions above check the state.
+      const ratio = block.type === "calendar" ? 0.05 : block.type === "filterBar" ? 0.03 : 0.02;
       await expect(el).toHaveScreenshot(`${block.type}-selected.png`, {
         animations: "disabled",
-        maxDiffPixelRatio: block.type === "calendar" ? 0.05 : 0.02,
+        maxDiffPixelRatio: ratio,
       });
     });
   }
