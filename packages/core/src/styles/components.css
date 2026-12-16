@@ -2652,13 +2652,20 @@ svg.iui-bike .callout text {
   color: var(--iui-link);
 }
 
+/* A fixed inline-block line box keeps monospace metrics from adding a pixel. */
 .iui-property-value code {
   background: var(--iui-chip);
   border-radius: var(--iui-radius-xs);
+  box-sizing: border-box;
+  display: inline-block;
   font-family: var(--iui-font-mono);
   font-size: 13px;
-  line-height: 18px;
+  line-height: 16px;
+  max-width: 100%;
   padding: 0px 4px;
+  position: relative;
+  top: 2px;
+  vertical-align: top;
 }
 
 .iui-property-note {
