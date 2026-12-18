@@ -229,6 +229,8 @@ test("capability manifest teaches the answer envelope and declared actions", () 
   const prompt = iuiSystemPrompt({ capabilities });
   assert.match(prompt, /"t":"answer"/);
   assert.match(prompt, /open_qr/);
+  assert.match(prompt, /"args":\{"passId":"p1"\}/);
+  assert.match(prompt, /include its complete `args` object/);
   assert.match(prompt, /Do not invent action names/);
   const tool = iuiTool({ capabilities });
   assert.ok(tool.function.parameters.properties.ops.items.properties.t.enum.includes("answer"));

@@ -821,7 +821,7 @@ The `exports` map supplies the type declarations for `.`, `./agent` and `./compo
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 182 of 182 pass |
+| Node tests | 184 of 184 pass |
 | Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |

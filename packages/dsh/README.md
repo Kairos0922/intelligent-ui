@@ -14,8 +14,8 @@ DeepSeek Harness (DSH) adapter for Intelligent UI. It registers the `render_iui`
 - A `render_iui` tool validates and cleans each op with the core validator.
 - A capability manifest declares only read (`copy_text`, `open_link`, `show_code`, `refresh`, `request_verification`, `open_issuer_link`, `show_task`, `open_calendar`, `request_notification`, `host_conflict_report`) and reversible (`save_note`, `complete_task`, `set_reminder`) actions. Reversible actions must opt into confirmation. Irreversible actions are never declared.
 - The travel `pass` profile verifies Ed25519 issuer signatures in the host. Model-supplied trust fields never control the badge or QR. Sealed snapshots use IndexedDB and a non-extractable HMAC key.
-- A system prompt section tells the model when to render an interface and how to answer an `[iui-action]` message. Every render is a complete replacement. The model is told to resend all blocks with stable ids, never a patch or delta op.
-- The tool result repeats the recovery instruction when an update renders zero valid ops, so the model can retry with a complete interface.
+- A system prompt section tells the model when to render an interface and how to answer an `[iui-action]` message. Every render is a complete replacement. The model is told to resend all blocks with stable ids, never a patch or delta op. Answer actions must include the `args` fields required by the capability manifest.
+- The tool result tells the model to retry with a complete interface only when zero valid ops rendered. When some ops render, it says the interface is visible and forbids another `render_iui` call in that turn. Actions with invalid arguments are dropped before rendering.
 - A keyed `tool.call.toolview` reads ops from `presentationMeta`.
 - A replay without `presentationMeta` reads the ops from the tool arguments.
 - A theme bridge maps the `body[data-ds-dark-theme]` marker and the DSH tokens to the core.

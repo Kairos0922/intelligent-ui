@@ -183,6 +183,15 @@ test("undeclared and irreversible actions are not open", () => {
   assert.equal(result.envelope.actions, undefined);
 });
 
+test("actions with invalid arguments are dropped before rendering", () => {
+  const ops = structuredClone(validOps);
+  delete ops[0].actions[0].args;
+  const result = validateAnswerOps(ops, { capabilities: manifest });
+  assert.ok(codes(result).includes("invalid_args"));
+  assert.equal(result.envelope.actions, undefined);
+  assert.equal(result.ops.find((op) => op.t === "answer").actions, undefined);
+});
+
 test("invalid locale and time zone are rejected with fallbacks", () => {
   const ops = structuredClone(validOps);
   ops[0].locale = "not a locale!!";

@@ -292,6 +292,25 @@ test("DSH tells the model to resend a complete interface after an empty or inval
   assert.match(text, /do not send patch or delta ops/);
 });
 
+test("P9-67 partial validation keeps the interface and never asks for a second render call", async () => {
+  const { tool, prompt } = register();
+  assert.match(prompt, /include every required `args` field/);
+  assert.match(prompt, /copy_text.*text/);
+  const value = await tool.execute({
+    ops: answerOps({
+      actions: [{ id: "a1", name: "copy_text", confirmHint: "Copy summary" }],
+    }),
+  });
+  assert.ok(value.issues.some((issue) => issue.code === "invalid_args"));
+  assert.equal(value.envelope.actions, undefined);
+  assert.equal(value.ops.find((op) => op.t === "answer").actions, undefined);
+  const text = tool.output.render({}, value)[0].text;
+  assert.match(text, /Rendered 5 valid op/);
+  assert.match(text, /visible to the user/);
+  assert.match(text, /Do not call render_iui again in this turn/);
+  assert.doesNotMatch(text, /resend/i);
+});
+
 test("desktop fix: local view events stay local, manifest actions forward", () => {
   assert.equal(dshForwardBlockEvent("select"), false);
   assert.equal(dshForwardBlockEvent("step"), false);

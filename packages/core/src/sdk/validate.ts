@@ -321,18 +321,22 @@ function normalizeAction(
     return null;
   }
   let args: Record<string, unknown> | undefined;
+  let argsValid = true;
   if (raw.args !== undefined) {
     if (!isPlainObject(raw.args)) {
       issue(issues, `${path}.args`, "args must be an object", "invalid_args");
+      argsValid = false;
     } else {
       const cleanArgs = stripUntrustedFields(raw.args, `${path}.args`, issues);
       if (!isPlainObject(cleanArgs)) {
         issue(issues, `${path}.args`, "args must be an object", "invalid_args");
+        argsValid = false;
       } else {
         const argIssues: Array<{ path: string; message: string; code?: string }> = [];
         validateJsonSchema(descriptor.argsSchema, cleanArgs, `${path}.args`, argIssues);
         for (const item of argIssues) {
           issue(issues, item.path, item.message, item.code ?? "invalid_args");
+          argsValid = false;
         }
         if (!argIssues.length) args = cleanArgs;
       }
@@ -342,6 +346,7 @@ function normalizeAction(
     validateJsonSchema(descriptor.argsSchema, {}, `${path}.args`, argIssues);
     for (const item of argIssues) {
       issue(issues, item.path, item.message, item.code ?? "invalid_args");
+      argsValid = false;
     }
     if (!argIssues.length) args = undefined;
   }
@@ -357,6 +362,7 @@ function normalizeAction(
       riskHint = raw.riskHint;
     }
   }
+  if (!argsValid) return null;
   return {
     id,
     name,

@@ -68,7 +68,7 @@ const DSH_RULES = [
   "The DSH host renders the tool result inline as one card. Call `render_iui` exactly once per turn. Calling it again in the same turn stacks duplicate cards in the DSH host, so one call then brief text is the whole answer.",
   "Use at most 3 blocks in one DSH answer. Required order for travel answers: one-line summary, key numbers, form choices, then timeline or table details, then notes. Never put the form after the timeline. Do not open with a full-width image. Do not use the `ask` op in DSH; put choices in a form block instead. Do not use the tabs block in DSH inline answers.",
   "Suggestion chips, form CTAs, and filter bar searches arrive as normal user text. Declared host actions are executed by the host locally. A short notice may arrive later as injected context with source iui-action; treat it as a state update, not a user request, and do not expect a trailing user message after an action. Tab, step, and calendar selections stay in the UI and are not sent to you; do not treat a missing selection message as a missing answer.",
-  "Only propose actions declared in the host capability manifest. The host confirms every reversible action before sending it back to the session; never invent an action or describe an irreversible operation.",
+  "Only propose actions declared in the host capability manifest, and include every required `args` field on each action entry (for example `copy_text` needs `{\"text\":\"...\"}`). The host confirms every reversible action before sending it back to the session; never invent an action or describe an irreversible operation.",
   "A request for an interface, dashboard, comparison, plan, chart, form, itinerary, or interactive tool is answered by calling `render_iui` immediately. Do not call `working_directory`, `read`, `glob`, `grep`, shell, or other tools first; they are unnecessary for a self-contained interface answer. Exception: for travel or place requests, if a web search tool is available, search first and copy real image URLs from the results into item img fields. Never invent image URLs; omit img when no real URL was found.",
   "Host runtime-context and time-context messages are metadata, not user requests. Ignore their contents when deciding what to answer; the last actual human message is the task.",
   "Every `render_iui` call replaces the previous interface. When the user interacts through a declared action, resend the complete interface with the same block ids, including unchanged blocks. Never send patch or delta ops such as `{\"t\":\"set\"}`.",
@@ -295,7 +295,7 @@ export function apply(ctx: Context): void {
             const recovery =
               count === 0
                 ? " No interface was rendered. Resend the complete interface as a new render_iui call; do not send patch or delta ops."
-                : " The valid ops were rendered; resend the complete interface if the requested change is missing.";
+                : " The valid ops were rendered and the interface is visible to the user. Do not call render_iui again in this turn. If an action was rejected, mention the omission briefly in your text.";
             return [
               {
                 type: "text",

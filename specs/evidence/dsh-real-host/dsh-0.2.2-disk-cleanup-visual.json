@@ -70,7 +70,7 @@
   },
   "limits": [
     "Taste, content quality and human ten-second preference remain unmeasured.",
-    "The real-host check reopened stored operations and made no new live model call. The next live turn needs user approval after the 52.4K-token P9-59 run.",
+    "The real-host check reopened stored operations and made no new live model call. A later approved live turn is recorded in dsh-0.2.2-disk-cleanup-live.json. The P9-67 follow-up live turn is recorded in dsh-0.2.2-p67-disk-cleanup-live.json.",
     "The desktop profile received the tarball, but its running app process still holds the previous plugin until restart; the web host ran the final tarball."
   ]
 }
