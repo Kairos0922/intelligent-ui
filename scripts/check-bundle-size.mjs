@@ -24,6 +24,10 @@
  * 2026-12-17 (P9-65): the separate ./compose entry gets a 4096 gzip
  * budget for the host claim-proof-action helper, so hosts that do not
  * compose landing answers do not pay for it in the core entry.
+ *
+ * 2026-12-18 (P9-66): DSH client budget raised 93184 -> 94208 for the
+ * labeled long-table cards, numeric column alignment, primary answer
+ * action pill and heading-with-list section renderer shipped in the host.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -41,7 +45,7 @@ const targets = [
   { path: "packages/mcp-apps/dist/server.js", budget: 2048 },
   { path: "packages/mcp-apps/dist/app.html", budget: 148480 },
   { path: "packages/dsh/lib/index.js", budget: 44032 },
-  { path: "packages/dsh/lib/client.js", budget: 93184 },
+  { path: "packages/dsh/lib/client.js", budget: 94208 },
 ];
 
 const i18nDir = "packages/core/dist-lib";

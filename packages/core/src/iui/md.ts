@@ -34,7 +34,7 @@ export function renderInline(md: string): DocumentFragment {
 const UL = /^\s*[-*]\s/;
 const OL = /^\s*\d+[.)]\s/;
 
-function appendMarkdownLine(f: DocumentFragment, line: string): void {
+function appendMarkdownLine(f: DocumentFragment | HTMLElement, line: string): void {
   const heading = line.match(/^\s{0,3}#{1,6}\s+(.+)$/);
   if (heading) {
     const strong = document.createElement("strong");
@@ -42,6 +42,57 @@ function appendMarkdownLine(f: DocumentFragment, line: string): void {
     f.append(strong);
   } else {
     f.append(renderInline(line.replace(/^\s{0,3}#{1,6}\s*/, "")));
+  }
+}
+
+function appendListRun(f: DocumentFragment | HTMLElement, lines: string[], start: number): number {
+  const ordered = OL.test(lines[start] ?? "");
+  const list = document.createElement(ordered ? "ol" : "ul");
+  let index = start;
+  while (index < lines.length) {
+    const item = lines[index] ?? "";
+    if (ordered ? !OL.test(item) : !UL.test(item)) break;
+    const li = document.createElement("li");
+    li.append(renderInline(item.replace(/^\s*(?:[-*]|\d+[.)])\s/, "")));
+    list.append(li);
+    index += 1;
+  }
+  f.append(list);
+  return index;
+}
+
+function appendMixed(f: DocumentFragment | HTMLElement, lines: string[], firstTag?: string): void {
+  let index = 0;
+  let started = false;
+  let block: HTMLElement | null = null;
+  let first = true;
+  while (index < lines.length) {
+    const line = lines[index] ?? "";
+    if (UL.test(line) || OL.test(line)) {
+      index = appendListRun(f, lines, index);
+      started = true;
+      block = null;
+      first = true;
+    } else {
+      if (firstTag && !started && !line.trim()) {
+        index += 1;
+        continue;
+      }
+      let target: DocumentFragment | HTMLElement = f;
+      if (firstTag) {
+        if (!block) {
+          block = document.createElement(started ? "p" : firstTag);
+          f.append(block);
+          started = true;
+          first = true;
+        }
+        target = block;
+      }
+      if (!first) target.append(document.createElement("br"));
+      appendMarkdownLine(target, line);
+      first = false;
+      index += 1;
+    }
   }
 }
 
@@ -63,13 +114,33 @@ export function renderBlock(
   /** the block's "base" tag: recorded when a list swap happens, otherwise the
    *  element's own tag (headings keep their level) */
   const baseTag = (el: HTMLElement) => (el.dataset.tag ?? el.tagName).toUpperCase();
-  const isHeading = /^H[1-6]$/.test(baseTag(container));
-  const canList = allowList && !isHeading;
+  const base = baseTag(container);
+  const isHeading = /^H[1-6]$/.test(base);
   const isList = (line: string) => UL.test(line) || OL.test(line);
+  const headingList = allowList && isHeading && lines.some(isList);
+  const canList = allowList && !isHeading;
   const isUl = canList && lines.length > 0 && lines.every((l) => UL.test(l));
   const isOl = canList && lines.length > 0 && lines.every((l) => OL.test(l));
   const hasList = canList && lines.some(isList);
-  const wantTag = isUl ? "UL" : isOl ? "OL" : baseTag(container);
+  const wantTag = isUl ? "UL" : isOl ? "OL" : base;
+
+  // A heading op sometimes receives bullet lines in a later md op. Keep
+  // the heading as a sibling of the lists instead of literal markers.
+  if (headingList) {
+    let section = container;
+    if (section.tagName !== "DIV" || section.dataset.tag !== base.toLowerCase()) {
+      const next = document.createElement("div");
+      for (const a of Array.from(section.attributes)) next.setAttribute(a.name, a.value);
+      next.classList.add("iui-md-section");
+      next.dataset.tag = base.toLowerCase();
+      section.replaceWith(next);
+      section = next;
+    }
+    const f = frag();
+    appendMixed(f, lines, base.toLowerCase());
+    section.replaceChildren(f);
+    return section;
+  }
 
   let el = container;
   if (el.tagName !== wantTag) {
@@ -90,33 +161,7 @@ export function renderBlock(
     el.replaceChildren(f);
   } else if (hasList) {
     const f = frag();
-    let index = 0;
-    while (index < lines.length) {
-      const line = lines[index] ?? "";
-      const ordered = OL.test(line);
-      if (ordered || UL.test(line)) {
-        const list = document.createElement(ordered ? "ol" : "ul");
-        while (index < lines.length) {
-          const item = lines[index] ?? "";
-          if (ordered ? !OL.test(item) : !UL.test(item)) break;
-          const li = document.createElement("li");
-          li.append(renderInline(item.replace(/^\s*(?:[-*]|\d+[.)])\s/, "")));
-          list.append(li);
-          index += 1;
-        }
-        f.append(list);
-      } else {
-        let first = true;
-        while (index < lines.length) {
-          const text = lines[index] ?? "";
-          if (isList(text)) break;
-          if (!first) f.append(document.createElement("br"));
-          appendMarkdownLine(f, text);
-          first = false;
-          index += 1;
-        }
-      }
-    }
+    appendMixed(f, lines);
     el.replaceChildren(f);
   } else {
     const f = frag();

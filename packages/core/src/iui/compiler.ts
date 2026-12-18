@@ -40,6 +40,37 @@ const RESERVE_DEFAULT_PX = 140;
 /** Media-kind blocks replaced by text in `simple` density (P9-10). */
 const MEDIA_BLOCK_TYPES = new Set(["collage", "strip", "rtHero", "pair", "figure", "mediaRow"]);
 
+const NUMERIC_CELL =
+  /^(?:[+-]?\d[\d,]*(?:\.\d+)?(?:\s*(?:%|x|×|B|KB|MB|GB|TB|KiB|MiB|GiB|TiB|ms|s|sec|min|h|hr|d|day|days|k|M|G|T|pts?))?|[¥$€£]\s?[+-]?\d[\d,]*(?:\.\d+)?)$/i;
+
+/** Plain text length is enough to choose the responsive table shape. */
+function cellText(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tableAlignments(head: string[], rows: string[][]): ("start" | "end")[] {
+  return head.map((_, column) => {
+    const values = rows
+      .map((row) => cellText(row[column] ?? ""))
+      .filter((value) => value && !/^[-–—]$/.test(value));
+    return values.length > 0 && values.every((value) => NUMERIC_CELL.test(value))
+      ? "end"
+      : "start";
+  });
+}
+
+function isLongTable(head: string[], rows: string[][]): boolean {
+  if (head.length < 3 || rows.length === 0) return false;
+  const cells = rows.flatMap((row) => row.map(cellText));
+  const longest = cells.reduce((max, value) => Math.max(max, value.length), 0);
+  const average = cells.reduce((sum, value) => sum + value.length, 0) / cells.length;
+  return longest >= 48 || (head.length >= 4 && average >= 18);
+}
+
 function slotNames(envelope: AnswerOp | null, id: string, kind: "op" | "comp" | "action"): string[] {
   if (!envelope) return [];
   const slots = envelope.slots;
@@ -301,25 +332,41 @@ export class Compiler {
       }
       case "table": {
         this.closeOpen();
+        const aligns = tableAlignments(op.head, op.rows);
         const table = h("table");
         const thead = h("thead");
         const trh = h("tr");
-        for (const cell of op.head)
-          trh.append(h("th", { scope: "col", text: cell }));
+        for (const [column, cell] of op.head.entries())
+          trh.append(
+            h("th", {
+              scope: "col",
+              text: cell,
+              ...(aligns[column] === "end" ? { "data-align": "end" } : {}),
+            }),
+          );
         thead.append(trh);
         const tbody = h("tbody");
         for (const row of op.rows) {
           const tr = h("tr");
-          for (const cell of row) {
-            const td = h("td");
+          for (const [column, cell] of row.entries()) {
+            const td = h("td", {
+              "data-label": op.head[column] ?? "",
+              ...(aligns[column] === "end" ? { "data-align": "end" } : {}),
+            });
             append(td, [renderInline(cell)]);
             tr.append(td);
           }
           tbody.append(tr);
         }
         table.append(thead, tbody);
+        const wrap = h("div", {
+          class: "iui-table-wrap",
+          "data-cols": String(op.head.length),
+          ...(isLongTable(op.head, op.rows) ? { "data-long": "true" } : {}),
+        });
+        wrap.append(table);
         this.markSlot(table, op.id, "op");
-        this.prose.append(table);
+        this.prose.append(wrap);
         this.renderConclusionFreshness();
         break;
       }

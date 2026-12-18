@@ -41,3 +41,30 @@ test("mixed ordered list and trailing text keep their order", async ({ page }) =
   await expect(prose.locator("p")).toContainText("Keep both confirmations.");
   expect(await prose.textContent()).not.toContain("1. Book the hotel");
 });
+
+test("heading paragraphs with list lines render one heading and real lists", async ({ page }) => {
+  await render(page, [
+    {
+      t: "answer",
+      schemaVersion: "1.0",
+      locale: "en-US",
+      timeZone: "UTC",
+      slots: { conclusion: { kind: "op", id: "why" } },
+    },
+    { t: "p", lvl: 2, id: "why" },
+    { t: "md", v: "**Why it fills up**\n- First **reason**\n- Second reason" },
+    { t: "md", v: "\n1. First step\n2. Second step\nClosing note." },
+    { t: "done" },
+  ]);
+  const section = page.locator(".iui-prose > .iui-md-section");
+  await expect(section).toHaveCount(1);
+  await expect(section).toHaveAttribute("data-iui-slot", "conclusion");
+  await expect(section).toHaveAttribute("data-iui-slot-id", "why");
+  await expect(section.locator("> h2")).toHaveText("Why it fills up");
+  await expect(section.locator("> ul > li")).toHaveText(["First reason", "Second reason"]);
+  await expect(section.locator("> ol > li")).toHaveText(["First step", "Second step"]);
+  await expect(section.locator("> p")).toHaveText("Closing note.");
+  const text = await section.textContent();
+  expect(text).not.toContain("- First reason");
+  expect(text).not.toContain("1. First step");
+});

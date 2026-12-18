@@ -534,3 +534,12 @@ test("P9-50 information order guidance reaches prompts", async () => {
   assert.match(prompt, /Do not open with a full-width image/);
 });
 
+test("P9-66 verdict, table and list composition guidance reaches prompts", async () => {
+  const { prompt } = register();
+  assert.match(prompt, /Lead with the verdict/);
+  assert.match(prompt, /Tables are for short comparisons/);
+  assert.match(prompt, /use `properties`/);
+  assert.match(prompt, /Keep list items contiguous/);
+  assert.match(prompt, /heading ops take no lists/);
+});
+

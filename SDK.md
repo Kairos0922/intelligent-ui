@@ -233,7 +233,7 @@ The stream is NDJSON. Each line is one JSON object. The last op is `done`.
 | `{"t":"p","lvl":0,"id":"..."}` | Start a paragraph. The ID is optional. |
 | `{"t":"p","lvl":2,"id":"..."}` | Start a heading at level 2, 3, or 4. The ID is optional. |
 | `{"t":"md","v":"...","id":"..."}` | Append supported Markdown to the open block. The ID is optional. |
-| `{"t":"table","head":[],"rows":[],"id":"..."}` | Add a table. The ID is optional. |
+| `{"t":"table","head":[],"rows":[],"id":"..."}` | Add a table. The ID is optional. Numeric columns align right. Long tables become labeled cards in narrow hosts. |
 | `{"t":"comp","id":"c1","type":"card","props":{}}` | Mount a block. |
 | `{"t":"set","id":"c1","path":"value","v":3}` | Change one block property. |
 | `{"t":"del","id":"c1"}` | Remove one mounted block from the answer. |
@@ -821,7 +821,7 @@ The `exports` map supplies the type declarations for `.`, `./agent` and `./compo
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 181 of 181 pass |
+| Node tests | 182 of 182 pass |
 | Playwright tests | 19 of 19 pass |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |

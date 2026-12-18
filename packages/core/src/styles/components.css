@@ -27,6 +27,14 @@
   margin-bottom: 0;
 }
 
+.iui-prose > .iui-md-section:first-child > :first-child {
+  margin-top: 0;
+}
+
+.iui-prose > .iui-md-section:last-child > :last-child {
+  margin-bottom: 0;
+}
+
 .iui-prose p {
   margin-block: 0 16px;
 }
@@ -79,6 +87,11 @@
   font-weight: 600;
 }
 
+.iui-table-wrap {
+  container-type: inline-size;
+  max-width: 100%;
+}
+
 .iui-prose table {
   border-collapse: collapse;
   width: 100%;
@@ -93,8 +106,17 @@
   padding: 12px 8px;
 }
 
-.iui-prose :is(th, td):nth-child(n + 2) {
+.iui-table-wrap :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.iui-table-wrap :is(th, td)[data-align="end"] {
   text-align: right;
+  white-space: nowrap;
+}
+
+.iui-table-wrap td code {
+  overflow-wrap: anywhere;
 }
 
 .iui-prose th {
@@ -104,6 +126,72 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   border-bottom: 1px solid var(--iui-border-strong);
+}
+
+@container (max-width: 760px) {
+  .iui-table-wrap[data-long="true"] table,
+  .iui-table-wrap[data-long="true"] thead,
+  .iui-table-wrap[data-long="true"] tbody,
+  .iui-table-wrap[data-long="true"] tr,
+  .iui-table-wrap[data-long="true"] th,
+  .iui-table-wrap[data-long="true"] td {
+    display: block;
+    width: 100%;
+  }
+
+  .iui-table-wrap[data-long="true"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .iui-table-wrap[data-long="true"] tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .iui-table-wrap[data-long="true"] tr {
+    border: 1px solid var(--iui-border);
+    border-radius: var(--iui-radius-lg);
+    background: var(--iui-surface);
+    padding: 12px 16px;
+  }
+
+  .iui-table-wrap[data-long="true"] td {
+    display: grid;
+    grid-template-columns: minmax(72px, 0.3fr) minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .iui-table-wrap[data-long="true"] td[data-align="end"] {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .iui-table-wrap[data-long="true"] td::before {
+    content: attr(data-label);
+    color: var(--iui-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .iui-table-wrap[data-long="true"] td:first-child {
+    padding-top: 0;
+    font-weight: 600;
+  }
+
+  .iui-table-wrap[data-long="true"] td:last-child {
+    padding-bottom: 0;
+  }
 }
 
 /* Embedded variant (P9-39): host owns the surface, inner blocks go flat. */
@@ -2605,7 +2693,7 @@ svg.iui-bike .callout text {
 }
 
 .iui-property-label {
-  align-items: flex-start;
+  align-items: center;
   color: var(--iui-muted);
   display: flex;
   font-size: 13px;
@@ -2619,7 +2707,7 @@ svg.iui-bike .callout text {
   border-radius: 50%;
   flex: none;
   height: 8px;
-  margin-top: 6px;
+  margin-top: 0;
   width: 8px;
 }
 
@@ -2673,12 +2761,12 @@ svg.iui-bike .callout text {
   display: block;
   font-size: 12px;
   line-height: 16px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 @media (max-width: 520px) {
   .iui-property-row {
-    gap: 2px;
+    gap: 4px;
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2711,6 +2799,10 @@ svg.iui-bike .callout text {
 
 .iui-matrix-table th {
   white-space: normal;
+}
+
+.iui-matrix-table :is(th, td):nth-child(n + 2) {
+  text-align: right;
 }
 
 .iui-matrix-table tbody tr:last-child th,
@@ -3293,25 +3385,37 @@ svg.iui-bike .callout text {
 }
 
 .iui-answer-action {
-  border: 1px solid var(--iui-text);
-  background: var(--iui-text);
-  color: var(--iui-on-solid);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--iui-button-height);
+  border: 1px solid var(--iui-button-primary-bg);
+  background: var(--iui-button-primary-bg);
+  color: var(--iui-button-primary-text);
   border-radius: var(--iui-radius-pill);
-  padding: 12px 16px;
+  padding: 0 20px;
   font-size: 14px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
   max-width: 100%;
 }
 
 .iui-answer-action:hover {
-  opacity: 0.86;
+  background: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-text));
+  border-color: color-mix(in srgb, var(--iui-button-primary-bg) 88%, var(--iui-text));
 }
 
 .iui-answer-action[data-risk="reversible"] {
   background: transparent;
+  border-color: var(--iui-border-strong);
   color: var(--iui-text);
+}
+
+.iui-answer-action[data-risk="reversible"]:hover {
+  background: var(--iui-hover);
+  border-color: var(--iui-border-strong);
 }
 
 .iui-confirm-dialog {

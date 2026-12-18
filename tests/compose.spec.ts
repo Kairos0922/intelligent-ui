@@ -80,6 +80,24 @@ test("claim-proof-action renders in order and emits the host-declared action", a
   await expect(prose.locator('[data-block="properties"]')).toBeVisible();
   const action = prose.getByRole("button", { name: "Start the day", exact: true });
   await expect(action).toBeVisible();
+  const painted = await action.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const host = el.closest(".iui-theme") ?? document.body;
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--iui-button-primary-bg)";
+    host.append(probe);
+    const expected = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return {
+      background: style.backgroundColor,
+      expected,
+      height: el.getBoundingClientRect().height,
+      radius: Number.parseFloat(style.borderRadius),
+    };
+  });
+  expect(painted.background).toBe(painted.expected);
+  expect(painted.height).toBeGreaterThanOrEqual(44);
+  expect(painted.radius).toBeGreaterThanOrEqual(20);
 
   const order = await page.evaluate(() =>
     [...document.querySelectorAll(".iui-prose")[0].children].map((node) => {

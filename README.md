@@ -229,7 +229,7 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 
 | Check | Result |
 |---|---|
-| Unit tests | 181 of 181 pass |
+| Unit tests | 182 of 182 pass |
 | Playwright host tests | 19 of 19 pass |
 | P0-1 pass-spike evidence | 41 of 41 checks pass with `npm run verify:spike` in CI |
 | SDK browser self-test | 30 of 30 pass |
