@@ -156,6 +156,6 @@
     "Taste, content quality and human ten-second preference remain unmeasured.",
     "This was a single controlled prompt with no live retries. The partial-validation recovery path had no live trigger because the model included action args on its first call.",
     "The desktop profile still needs an app restart to load the rebuilt tarball. The web host ran the rebuilt tarball.",
-    "The top screenshot was captured during the live turn. The other four screenshots were captured by reopening the stored live session with 0 new model calls. The live metrics come from the original turn."
+    "The top screenshot was taken during the live turn. The other four screenshots were taken by reopening the stored live session with 0 new model calls. The live metrics come from the original turn."
   ]
 }
