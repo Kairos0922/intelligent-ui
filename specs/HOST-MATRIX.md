@@ -1,7 +1,7 @@
 # Host Matrix (P9-17)
 
 Versioned host evidence. Simulator results never prove real-host support.
-Last updated: 2026-12-15.
+Last updated: 2026-12-18.
 
 | Host | Path tested | Status | Evidence / blocker |
 |---|---|---|---|
@@ -9,9 +9,10 @@ Last updated: 2026-12-15.
 | React example host | Day plan six-step conformance | pass (simulator) | Phase 7 record: React host passes all 6 steps, suite total 12 pass |
 | DSH deterministic (rc.2, rc.3, rc.4) | Keyed toolview + `[iui-action]` replay | pass (recorded) | README test table; local Messages server, self-contained tarball |
 | DSH hosted smoke (rc.1) | First render, confirm/cancel, second-turn update | pass with caveat | Second turn used explicit complete-ops recovery; model turn was prose-only. See `specs/SCENARIO-COVERAGE.md` section 4 |
-| DSH hosted (rc.3 bundle) | Hosted-provider web smoke | blocked | No hosted record for rc.3; needs signed-in DSH profile session (user credential action) |
+| DSH hosted web 0.3.0-rc.3 (DeepSeek-V4.1-Flash High 1214, adapter 0.2.2) | Hosted-provider live disk-cleanup turn with plugin validation, card render and answer action | pass (real host, limited) | 2026-12-18: P9-67 live turn made 1 `render_iui` call, 2 steps, 78,011 tokens and 62.3s. The card showed one visible tool view, a 7-item properties block, a native 5-column by 6-row table with 0 overflow at 637px, an h2 with a 7-item ordered list, and a 44px cobalt answer action pill. P9-66 first live turn made 2 calls with 147,384 tokens and exposed the omitted action args. Evidence in `specs/evidence/dsh-real-host/dsh-0.2.2-p67-disk-cleanup-live.json` |
 | DSH desktop app (account login, DeepSeek-V4.1-Flash Max) | Full 60-task scenario suite with display assertions (one visible card, no envelope leak, local clicks cause no model turn) | pass 55 of 60 (display-verified) | 2026-12-08: data-analysis 18/20, daily-travel 18/20, daily-life 19/20. All 5 failures are model-side (malformed tool streams x4, one wrong block choice), zero display-layer failures. Raw results and screenshots in `specs/evidence/dsh-real-host/`, report in `specs/DSH-REAL-HOST-REPORT.md` |
 | DSH desktop app 0.3.0-rc.2 (DeepSeek-V4.1-Flash Max, adapter 0.2.2) | Live single travel prompt, one-card retry restore, local radio interaction | pass (real host, limited) | 2026-12-15: one live turn used 52.4K tokens and one `render_iui` call with 11 valid ops. DSH mounted overlapping tool views during a host retry. The `session-views` registry restored one visible card on reopen with no new model call. A local radio selection made zero requests and added no turn. Report in `packages/dsh/SMOKE.md`, evidence in `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json` |
+| DSH desktop app 0.3.0-rc.3 (Electron 44.11.5, adapter 0.2.2) | Rebuilt tarball install, stored disk-cleanup reopen, native table, heading list and answer action | pass (real host, no new model turn) | 2026-12-18: desktop profile reinstalled the rebuilt tarball and hashes matched the repo build. The plugin page listed `@intelligent-ui/dsh` with its toggle on. Reopening the stored P9-67 turn showed 1 visible card, a native 5-column by 6-row table with 0 overflow at 642px, a 7-item ordered list, 7 properties and a 44px answer action pill. Page errors were 0. Opening the session added one `session/end-seed` metadata event and 0 model turns. Evidence in `specs/evidence/dsh-real-host/dsh-0.3.0-rc3-desktop-p68.json` |
 | Claude (MCP Apps) | Elicitation, `ui/update-model-context`, widget rendering | blocked | Needs Claude account + connector approval. Known host issues OPEN in anthropics/claude-ai-mcp (#1217 context silently dropped, #1360 model not told a widget rendered) |
 | the reference chat product (MCP Apps) | Elicitation via MRTR, `updateModelContext`, display modes | blocked | Needs the reference chat product developer mode + tunnel. Community reports `updateModelContext` silently dropped in live iframes |
 | AG-UI reference/simulator | Our `opsToAguiEvents` adapter output | pass (simulator) | `tests/agui.test.mjs`; not a third-party host run |

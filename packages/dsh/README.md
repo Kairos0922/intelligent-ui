@@ -2,7 +2,7 @@
 
 DeepSeek Harness (DSH) adapter for Intelligent UI. It registers the `render_iui` tool, gives the model the IUI-1 rules, and renders the result as a keyed tool row in the DSH client.
 
-- Host: DSH `0.3.0-rc.2` on the desktop profile is the current verified line. The peer range accepts `@deepseek-ai/dsh-tools` versions from `0.2.2-rc.3` up to `0.4.0` and `@deepseek-ai/cordis` versions from `4.1.0` up to `5.0.0`. The lower DSH bound keeps the `zod 4.6.6` fix for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Earlier hosted web smoke passed on `0.2.2-rc.1` with an explicit complete-ops second-turn recovery. See [SMOKE.md](SMOKE.md).
+- Host: DSH `0.3.0-rc.3` web and desktop profiles are the current verified line. The peer range accepts `@deepseek-ai/dsh-tools` versions from `0.2.2-rc.3` up to `0.4.0` and `@deepseek-ai/cordis` versions from `4.1.0` up to `5.0.0`. The lower DSH bound keeps the `zod 4.6.6` fix for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Earlier hosted web smoke passed on `0.2.2-rc.1` with an explicit complete-ops second-turn recovery. See [SMOKE.md](SMOKE.md).
 - Runtime: DSH supplies React.
 - Package entries: `.` for the server and `./client` for the browser. The `dsh.client` field declares the client entry.
 - Package contents: one self-contained tarball. The server bundle includes the core validator. The client bundle includes the core and the adapter. The package has no npm runtime dependency on `@intelligent-ui/*`.
@@ -180,6 +180,8 @@ Start it with `npm run issuer:test`. It supports `normal`, `gate-change`, `revok
 
 On 2026-12-15, a real-host desktop check passed on DSH `0.3.0-rc.2` with adapter `0.2.2` and DeepSeek-V4.1-Flash. The live travel turn made one `render_iui` call with 11 valid ops. DSH mounted overlapping tool views during a host retry. The client registry in `src/session-views.ts` keeps the older host alive and restores the surviving card when the transient view unmounts.
 
+On 2026-12-18, the rebuilt 0.2.2 tarball was reinstalled in the desktop profile and opened on DSH `0.3.0-rc.3`. The stored disk-cleanup turn showed one visible card with a native table, a heading list section and an answer action pill. No new model turn ran. A live web turn on the same line used one `render_iui` call and 78.0K tokens after the action-argument and partial-validation fixes.
+
 Reopening the stored turn restored one visible card with no new model call. A local radio selection changed the selected row and summary with zero requests and zero new turns. Read [SMOKE.md](SMOKE.md) and `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json` for the evidence and limits.
 
 A live signed-in test passed on DSH `0.2.1-rc.2` and `0.2.1-rc.3` with adapter `0.2.1`. A deterministic web test passed on DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` with the self-contained `0.2.2` tarball and a local DeepSeek Messages server. The tests cover:
@@ -214,12 +216,12 @@ An old session uses the generic DSH tool row. The adapter removes its stylesheet
 
 ## Compatibility
 
-- The verified host line is DSH `0.3.0-rc.2` on the desktop profile. The web profile has earlier live and deterministic coverage on the `0.2.x` line.
+- The verified host line is DSH `0.3.0-rc.3` on the web and desktop profiles. Earlier live and deterministic coverage remains on the `0.2.x` line.
 - The `@deepseek-ai/dsh-tools` peer range is `>=0.2.2-rc.3 <0.4.0`.
 - The `@deepseek-ai/cordis` peer range is `>=4.1.0 <5.0.0`.
 - DSH 0.2.1 uses `zod 4.4.3`, which is affected by [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). DSH 0.2.2-rc.3 uses `zod 4.6.6`, so the adapter does not support the 0.2.1 line.
 - DSH compares the runtime version with each `@deepseek-ai/dsh*` peer range and includes prerelease versions. Version 0.2.0 declared `0.2.1-rc.2` exactly. DSH rejected `0.2.1-rc.3` before it loaded the plugin. The current range starts at rc.3, so no exact-version exemption is necessary.
-- DSH `0.3.0-rc.2` is a release candidate. Test the adapter after each DSH upgrade.
+- DSH `0.3.0-rc.3` is a release candidate. Test the adapter after each DSH upgrade.
 - Use the self-contained tarball for DSH `0.3.0` desktop installs. A source link can resolve local `0.2.2` host packages under Cordis `4.2` and fail with `cannot get property "root" without inject`.
 - The package uses the DSH `tools`, `systemPrompt`, `slots`, and `sessions` services.
 - The client uses the DSH `window.__ModuleLoader__` format and keeps React external.

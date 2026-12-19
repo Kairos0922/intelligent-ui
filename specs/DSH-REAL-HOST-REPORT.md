@@ -103,3 +103,29 @@
   时间线有序列表不受影响。仍无新增模型调用。证据见
   `specs/evidence/dsh-real-host/dsh-0.3.0-markdown-lists.json` 和
   `specs/evidence/dsh-real-host/dsh-0.3.0-travel-lists.png`。
+
+## 2026-12-18 补充：DSH `0.3.0-rc.3` Web 真机与桌面端重开
+
+- 宿主：DSH Web 与桌面端 `0.3.0-rc.3`。桌面应用使用 Electron `44.11.5`、
+  Chromium `152.0.7977.169`、Node `24.22.3`，适配器 `@intelligent-ui/dsh 0.2.2`
+  来自重新打包的自包含 tarball，模型为 DeepSeek-V4.1-Flash High (1214)。
+- P9-67 Web 真机回合：1 个受控提示、无完成后续跑，1 次 `render_iui` 调用、
+  2 个模型步骤、0 个校验问题、62.3 秒、78,011 tokens。与 P9-66 的 2 次调用、
+  147,384 tokens 相比减少 69,373 tokens。单张可见卡片包含 7 项属性列表、
+  637px 下保持原生的 5 列 × 6 行短表（溢出 0）、`h2` 与 7 项有序列表
+  （字面列表标记 0）、44px 高蓝色答案动作胶囊。
+- P9-67 修改：Answer 示例与 DSH 提示词补充完整 `args` 要求；部分校验回执
+  不再引导同回合重发，而是说明界面已可见并禁止再次调用 `render_iui`；
+  参数校验失败的动作在渲染前被丢弃。该轮首调用已完整合规，因此部分校验
+  分支未在真机触发，由确定性单元测试覆盖。
+- P9-68 桌面端：重新安装重建 tarball 到 desktop profile，插件页显示
+  `@intelligent-ui/dsh` 且开关开启，安装文件哈希与仓库构建一致。启动桌面应用
+  重开已存 Web 回合，0 次新模型调用，1 张可见卡片，642px 下 5 列 × 6 行
+  原生表格溢出 0，7 项有序列表与 7 项属性列表可见，答案动作胶囊仍为
+  44px 高、999px 圆角、600 字重。页面错误 0。打开会话仅追加 1 条
+  `session/end-seed` 元数据事件，回合与工具调用数不变。宿主侧栏出现 1 条
+  旧会话引用已释放的控制台错误，不影响卡片。
+- 证据：`specs/evidence/dsh-real-host/dsh-0.2.2-p67-disk-cleanup-live.json`、
+  `specs/evidence/dsh-real-host/dsh-0.3.0-rc3-desktop-p68.json` 及对应 PNG。
+- 边界：品味、内容质量与人类十秒偏好仍未测量。桌面端检查只覆盖重开已存回合，
+  未验证新的桌面端模型回合。

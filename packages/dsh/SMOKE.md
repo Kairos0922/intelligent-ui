@@ -1,8 +1,8 @@
 # DSH live and replay smoke test
 
-Date: 2026-10-27 (updated 2026-12-15 for DSH 0.3.0-rc.2 desktop compatibility)
+Date: 2026-10-27 (updated 2026-12-18 for DSH 0.3.0-rc.3 web and desktop checks)
 
-Hosts: DeepSeek Harness Web `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4`. DeepSeek Harness Desktop `0.3.0-rc.2`.
+Hosts: DeepSeek Harness Web `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4`. DeepSeek Harness Web and Desktop `0.3.0-rc.3`. DeepSeek Harness Desktop `0.3.0-rc.2`.
 
 Runtime: Node `v26.11.1`, Chromium through Playwright
 
@@ -11,8 +11,27 @@ Environment:
 - Live runs: DSH `0.2.1-rc.2` and `0.2.1-rc.3` with adapter `0.2.1`, a temporary signed-in web profile, DeepSeek-V4.1-Flash, and Work details set to Verbose.
 - Deterministic runs: DSH `0.2.1-rc.2` npm runtime, the installed `0.2.1-rc.3` application, and DSH `0.2.1-rc.4` npm runtime. These runs used the self-contained `@intelligent-ui/dsh@0.2.2` tarball, a local DeepSeek Messages server, and no account.
 - Desktop live run: DSH `0.3.0-rc.2` with adapter `0.2.2`, the desktop profile, and DeepSeek-V4.1-Flash with Max reasoning.
+- 2026-12-18 web live and desktop reopen: DSH `0.3.0-rc.3` with adapter `0.2.2` and DeepSeek-V4.1-Flash High (1214).
 
 The package contains no credential, token, or session record. The sanitized evidence for the 2026-12-15 desktop run is in `specs/evidence/dsh-real-host/`.
+
+## DSH 0.3.0-rc.3 web live and desktop reopen (2026-12-18)
+
+Host: DeepSeek Harness web and desktop `0.3.0-rc.3`. The desktop app used Electron `44.11.5`, Chromium `152.0.7977.169`, and Node `24.22.3`.
+
+Environment: `@intelligent-ui/dsh 0.2.2` from the rebuilt self-contained tarball, web and desktop profiles, and DeepSeek-V4.1-Flash High (1214).
+
+The web turn fixed the P9-66 action-argument omission. The answer envelope example and DSH prompt now require complete action `args`. One controlled live prompt made one `render_iui` call, 2 model steps, and 0 validation issues in 62.3 seconds. It used 78,011 tokens versus 147,384 tokens for the P9-66 turn that made two calls.
+
+The card had one properties block and a native 5-column by 6-row table with 0 overflow at 637px. It also had an h2 with a 7-item ordered list and 0 literal markers. The answer action pill was 44px high and cobalt. The partial-validation recovery branch did not run live. Deterministic tests cover its message and invalid-action drop.
+
+The rebuilt tarball was then removed from and re-added to the desktop profile. Its `lib/index.js`, `lib/client.js`, and `package.json` hashes matched the repo build. The plugin page listed `@intelligent-ui/dsh` with its toggle on.
+
+Launching the desktop app opened the stored web turn with 1 visible card. The table was native, 5 columns by 6 rows, with 0 overflow at 642px. The section held a 7-item ordered list and 7 properties were visible. The answer action pill was 44px high. The check made 0 new model calls.
+
+Opening the stored session added one `session/end-seed` metadata event. One stale host sidebar session-reference console error appeared and did not affect the card.
+
+Evidence is in `specs/evidence/dsh-real-host/dsh-0.2.2-p67-disk-cleanup-live.json` and `specs/evidence/dsh-real-host/dsh-0.3.0-rc3-desktop-p68.json`. Their PNG screenshots are in the same directory.
 
 ## DSH 0.3.0-rc.2 desktop compatibility (2026-12-15)
 
