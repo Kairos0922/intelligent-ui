@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent UI 十秒评审</title>
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --surface: #fffdf9;
+    --ink: #24211c;
+    --muted: #6b655c;
+    --line: #d9d2c5;
+    --accent: #315fd0;
+    --accent-ink: #ffffff;
+    --danger: #a33a2c;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  [hidden] { display: none !important; }
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .brand strong { color: var(--ink); font-size: 15px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px;
+    box-shadow: 0 12px 32px rgba(36, 33, 28, 0.06);
+  }
+  h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); max-width: 720px; }
+  .notice {
+    background: #f7f2e7;
+    border: 1px solid #e4d8c3;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #5a5041;
+    font-size: 14px;
+    margin: 16px 0 22px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr);
+    gap: 16px;
+    margin: 18px 0;
+  }
+  label.field {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  input[type="text"], select, textarea {
+    width: 100%;
+    border: 1px solid #c9c0b2;
+    border-radius: 10px;
+    background: #fffefb;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+    padding: 10px 12px;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input[type="text"]:focus, select:focus, textarea:focus, button:focus-visible {
+    outline: 3px solid rgba(49, 95, 208, 0.3);
+    outline-offset: 2px;
+  }
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    margin: 14px 0 20px;
+  }
+  .consent input { margin-top: 4px; }
+  button {
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-weight: 650;
+    padding: 11px 22px;
+    cursor: pointer;
+  }
+  button.secondary {
+    background: #ece6da;
+    color: var(--ink);
+  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .error { color: var(--danger); font-size: 14px; margin: 10px 0 0; }
+  .steps { margin: 18px 0 0; padding-left: 22px; color: var(--muted); font-size: 14px; }
+  .steps li { margin: 6px 0; }
+  .sample-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .progress-pill {
+    background: #eee8dc;
+    border-radius: 999px;
+    padding: 5px 12px;
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: 360px;
+  }
+  .ready-box { text-align: center; max-width: 560px; padding: 48px 12px; }
+  .ready-box h2 { margin-bottom: 10px; }
+  .ready-box p { color: var(--muted); margin-bottom: 22px; }
+  .stage-image { width: 100%; text-align: center; }
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .countdown {
+    min-width: 72px;
+    text-align: center;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 20px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  .image-frame {
+    display: inline-block;
+    max-width: 100%;
+    border: 1px solid #cfc6b8;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e9e3d8;
+    line-height: 0;
+  }
+  .image-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 250px);
+    width: auto;
+    height: auto;
+  }
+  .survey { display: grid; gap: 20px; }
+  .question { display: grid; gap: 6px; }
+  .question > label, .question > .qtitle { font-weight: 650; }
+  .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+  fieldset {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin: 0;
+    padding: 16px 18px 10px;
+  }
+  legend { font-weight: 700; padding: 0 6px; }
+  .rating-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.1fr) minmax(280px, 1.9fr);
+    gap: 14px;
+    align-items: center;
+    padding: 9px 0;
+    border-top: 1px solid #eee8dc;
+  }
+  .rating-row:first-of-type { border-top: 0; }
+  .rating-label { display: grid; gap: 1px; }
+  .rating-label span { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(34px, 1fr));
+    gap: 6px;
+  }
+  .scale label { position: relative; display: block; cursor: pointer; }
+  .scale input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .scale span {
+    display: grid;
+    place-items: center;
+    height: 38px;
+    border: 1px solid #cec5b6;
+    border-radius: 10px;
+    background: #fffefb;
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .scale input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .scale input:focus-visible + span {
+    outline: 3px solid rgba(49, 95, 208, 0.3);
+    outline-offset: 2px;
+  }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .choice-pill { position: relative; cursor: pointer; }
+  .choice-pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .choice-pill span {
+    display: inline-block;
+    border: 1px solid #cec5b6;
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: #fffefb;
+    font-weight: 600;
+  }
+  .choice-pill input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .choice-pill input:focus-visible + span {
+    outline: 3px solid rgba(49, 95, 208, 0.3);
+    outline-offset: 2px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  table.summary {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 22px;
+    font-size: 14px;
+  }
+  table.summary th, table.summary td {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.summary th { color: var(--muted); font-weight: 650; }
+  .num { font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) {
+    .panel { padding: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .rating-row { grid-template-columns: 1fr; gap: 6px; }
+    .shell { padding: 16px 12px 36px; }
+    .image-frame img { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="brand">
+    <strong>Intelligent UI</strong>
+    <span>内部十秒评审套件 · 2026-12-18 · 不联网</span>
+  </div>
+
+  <section id="screen-start" class="panel" aria-labelledby="start-title">
+    <h1 id="start-title">十秒看懂了吗？</h1>
+    <p class="lead">你会依次看到 4 张来自真实宿主的卡片截图。每张只显示 10 秒，随后隐藏并出现几个问题。请按第一反应作答。</p>
+    <div class="notice">只记录匿名编号、角色、评分和文字反馈。截图来自本地真机环境，仅供内部评审，请勿外传或公开发布。</div>
+    <div class="form-grid">
+      <label class="field">参与者编号
+        <input id="participant-id" type="text" maxlength="24" autocomplete="off" placeholder="例如 P01">
+      </label>
+      <label class="field">角色
+        <select id="participant-role">
+          <option value="developer">开发者</option>
+          <option value="designer">设计</option>
+          <option value="product">产品</option>
+          <option value="other">其他</option>
+        </select>
+      </label>
+    </div>
+    <label class="consent">
+      <input id="consent-check" type="checkbox">
+      <span>我了解并同意匿名参与本次内部评审，知道刷新页面会丢失当前进度。</span>
+    </label>
+    <div class="actions">
+      <button id="start-btn" type="button">开始评审</button>
+    </div>
+    <p id="start-error" class="error" role="alert" hidden></p>
+    <ol class="steps">
+      <li>每个样本点击“开始 10 秒展示”，计时结束后截图自动隐藏。</li>
+      <li>图片隐藏后回答回忆、六项 1–7 分评分和两处短评。</li>
+      <li>完成全部样本后可下载 CSV，交给主持人汇总。</li>
+      <li>请使用桌面 Chrome；全程约 15 分钟。</li>
+    </ol>
+  </section>
+
+  <section id="screen-sample" class="panel" aria-labelledby="sample-title" hidden>
+    <div class="sample-head">
+      <span id="sample-counter" class="progress-pill">样本 1 / 4</span>
+      <span>请保持独立作答，不要与其他人讨论</span>
+    </div>
+
+    <div id="stage-ready" class="stage">
+      <div class="ready-box">
+        <h2 id="sample-title">准备好后开始</h2>
+        <p>点击按钮后截图会完整显示 10 秒。请像普通用户一样自然观看。</p>
+        <button id="start-exposure-btn" type="button">开始 10 秒展示</button>
+      </div>
+    </div>
+
+    <div id="stage-image" class="stage-image" hidden>
+      <div class="timer-row">
+        <span>截图显示中，剩余</span>
+        <span id="countdown" class="countdown" aria-live="polite">10</span>
+        <span>秒</span>
+      </div>
+      <div class="image-frame">
+        <img id="sample-image" alt="待评审的卡片截图">
+      </div>
+    </div>
+
+    <form id="survey-form" class="survey" hidden novalidate>
+      <h2>刚才看到的内容</h2>
+      <div class="question">
+        <label for="takeaway">你认为这张卡片主要在说什么？<span class="hint">必填，用自己的话写 1 至 2 句。</span></label>
+        <textarea id="takeaway" name="takeaway" required></textarea>
+      </div>
+      <div class="question">
+        <label for="notice">第一眼最注意到什么？<span class="hint">选填：标题、数字、颜色、按钮或表格都可以。</span></label>
+        <textarea id="notice" name="notice"></textarea>
+      </div>
+
+      <fieldset>
+        <legend>六项评价（1 最差，7 最好）</legend>
+        <div id="rating-rows"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>你会按这张卡片采取行动或采纳结论吗？</legend>
+        <div class="choice-row" role="radiogroup" aria-label="采用意愿">
+          <label class="choice-pill"><input type="radio" name="would_use" value="会" required><span>会</span></label>
+          <label class="choice-pill"><input type="radio" name="would_use" value="不确定" required><span>不确定</span></label>
+          <label class="choice-pill"><input type="radio" name="would_use" value="不会" required><span>不会</span></label>
+        </div>
+      </fieldset>
+
+      <div class="question">
+        <label for="confusing">最困惑或最不喜欢的地方<span class="hint">选填。</span></label>
+        <textarea id="confusing" name="confusing"></textarea>
+      </div>
+      <div class="question">
+        <label for="improvement">最想改的一处<span class="hint">选填。</span></label>
+        <textarea id="improvement" name="improvement"></textarea>
+      </div>
+
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="submit-btn" type="submit">保存并继续</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="screen-done" class="panel" aria-labelledby="done-title" hidden>
+    <h1 id="done-title">评审完成</h1>
+    <p id="done-meta" class="lead"></p>
+    <table class="summary" id="summary-table"></table>
+    <div class="actions">
+      <button id="download-btn" type="button">下载 CSV</button>
+      <button id="restart-btn" type="button" class="secondary">清除并重新开始</button>
+    </div>
+    <p class="hint" style="margin-top:14px">请把下载的 CSV 交给主持人。关闭页面前不要忘记下载。</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var SAMPLES = [
+    {
+      id: 'A',
+      image: '../../evidence/dsh-real-host/dsh-0.2.2-p67-disk-cleanup-top.png'
+    },
+    {
+      id: 'B',
+      image: '../../evidence/dsh-real-host/dsh-0.3.0-travel-restored.png'
+    },
+    {
+      id: 'C',
+      image: '../../evidence/dsh-real-host/dsh-0.2.2-p67-disk-cleanup-action.png'
+    },
+    {
+      id: 'D',
+      image: '../../evidence/dsh-real-host/dsh-0.2.2-disk-cleanup-table.png'
+    }
+  ];
+
+  var RATING_FIELDS = [
+    ['first_impression', '第一印象', '整体观感'],
+    ['scan_clarity', '扫读清晰度', '能否快速看懂重点和下一步'],
+    ['visual_taste', '视觉品味', '完成度与审美感受'],
+    ['trust', '可信感', '是否像正式、可靠的产品'],
+    ['action_clarity', '动作清晰度', '是否知道可以做什么以及按钮含义'],
+    ['content_usefulness', '内容有用性', '内容本身对你是否有用']
+  ];
+
+  var CSV_COLUMNS = [
+    'participant_id', 'role', 'date', 'sample_id', 'order_position',
+    'shown_seconds', 'takeaway', 'notice', 'first_impression',
+    'scan_clarity', 'visual_taste', 'trust', 'action_clarity',
+    'content_usefulness', 'would_use', 'confusing', 'improvement'
+  ];
+
+  var EXPOSURE_MS = 10000;
+  var screenStart = document.getElementById('screen-start');
+  var screenSample = document.getElementById('screen-sample');
+  var screenDone = document.getElementById('screen-done');
+  var startError = document.getElementById('start-error');
+  var participantInput = document.getElementById('participant-id');
+  var roleSelect = document.getElementById('participant-role');
+  var consentCheck = document.getElementById('consent-check');
+  var startBtn = document.getElementById('start-btn');
+
+  var sampleCounter = document.getElementById('sample-counter');
+  var stageReady = document.getElementById('stage-ready');
+  var stageImage = document.getElementById('stage-image');
+  var startExposureBtn = document.getElementById('start-exposure-btn');
+  var countdownEl = document.getElementById('countdown');
+  var sampleImage = document.getElementById('sample-image');
+  var surveyForm = document.getElementById('survey-form');
+  var ratingRows = document.getElementById('rating-rows');
+  var formError = document.getElementById('form-error');
+  var submitBtn = document.getElementById('submit-btn');
+
+  var doneMeta = document.getElementById('done-meta');
+  var summaryTable = document.getElementById('summary-table');
+  var downloadBtn = document.getElementById('download-btn');
+  var restartBtn = document.getElementById('restart-btn');
+
+  var participantId = '';
+  var participantRole = '';
+  var order = [];
+  var currentIndex = 0;
+  var records = [];
+  var countdownTimer = null;
+  var exposureStartedAt = 0;
+  var shownSeconds = 0;
+  var exposureRunning = false;
+
+  function hashString(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffled(list, seed) {
+    var arr = list.slice();
+    var rnd = mulberry32(seed);
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function buildRatingRows() {
+    ratingRows.innerHTML = RATING_FIELDS.map(function (field) {
+      var key = field[0];
+      var label = field[1];
+      var hint = field[2];
+      var buttons = '';
+      for (var n = 1; n <= 7; n++) {
+        buttons += '<label><input type="radio" name="' + key + '" value="' + n + '" required>' +
+          '<span aria-label="' + label + ' ' + n + ' 分">' + n + '</span></label>';
+      }
+      return '<div class="rating-row">' +
+        '<div class="rating-label"><strong>' + label + '</strong><span>' + hint + '</span></div>' +
+        '<div class="scale" role="radiogroup" aria-label="' + label + '">' + buttons + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function preloadImages() {
+    SAMPLES.forEach(function (sample) {
+      var img = new Image();
+      img.src = sample.image;
+    });
+  }
+
+  function showScreen(name) {
+    screenStart.hidden = name !== 'start';
+    screenSample.hidden = name !== 'sample';
+    screenDone.hidden = name !== 'done';
+    window.scrollTo(0, 0);
+  }
+
+  function resetExposureStage() {
+    if (countdownTimer !== null) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+    exposureRunning = false;
+    stageReady.hidden = false;
+    stageImage.hidden = true;
+    surveyForm.hidden = true;
+    surveyForm.reset();
+    formError.hidden = true;
+    formError.textContent = '';
+    submitBtn.disabled = false;
+    startExposureBtn.disabled = false;
+  }
+
+  function showCurrentSample() {
+    var sample = order[currentIndex];
+    sampleCounter.textContent = '样本 ' + (currentIndex + 1) + ' / ' + order.length;
+    sampleImage.src = sample.image;
+    countdownEl.textContent = '10';
+    resetExposureStage();
+    showScreen('sample');
+  }
+
+  async function startExposure() {
+    if (exposureRunning) return;
+    startExposureBtn.disabled = true;
+    try {
+      if (sampleImage.decode) {
+        await sampleImage.decode();
+      }
+    } catch (err) {
+      startExposureBtn.disabled = false;
+      return;
+    }
+    exposureRunning = true;
+    exposureStartedAt = Date.now();
+    stageReady.hidden = true;
+    surveyForm.hidden = true;
+    stageImage.hidden = false;
+    countdownEl.textContent = '10';
+    countdownTimer = setInterval(function () {
+      var elapsed = Date.now() - exposureStartedAt;
+      if (elapsed >= EXPOSURE_MS) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        finishExposure();
+        return;
+      }
+      countdownEl.textContent = String(Math.max(1, Math.ceil((EXPOSURE_MS - elapsed) / 1000)));
+    }, 100);
+  }
+
+  function finishExposure() {
+    var elapsed = Date.now() - exposureStartedAt;
+    shownSeconds = Math.round(elapsed / 100) / 10;
+    exposureRunning = false;
+    stageImage.hidden = true;
+    surveyForm.hidden = false;
+    surveyForm.reset();
+    formError.hidden = true;
+    document.getElementById('takeaway').focus();
+  }
+
+  function collectAnswers() {
+    var missing = [];
+    var takeaway = document.getElementById('takeaway').value.trim();
+    if (!takeaway) missing.push('主要信息');
+
+    var ratings = {};
+    RATING_FIELDS.forEach(function (field) {
+      var key = field[0];
+      var checked = surveyForm.querySelector('input[name="' + key + '"]:checked');
+      if (!checked) {
+        missing.push(field[1]);
+      } else {
+        ratings[key] = Number(checked.value);
+      }
+    });
+
+    var useChecked = surveyForm.querySelector('input[name="would_use"]:checked');
+    if (!useChecked) missing.push('采用意愿');
+
+    if (missing.length > 0) {
+      formError.textContent = '请先完成：' + missing.join('、') + '。';
+      formError.hidden = false;
+      return null;
+    }
+
+    var sample = order[currentIndex];
+    return {
+      participant_id: participantId,
+      role: participantRole,
+      date: new Date().toISOString(),
+      sample_id: sample.id,
+      order_position: currentIndex + 1,
+      shown_seconds: shownSeconds.toFixed(1),
+      takeaway: takeaway,
+      notice: document.getElementById('notice').value.trim(),
+      first_impression: ratings.first_impression,
+      scan_clarity: ratings.scan_clarity,
+      visual_taste: ratings.visual_taste,
+      trust: ratings.trust,
+      action_clarity: ratings.action_clarity,
+      content_usefulness: ratings.content_usefulness,
+      would_use: useChecked.value,
+      confusing: document.getElementById('confusing').value.trim(),
+      improvement: document.getElementById('improvement').value.trim()
+    };
+  }
+
+  function renderDone() {
+    doneMeta.textContent = '参与者 ' + participantId + ' 已完成 ' + records.length + ' 个样本。样本顺序：' +
+      order.map(function (s) { return s.id; }).join(' → ') + '。';
+    var columns = [
+      ['样本', function (r) { return r.sample_id; }],
+      ['扫读', function (r) { return r.scan_clarity; }],
+      ['品味', function (r) { return r.visual_taste; }],
+      ['可信', function (r) { return r.trust; }],
+      ['动作', function (r) { return r.action_clarity; }],
+      ['有用', function (r) { return r.content_usefulness; }],
+      ['采用', function (r) { return r.would_use; }]
+    ];
+    var header = '<thead><tr>' + columns.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr></thead>';
+    var body = '<tbody>' + records.map(function (r) {
+      return '<tr>' + columns.map(function (c) { return '<td class="num">' + escapeHtml(String(c[1](r))) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    summaryTable.innerHTML = header + body;
+    showScreen('done');
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function csvCell(value) {
+    var text = value === null || value === undefined ? '' : String(value);
+    if (/[",\r\n]/.test(text)) {
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return text;
+  }
+
+  function buildCsv() {
+    var rows = [CSV_COLUMNS.join(',')];
+    records.forEach(function (record) {
+      rows.push(CSV_COLUMNS.map(function (col) { return csvCell(record[col]); }).join(','));
+    });
+    return '\uFEFF' + rows.join('\r\n') + '\r\n';
+  }
+
+  function downloadCsv() {
+    var blob = new Blob([buildCsv()], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    var safeId = participantId.replace(/[^A-Za-z0-9_-]/g, '_') || 'participant';
+    link.href = url;
+    link.download = 'human-panel-' + safeId + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  startBtn.addEventListener('click', function () {
+    var id = participantInput.value.trim();
+    if (!id) {
+      startError.textContent = '请填写参与者编号。';
+      startError.hidden = false;
+      participantInput.focus();
+      return;
+    }
+    if (!consentCheck.checked) {
+      startError.textContent = '请先勾选同意。';
+      startError.hidden = false;
+      consentCheck.focus();
+      return;
+    }
+    startError.hidden = true;
+    participantId = id;
+    participantRole = roleSelect.value;
+    records = [];
+    currentIndex = 0;
+    order = shuffled(SAMPLES, hashString(participantId + '|2026-12-18'));
+    showCurrentSample();
+  });
+
+  startExposureBtn.addEventListener('click', startExposure);
+
+  surveyForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var record = collectAnswers();
+    if (!record) {
+      formError.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    records.push(record);
+    currentIndex += 1;
+    if (currentIndex < order.length) {
+      showCurrentSample();
+    } else {
+      renderDone();
+    }
+  });
+
+  downloadBtn.addEventListener('click', downloadCsv);
+
+  restartBtn.addEventListener('click', function () {
+    if (!window.confirm('清除当前记录并回到开始页？请确认已经下载 CSV。')) return;
+    records = [];
+    currentIndex = 0;
+    participantInput.value = '';
+    consentCheck.checked = false;
+    showScreen('start');
+  });
+
+  buildRatingRows();
+  preloadImages();
+})();
+</script>
+</body>
+</html>
