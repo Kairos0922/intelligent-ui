@@ -1,0 +1,5 @@
+participant_id,role,date,sample_id,order_position,shown_seconds,takeaway,notice,first_impression,scan_clarity,visual_taste,trust,action_clarity,content_usefulness,would_use,confusing,improvement
+001,developer,2026-12-19T12:37:10.301Z,C,1,10.0,一个对话界面,粗体字，表格,4,4,4,6,6,5,会,,
+001,developer,2026-12-19T12:38:00.926Z,A,2,10.0,回收,表格数字,4,3,3,3,3,3,不会,文字太多了，没有重点,
+001,developer,2026-12-19T12:39:03.576Z,D,3,10.0,本地磁盘的使用量,上边的卡片清晰展示了每一个目录的大小,5,5,5,5,4,5,会,还是展示的文字太多了，重点无法突出,
+001,developer,2026-12-19T12:40:08.415Z,B,4,10.0,行程规划,选项和按钮，重点数字,4,4,4,4,6,5,会,；图片展示时间太短了，整体感觉就是文字太多了，没有突出重点。,
