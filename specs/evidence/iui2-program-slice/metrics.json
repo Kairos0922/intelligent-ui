@@ -1,0 +1,229 @@
+{
+  "capturedAt": "2026-12-19",
+  "method": "Deterministic local Playwright/Chrome capture of five IUI-2 benchmark scenes at 680px host width, dark filter/weather, and 360px narrow viewport. No live model call.",
+  "pageErrors": [],
+  "externalRequests": [],
+  "scenes": [
+    {
+      "id": "weather",
+      "title": "Weather comparison",
+      "theme": "light",
+      "diagnostics": [],
+      "hostHeight": 613.5,
+      "rootWidth": 630,
+      "rootOverflow": 0,
+      "titleFontSize": "24px",
+      "titleLineHeight": "30px",
+      "buttons": [],
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select",
+          "height": 44
+        }
+      ],
+      "table": {
+        "rows": 3,
+        "width": 628,
+        "overflow": 0
+      },
+      "image": null
+    },
+    {
+      "id": "recipe",
+      "title": "Recipe scaling calculator",
+      "theme": "light",
+      "diagnostics": [],
+      "hostHeight": 755.5,
+      "rootWidth": 630,
+      "rootOverflow": 0,
+      "titleFontSize": "24px",
+      "titleLineHeight": "30px",
+      "buttons": [],
+      "fields": [
+        {
+          "tag": "input",
+          "type": "number",
+          "height": 44
+        }
+      ],
+      "table": {
+        "rows": 4,
+        "width": 628,
+        "overflow": 0
+      },
+      "image": null
+    },
+    {
+      "id": "sunset",
+      "title": "Sunset simulator",
+      "theme": "light",
+      "diagnostics": [],
+      "hostHeight": 476.6,
+      "rootWidth": 630,
+      "rootOverflow": 0,
+      "titleFontSize": "24px",
+      "titleLineHeight": "30px",
+      "buttons": [
+        {
+          "text": "Jump to June",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(28, 26, 23)",
+          "contrast": 17.08
+        },
+        {
+          "text": "Jump to December",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(28, 26, 23)",
+          "contrast": 17.08
+        }
+      ],
+      "fields": [
+        {
+          "tag": "input",
+          "type": "range",
+          "height": 44
+        }
+      ],
+      "table": null,
+      "image": null
+    },
+    {
+      "id": "watch",
+      "title": "Watch explainer",
+      "theme": "light",
+      "diagnostics": [],
+      "hostHeight": 869,
+      "rootWidth": 630,
+      "rootOverflow": 0,
+      "titleFontSize": "24px",
+      "titleLineHeight": "30px",
+      "buttons": [],
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select",
+          "height": 44
+        }
+      ],
+      "table": null,
+      "image": {
+        "naturalWidth": 480,
+        "naturalHeight": 210,
+        "renderedWidth": 628,
+        "renderedHeight": 275
+      }
+    },
+    {
+      "id": "filter",
+      "title": "Filter-linked data",
+      "theme": "light",
+      "diagnostics": [],
+      "hostHeight": 537.2,
+      "rootWidth": 630,
+      "rootOverflow": 0,
+      "titleFontSize": "24px",
+      "titleLineHeight": "30px",
+      "buttons": [
+        {
+          "text": "Show all",
+          "height": 44,
+          "background": "rgb(29, 78, 216)",
+          "color": "rgb(255, 255, 255)",
+          "contrast": 6.7
+        },
+        {
+          "text": "Copy current filter",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(28, 26, 23)",
+          "contrast": 17.08
+        }
+      ],
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select",
+          "height": 44
+        }
+      ],
+      "table": {
+        "rows": 3,
+        "width": 628,
+        "overflow": 0
+      },
+      "image": null
+    }
+  ],
+  "darkWeather": {
+    "diagnostics": [],
+    "hostHeight": 613.5,
+    "rootWidth": 630,
+    "rootOverflow": 0,
+    "titleFontSize": "24px",
+    "titleLineHeight": "30px",
+    "buttons": [],
+    "fields": [
+      {
+        "tag": "select",
+        "type": "select",
+        "height": 44
+      }
+    ],
+    "table": {
+      "rows": 3,
+      "width": 628,
+      "overflow": 0
+    },
+    "image": null
+  },
+  "darkFilter": {
+    "diagnostics": [],
+    "hostHeight": 537.2,
+    "rootWidth": 630,
+    "rootOverflow": 0,
+    "titleFontSize": "24px",
+    "titleLineHeight": "30px",
+    "buttons": [
+      {
+        "text": "Show all",
+        "height": 44,
+        "background": "rgb(154, 184, 255)",
+        "color": "rgb(16, 17, 20)",
+        "contrast": 9.6
+      },
+      {
+        "text": "Copy current filter",
+        "height": 44,
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(246, 241, 231)",
+        "contrast": 15.42
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": "select",
+        "height": 44
+      }
+    ],
+    "table": {
+      "rows": 3,
+      "width": 628,
+      "overflow": 0
+    },
+    "image": null
+  },
+  "narrow": {
+    "viewportWidth": 360,
+    "rootWidth": 296,
+    "rootOverflow": 0,
+    "pageOverflow": 0,
+    "tableOverflow": 0,
+    "gridColumns": 1,
+    "diagnostics": []
+  },
+  "limits": "Visual inspection and measured DOM/CSS checks only. Taste and content quality have no new human panel data."
+}

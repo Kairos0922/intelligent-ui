@@ -13,10 +13,11 @@ The SDK has three parts:
 | Part | Function |
 |---|---|
 | Core runtime | Compiles the IUI-1 stream and mounts blocks in a container. |
+| Program kernel | Compiles Markdown, 16 primitives, state, and local events. |
 | Agent contract | Supplies the system prompt, the `render_iui` tool, parsers, and validators. |
 | Adapter layer | Maps core events to a host and sends actions in one format. |
 
-The core runtime operates in a browser. The agent entry point operates on a server or an edge runtime. The core runtime does not contain a chat shell, a sidebar, an input box, or host CSS selectors.
+The core runtime operates in a browser. The program kernel also operates in a browser. The agent entry point operates on a server or an edge runtime. The core runtime does not contain a chat shell, a sidebar, an input box, or host CSS selectors.
 
 ## 2. Install from GitHub
 
@@ -77,6 +78,65 @@ ui.end();
 ```
 
 The host keeps its own sidebar, message bubbles, and input box. The SDK controls only the assistant answer content.
+
+### 3.1 Program kernel quickstart
+
+Use the `./program` entry for model-authored UI programs. Import `./program.css` one time. The kernel compiles Markdown, JSX-like primitives, state, and local events.
+
+```ts
+import "@intelligent-ui/core/program.css";
+import { mountProgram } from "@intelligent-ui/core/program";
+
+const source = `<State count={1} />
+# Counter
+<Text>Count: {count}</Text>
+<Button onClick={set("count", count + 1)}>Add</Button>`;
+
+const surface = mountProgram({
+  container: document.querySelector("#answer"),
+  theme: "auto",
+  locale: "en-US",
+  capabilities,
+  onAction: (intent) => runHostAction(intent),
+  onError: (error) => console.error(error),
+});
+
+surface.write(source);
+const diagnostics = surface.finish();
+```
+
+The runtime contract is small:
+
+| API or rule | Behavior |
+|---|---|
+| `write(chunk)` | Accepts partial model output and patches the mounted tree. |
+| `finish()` | Closes open tags and returns compile and runtime diagnostics. |
+| `State` | Initializes a local value one time per declaration. |
+| `set(name, value)` | Updates local state from an event handler. |
+| `event` | Carries the event value, for example `event.value` in `onChange`. |
+| `action(name, args)` | Proposes a host action for manifest, risk, and schema checks. |
+| `format`, `round`, `clamp` | Provide bounded helpers for display and calculations. |
+| `getState` and `setState` | Read a snapshot or update local state from the host. |
+| `destroy()` | Removes the mounted root and event listeners. |
+
+A render expression can use `format`, `round`, and `clamp`. Event expressions can also use `set` and `action`. The host keeps trust decisions and action execution.
+
+`action(name, args)` is a proposal only. The kernel emits `onAction` only when the host manifest declares the action, the risk is not `irreversible`, and the arguments pass the schema. Unknown, irreversible, or invalid proposals produce a diagnostic.
+
+The kernel ships 16 primitives:
+
+| Group | Primitives |
+|---|---|
+| Layout | `Stack`, `Row`, `Grid`, `Box` |
+| Prose | `Markdown`, `Text`, `Callout` |
+| Data | `Metric`, `Badge`, `Table`, `Image` |
+| Input | `Button`, `Slider`, `NumberInput`, `TextInput`, `Select` |
+
+Limits protect the host from large or hostile programs. The source cap is 200 KiB. The AST cap is 2,000 nodes. Expressions stop at 4,000 characters and depth 32. URLs stop at 4,096 characters.
+
+Raw HTML stays text. The kernel does not use `eval`, `new Function`, or `innerHTML`.
+
+Read [specs/IUI-2-ARCHITECTURE.md](specs/IUI-2-ARCHITECTURE.md) for the layer model and migration plan.
 
 ## 4. Data paths
 
@@ -771,6 +831,8 @@ Treat all model output as untrusted input.
 6. The validator removes `__proto__`, `constructor`, `prototype`, functions, and symbols from props.
 7. A component does not use model text as `innerHTML`. The SDK does not accept raw HTML.
 8. A host must set a CSP. The runtime needs no `unsafe-eval`. The CSS is an external file. The `tokens` option writes CSS variables through `element.style.setProperty`. If your CSP blocks the `style` attribute, use a static CSS file.
+9. The program kernel rejects raw HTML, prototype names, `eval`, `new Function`, and `innerHTML`. Its parser and expression evaluator have source, node, length, and depth limits.
+10. A program `action()` call is a proposal. The host capability manifest controls declaration, risk, and argument schema.
 
 Read [SECURITY.md](SECURITY.md) for the report procedure.
 
@@ -811,9 +873,11 @@ Source entry points:
 | `packages/core/src/sdk/compose.ts` | Claim-proof-action composition entry. |
 | `packages/core/src/sdk/catalog.ts` | Block catalog. |
 | `packages/core/src/sdk/transport.ts` | Stream transport. |
+| `packages/core/src/program/index.ts` | IUI-2 program kernel entry. |
+| `packages/core/src/program/program.css` | IUI-2 program kernel CSS. |
 | `packages/core/src/styles/sdk.css` | CSS entry. |
 
-The `exports` map supplies the type declarations for `.`, `./agent` and `./compose`. Keep the CSS and block registration side effects in the build. Do not mark all JavaScript as side-effect free. The block registry uses a module side effect.
+The `exports` map supplies the type declarations for `.`, `./agent`, `./compose`, and `./program`. Keep the CSS and block registration side effects in the build. Do not mark all JavaScript as side-effect free. The block registry uses a module side effect.
 
 ## 14. Test record
 
@@ -821,8 +885,9 @@ The `exports` map supplies the type declarations for `.`, `./agent` and `./compo
 |---|---|
 | TypeScript build and type check | Pass |
 | Browser self-test | 30 of 30 pass |
-| Node tests | 184 of 184 pass |
-| Playwright tests | 19 of 19 pass |
+| Node tests | 197 of 197 pass |
+| Non-visual Playwright tests | 48 of 48 pass |
+| IUI-2 program slice | 5 scenes and 10 browser checks pass. Zero diagnostics, page errors, or overflow |
 | MCP stdio integration | Pass |
 | MCP App HTML external URL scan | Pass |
 | Tarball audit | Pass |
@@ -835,6 +900,8 @@ The `exports` map supplies the type declarations for `.`, `./agent` and `./compo
 | DSH deterministic update | Pass on DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` with a local Messages server and the self-contained tarball |
 
 The hosted scenario row used DeepSeek `deepseek-flash` (served by `DeepSeek-V4.1-Flash-1017`). The local Qwen row is historical comparison only. The model was deleted after the local run.
+
+The IUI-2 program slice has deterministic evidence only. It has no live model result yet. Taste and content quality remain unmeasured.
 
 On DSH `0.2.2-rc.1`, the hosted smoke used `deepseek-flash`. The automatic `[iui-action]` turn was prose-only. The pre-registered protocol sent the exact complete replacement ops. The invalid-op guard was refused by the model before the tool call. Read [specs/SCENARIO-COVERAGE.md](specs/SCENARIO-COVERAGE.md) and [packages/dsh/SMOKE.md](packages/dsh/SMOKE.md) for the exact caveats.
 

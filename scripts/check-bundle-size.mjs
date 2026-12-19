@@ -28,6 +28,11 @@
  * 2026-12-18 (P9-66): DSH client budget raised 93184 -> 94208 for the
  * labeled long-table cards, numeric column alignment, primary answer
  * action pill and heading-with-list section renderer shipped in the host.
+ *
+ * 2026-12-19 (P10-02): add separate budgets for the IUI-2 program kernel
+ * entry and its stylesheet so legacy hosts that do not import ./program
+ * pay no size cost. Measured baseline: program.js 19006 gzip and
+ * program.css 2999 gzip.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -38,6 +43,8 @@ const targets = [
   { path: "packages/core/dist-lib/compose.js", budget: 4096 },
   { path: "packages/core/dist-lib/a2ui.js", budget: 4096 },
   { path: "packages/core/dist-lib/agui.js", budget: 4096 },
+  { path: "packages/core/dist-lib/program.js", budget: 22528 },
+  { path: "packages/core/dist-lib/program.css", budget: 4096 },
   { path: "packages/core/dist-lib/intelligent-ui.css", budget: 12288 },
   { path: "packages/adapter/dist/index.js", budget: 2048 },
   { path: "packages/react/dist/index.js", budget: 2048 },

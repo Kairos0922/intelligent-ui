@@ -9,3 +9,8 @@ await writeFile(
   "dist-lib/types/styles/sdk.css.d.ts",
   "/* declaration stub for the stylesheet side-effect import */\nexport {};\n",
 );
+await mkdir("dist-lib/types/program", { recursive: true });
+await writeFile(
+  "dist-lib/types/program/program.css.d.ts",
+  "/* declaration stub for the program stylesheet side-effect import */\nexport {};\n",
+);

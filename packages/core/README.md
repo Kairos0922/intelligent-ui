@@ -1,6 +1,6 @@
 # @intelligent-ui/core
 
-Host-neutral runtime for Intelligent UI. The package supplies the IUI-1 compiler, validation and repair, the agent prompt and tool contract, and the action envelope. The catalog has 35 blocks: 6 media, 3 layout, 10 content, 9 interactive, and 7 domain, including travel pass and the Day-plan taskList/reminder.
+Host-neutral runtime for Intelligent UI. The package supplies the IUI-2 program kernel, the IUI-1 compiler, validation and repair, the agent prompt and tool contract, and the action envelope. The catalog has 35 blocks: 6 media, 3 layout, 10 content, 9 interactive, and 7 domain, including travel pass and the Day-plan taskList/reminder.
 
 No code touches the DOM outside the mount container. The `@intelligent-ui/core/agent` entry point operates on a server.
 
@@ -98,6 +98,28 @@ const ui = createIntelligentUI({
 
 Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md#63-empty-state-actions) for the full contract.
 
+## IUI-2 program kernel
+
+The `./program` entry compiles Markdown, 16 primitives, state, and local events. Import `./program.css` one time.
+
+```ts
+import "@intelligent-ui/core/program.css";
+import { mountProgram } from "@intelligent-ui/core/program";
+
+const surface = mountProgram({
+  container,
+  theme: "auto",
+  locale: "en-US",
+});
+
+surface.write(`<State city={"Oslo"} />
+# Weather
+<Text>City: {city}</Text>`);
+const diagnostics = surface.finish();
+```
+
+The kernel keeps the host trust boundary. An `action(name, args)` call emits only when the host manifest declares the action and the arguments pass the schema. Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md#31-program-kernel-quickstart) for state, actions, limits, and all 16 primitives. Read [specs/IUI-2-ARCHITECTURE.md](https://github.com/Kairos0922/intelligent-ui/blob/main/specs/IUI-2-ARCHITECTURE.md) for the design record.
+
 ## Claim-proof-action composition
 
 The `./compose` entry builds an ordered landing answer from existing blocks. It does not create a new block. The host supplies the claim, one proof block, an optional explanation and provenance note, and an optional action. When an action is set, the host manifest must declare it and its arguments must pass the schema.
@@ -136,9 +158,9 @@ Read [SDK.md](https://github.com/Kairos0922/intelligent-ui/blob/main/SDK.md#82-a
 | Check | Result |
 |---|---|
 | TypeScript type check | Pass |
-| Browser self-test | 29 of 29 pass |
-| Node tests | 64 of 64 pass |
-| Playwright tests | 2 of 2 pass |
+| Browser self-test | 30 of 30 pass |
+| Node tests | 197 of 197 pass |
+| Non-visual Playwright tests | 48 of 48 pass |
 | MCP App HTML external URL scan | Pass |
 
 ## Build

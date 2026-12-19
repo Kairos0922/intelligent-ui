@@ -2,6 +2,10 @@
 
 This roadmap shows the public plan for Intelligent UI. The maintainers can change the order when user needs or security problems require a change.
 
+## Direction change
+
+On 2026-12-19 the project changed its main direction from fixed block catalogs to model-authored UI programs. The new kernel entry is `@intelligent-ui/core/program`. The IUI-1 catalog is frozen for compatibility and receives no new block types. The design and migration plan are in [specs/IUI-2-ARCHITECTURE.md](specs/IUI-2-ARCHITECTURE.md).
+
 ## Current release
 
 Version 0.2.2 is a source release. It contains:
@@ -18,6 +22,7 @@ Version 0.2.2 is a source release. It contains:
 - A DSH `0.2.2-rc.1` bundle patch. A hosted-provider web smoke passed with an explicit complete-ops second-turn recovery.
 - Deterministic DSH `0.2.1-rc.2`, `0.2.1-rc.3`, and `0.2.1-rc.4` validation with a local Messages server.
 - A self-contained DSH tarball with the core and adapter in the bundles.
+- The first IUI-2 program kernel slice at `@intelligent-ui/core/program`. It has 16 primitives, a streaming compiler, local state, a DOM reconciler, and five deterministic scenes.
 - Phase 9 mainline alignment. The core agent entry exports AG-UI events and A2UI 1.0 messages with domain catalog packs. It also exports a compact line compiler, a compact prompt, repair guidance, scoped grants, and a proactive trigger evaluator. See `specs/HOST-MATRIX.md` for host evidence.
 
 ## Completed
@@ -54,15 +59,18 @@ Version 0.2.2 is a source release. It contains:
 
 ## Later work
 
-- Cross-block `bind` and `derive` expressions.
+- IUI-2 Phase B: add an IUI-1 compatibility adapter and integrate one host adapter.
+- IUI-2 Phase B: compare program prompt tokens and output success on deterministic fixtures.
+- IUI-2 Phase C: add an opt-in sandbox escape hatch with a strict CSP and no default network.
+- IUI-2 Phase C: add red-team fixtures for injection, prototype pollution, resource limits, and unsafe URLs.
+- IUI-2 Phase D: migrate common IUI-1 layouts to primitives and recipes.
+- IUI-2 Phase D: run a consented multi-participant review before preference claims.
 - More host adapters.
-- A file preview block.
-- A map block with an optional network origin.
-- A sandbox widget with a strict Content Security Policy.
 - More tests for prompt injection and unsafe model output.
 
 ## Not planned
 
+- New IUI-1 block types or block-specific CSS expansion.
 - A hosted service.
 - A component marketplace.
 - A general-purpose chart editor.

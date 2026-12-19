@@ -35,6 +35,17 @@ This log records decisions and reasons only.
 - Irreversible actions stay blocked in the current runtime.
 - Unknown outcomes reconcile before any retry attempt.
 
+## Direction Decisions
+
+- On 2026-12-19 the project changed its main direction.
+- The model writes a compact UI program instead of selecting fixed blocks.
+- The new kernel entry is `@intelligent-ui/core/program`.
+- The format mixes Markdown with JSX-like primitives, state, and local events.
+- IUI-1 block expansion is frozen.
+- Existing blocks stay for compatibility and recipes.
+- The host keeps trust decisions, actions, and personal data.
+- The design record is `specs/IUI-2-ARCHITECTURE.md`.
+
 ## Non-Goals
 
 - Do not add generic blocks as a growth strategy.

@@ -9,5 +9,5 @@
     "rootDir": "src",
     "types": ["vite/client"]
   },
-  "include": ["src/sdk/**/*.ts", "src/iui/**/*.ts"]
+  "include": ["src/sdk/**/*.ts", "src/iui/**/*.ts", "src/program/**/*.ts"]
 }

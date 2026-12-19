@@ -2,15 +2,22 @@
 
 **The answer surface SDK for agent hosts.**
 
-Intelligent UI is a host-neutral SDK for interactive answer surfaces in agent chat. It changes model output into validated UI blocks. The host application keeps its chat shell.
+Intelligent UI is a host-neutral SDK for interactive answer surfaces in agent chat. It supports two authoring layers: the IUI-2 program kernel and the frozen IUI-1 block catalog. The host application keeps its chat shell.
 
 The name separates two responsibilities. The model supplies the intelligence. The SDK supplies the UI. The host keeps its own shell and brand.
 
 **Status:** Version 0.2.2 is a source release. The packages are not on npm. Install them from GitHub with the steps below.
 
+## Direction change
+
+On 2026-12-19 the project changed its main direction from fixed block catalogs to model-authored UI programs. The new kernel entry is `@intelligent-ui/core/program`. It compiles Markdown, 16 primitives, state, and local events. The first slice includes five benchmark scenes and deterministic browser coverage.
+
+Live model testing needs separate approval. The IUI-1 block catalog remains for compatibility and receives no new block types. Read [specs/IUI-2-ARCHITECTURE.md](specs/IUI-2-ARCHITECTURE.md) for the design record.
+
 ## What it does
 
 - The core runtime compiles the IUI-1 JSON Lines stream into an answer.
+- The `@intelligent-ui/core/program` kernel compiles Markdown, 16 primitives, state, and local events into one surface. Its parser and expression engine use no `eval`, `new Function`, raw HTML, or `innerHTML`.
 - The block catalog has 35 blocks: 6 `media`, 3 `layout`, 10 `content`, 9 `interactive`, and 7 `domain` (including the travel `pass` profile and the Day-plan `taskList`/`reminder` profiles).
 - The validator checks each op before it reaches the DOM.
 - The agent contract supplies a system prompt and the `render_iui` tool.
@@ -26,7 +33,7 @@ The core does not depend on DSH or on a browser chat shell. The agent entry poin
 
 | Package | Function | Source status |
 |---|---|---|
-| `@intelligent-ui/core` | Runtime, protocol, 35 blocks, validator, agent contract | Ready |
+| `@intelligent-ui/core` | Runtime, IUI-2 program kernel, IUI-1 protocol, 35 blocks, validator, agent contract | Ready |
 | `@intelligent-ui/adapter` | Host-neutral action, theme, and lifecycle layer | Ready |
 | `@intelligent-ui/react` | React component and imperative handle | Ready |
 | `@intelligent-ui/ai-sdk` | Vercel AI SDK tool-part renderer | Ready |
@@ -187,11 +194,37 @@ await ui.connect("/api/chat/stream");
 | Host | Guide | Minimum steps |
 |---|---|---|
 | Core runtime | [packages/core/README.md](packages/core/README.md) | Install, mount, connect a stream |
+| IUI-2 program kernel | [SDK.md](SDK.md#31-program-kernel-quickstart) | Import the program CSS, mount a surface, write a program |
 | React | [packages/react/README.md](packages/react/README.md) | Install, import the styles, render the component |
 | Vercel AI SDK | [packages/ai-sdk/README.md](packages/ai-sdk/README.md) | Register `render_iui`, render the tool part, send actions |
 | MCP Apps | [packages/mcp-apps/README.md](packages/mcp-apps/README.md) | Install, create the server, connect a transport |
 | DSH | [packages/dsh/README.md](packages/dsh/README.md) | Link the package, patch the profile, restart |
 | Custom host | [ADAPTERS.md](ADAPTERS.md) | Use the runtime, map actions, forward the theme |
+
+### IUI-2 program kernel quickstart
+
+Import the program stylesheet and mount a program surface. The model writes Markdown and primitives. The host keeps actions, data, and trust.
+
+```ts
+import "@intelligent-ui/core/program.css";
+import { mountProgram } from "@intelligent-ui/core/program";
+
+const source = `<State count={1} />
+# Counter
+<Text>Count: {count}</Text>
+<Button onClick={set("count", count + 1)}>Add</Button>`;
+
+const surface = mountProgram({
+  container: document.querySelector("#answer"),
+  theme: "auto",
+  locale: "en-US",
+});
+
+surface.write(source);
+const diagnostics = surface.finish();
+```
+
+Read [SDK.md](SDK.md#31-program-kernel-quickstart) for state, events, the action bridge, limits, and all 16 primitives.
 
 ## Model contract
 
@@ -229,8 +262,9 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 
 | Check | Result |
 |---|---|
-| Unit tests | 184 of 184 pass |
-| Playwright host tests | 19 of 19 pass |
+| Unit tests | 197 of 197 pass |
+| Non-visual Playwright tests | 48 of 48 pass (10 cover the IUI-2 program kernel) |
+| IUI-2 program slice | 5 scenes and 10 browser checks pass. Zero diagnostics, page errors, or overflow |
 | P0-1 pass-spike evidence | 41 of 41 checks pass with `npm run verify:spike` in CI |
 | SDK browser self-test | 30 of 30 pass |
 | Benchmark harness self-check | 25 of 25 tasks pass with the mock provider |
@@ -244,6 +278,8 @@ The default action policy is `agent`. It sends prompts and meaningful block even
 | DSH desktop real-host check | Pass on DSH `0.3.0-rc.2` desktop with adapter `0.2.2` and DeepSeek-V4.1-Flash. One live travel turn made one `render_iui` call with 11 valid ops. Reopening the stored turn restored one visible card. A local radio selection made zero requests and added no model turn. Evidence is in `specs/evidence/dsh-real-host/dsh-0.3.0-desktop.json` |
 
 The mock benchmark result is not a model result. The scenario fixture is a contract check, not model coverage. The hosted row uses DeepSeek `deepseek-flash` (served by `DeepSeek-V4.1-Flash-1017`). It reports each scenario on its own 20-task registry. The local Qwen row is historical comparison only.
+
+The IUI-2 program slice has deterministic evidence only. It has no live model result yet. Taste and content quality remain unmeasured.
 
 The DSH hosted smoke passes the real web host path. The second turn used an explicit complete-ops recovery. The model's automatic action turn was prose-only. The deliberately invalid op was refused before the tool call. Read [specs/SCENARIO-COVERAGE.md](specs/SCENARIO-COVERAGE.md) and [packages/dsh/SMOKE.md](packages/dsh/SMOKE.md) for the exact caveats.
 
@@ -264,6 +300,7 @@ docs/              Style and release guides
 ## Documentation
 
 - [SDK.md](SDK.md) gives the protocol, API, blocks, state, and security model.
+- [specs/IUI-2-ARCHITECTURE.md](specs/IUI-2-ARCHITECTURE.md) gives the program-first design and migration plan.
 - [specs/PROTOCOL-SPEC.en.md](specs/PROTOCOL-SPEC.en.md) gives the English protocol specification draft.
 - [ADAPTERS.md](ADAPTERS.md) gives the adapter contract and host notes.
 - [specs/SCENARIO-COVERAGE.md](specs/SCENARIO-COVERAGE.md) gives the three-scenario real-model coverage report.
