@@ -45,7 +45,7 @@
     "audit:rendered": "playwright test tests/rendered-audit.spec.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
