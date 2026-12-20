@@ -1,16 +1,10 @@
-/* Give the declaration entry a module for its `import "../styles/sdk.css"`
-   side effect. The runtime import only tells Vite to emit the stylesheet;
-   consumers load it explicitly via `@intelligent-ui/core/styles.css`, so the
-   declaration stub just keeps `tsc` happy in the consumer project. */
 import { mkdir, writeFile } from "node:fs/promises";
 
-await mkdir("dist-lib/types/styles", { recursive: true });
+/* The runtime import of theme.css tells Vite to emit surface.css. Consumers
+   load `@intelligent-ui/core/styles.css` explicitly. This declaration stub
+   keeps the emitted index.d.ts free of an unresolved CSS import. */
+await mkdir("dist-lib/types", { recursive: true });
 await writeFile(
-  "dist-lib/types/styles/sdk.css.d.ts",
+  "dist-lib/types/theme.css.d.ts",
   "/* declaration stub for the stylesheet side-effect import */\nexport {};\n",
-);
-await mkdir("dist-lib/types/program", { recursive: true });
-await writeFile(
-  "dist-lib/types/program/program.css.d.ts",
-  "/* declaration stub for the program stylesheet side-effect import */\nexport {};\n",
 );

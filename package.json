@@ -3,55 +3,15 @@
   "private": true,
   "version": "0.2.2",
   "type": "module",
-  "description": "Core runtime, host adapter layer, and agent adapters for Intelligent UI.",
   "license": "MIT",
   "engines": {
     "node": ">=22"
   },
   "workspaces": [
-    "packages/*"
+    "packages/core"
   ],
   "scripts": {
-    "dev": "npm run dev -w @intelligent-ui/core",
-    "build:core": "npm run build:lib -w @intelligent-ui/core",
-    "build:packages": "npm run build:core && npm run build -w @intelligent-ui/adapter && npm run build -w @intelligent-ui/dsh && npm run build -w @intelligent-ui/react && npm run build -w @intelligent-ui/ai-sdk && npm run build -w @intelligent-ui/mcp-apps",
-    "build": "npm run build:packages",
-    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/adapter && npm run typecheck -w @intelligent-ui/dsh && npm run typecheck -w @intelligent-ui/react && npm run typecheck -w @intelligent-ui/ai-sdk && npm run typecheck -w @intelligent-ui/mcp-apps",
-    "test:unit": "npm run build && node --test tests/*.test.mjs",
-    "test:e2e": "playwright test",
-    "test": "npm run test:unit && npm run test:e2e",
-    "selftest": "playwright test tests/core-selftest.spec.ts",
-    "bench": "node bench/run.mjs",
-    "issuer:test": "node tools/test-issuer/server.mjs",
-    "bench:selfcheck": "node bench/run.mjs --provider mock --mode fence --out bench/results/selfcheck.json",
-    "verify:spike": "npm --prefix experiments/pass-spike ci --no-audit --no-fund && (cd experiments/pass-spike && npx playwright install --with-deps chromium && npm run build && IUI_EVIDENCE_DIR=\"$(mktemp -d)\" node verify.mjs)",
-    "bench:scenarios": "node bench/scenario-run.mjs --provider fixture",
-    "bench:scenarios:data": "node bench/scenario-run.mjs --provider fixture --scenario data-analysis --require 0.9",
-    "bench:scenarios:travel": "node bench/scenario-run.mjs --provider fixture --scenario daily-travel --require 0.9",
-    "bench:scenarios:life": "node bench/scenario-run.mjs --provider fixture --scenario daily-life --require 0.9",
-    "check:docs": "node scripts/check-docs.mjs",
-    "check:bundle": "node scripts/check-bundle-size.mjs",
-    "check:doc-claims": "node scripts/check-doc-claims.mjs",
-    "lint": "biome lint .",
-    "check:release": "node scripts/check-release.mjs",
-    "audit:content": "node scripts/audit-content.mjs",
-    "pack:all": "node scripts/pack-all.mjs",
-    "audit:pack": "node scripts/audit-pack.mjs",
-    "example:mcp": "node examples/mcp-server.mjs",
-    "example:mcp:http": "node examples/mcp-server-http.mjs",
-    "inspect:mcp": "npx --yes @modelcontextprotocol/inspector node examples/mcp-server.mjs",
-    "check:style": "node scripts/check-style.mjs",
-    "audit:visual": "node scripts/audit-visual.mjs",
-    "audit:rendered": "playwright test tests/rendered-audit.spec.ts"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@playwright/test": "^1.65.0",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "fast-check": "^4.11.0",
-    "typescript": "^5.6.0",
-    "vite": "^6.4.6"
+    "build": "npm run build -w @intelligent-ui/core",
+    "typecheck": "npm run typecheck -w @intelligent-ui/core"
   }
 }

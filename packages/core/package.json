@@ -2,79 +2,31 @@
   "name": "@intelligent-ui/core",
   "version": "0.2.2",
   "type": "module",
-  "description": "Host-neutral runtime for agent apps: IUI-2 program kernel, IUI-1 NDJSON compiler, 35 UI blocks, agent prompt and tool schema, validation, extractors, and action envelope.",
+  "description": "Host-neutral IUI-2 answer-surface protocol and reference runtime.",
   "license": "MIT",
   "author": "Intelligent UI contributors",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Kairos0922/intelligent-ui.git",
-    "directory": "packages/core"
-  },
-  "homepage": "https://github.com/Kairos0922/intelligent-ui#readme",
-  "bugs": {
-    "url": "https://github.com/Kairos0922/intelligent-ui/issues"
-  },
-  "keywords": [
-    "intelligent-ui",
-    "agent",
-    "generative-ui",
-    "ui-blocks",
-    "runtime"
-  ],
   "engines": {
     "node": ">=22"
   },
   "module": "./dist-lib/index.js",
-  "types": "./dist-lib/types/sdk/index.d.ts",
+  "types": "./dist-lib/types/index.d.ts",
   "files": [
-    "dist-lib",
-    "README.md"
+    "dist-lib"
   ],
   "exports": {
     ".": {
-      "types": "./dist-lib/types/sdk/index.d.ts",
+      "types": "./dist-lib/types/index.d.ts",
       "import": "./dist-lib/index.js"
     },
-    "./agent": {
-      "types": "./dist-lib/types/sdk/agent.d.ts",
-      "import": "./dist-lib/agent.js"
-    },
-    "./compose": {
-      "types": "./dist-lib/types/sdk/compose.d.ts",
-      "import": "./dist-lib/compose.js"
-    },
-    "./a2ui": {
-      "types": "./dist-lib/types/sdk/a2ui-entry.d.ts",
-      "import": "./dist-lib/a2ui.js"
-    },
-    "./agui": {
-      "types": "./dist-lib/types/sdk/agui-entry.d.ts",
-      "import": "./dist-lib/agui.js"
-    },
-    "./program": {
-      "types": "./dist-lib/types/program/index.d.ts",
-      "import": "./dist-lib/program.js"
-    },
-    "./program.css": "./dist-lib/program.css",
-    "./styles.css": "./dist-lib/intelligent-ui.css",
+    "./styles.css": "./dist-lib/surface.css",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "dev": "vite --port 5173 --strictPort --host 127.0.0.1",
-    "build": "npm run build:lib",
-    "build:lib": "vite build -c vite.lib.config.ts && vite build -c vite.compose.config.ts && vite build -c vite.program.config.ts && tsc -p tsconfig.lib.json && node scripts/postbuild-lib.mjs",
-    "typecheck": "tsc --noEmit",
-    "preview": "vite preview --port 4173 --strictPort",
-    "prepack": "npm run build:lib"
+    "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/postbuild-lib.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "typescript": "^5.6.0",
     "vite": "^6.4.6"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "dependencies": {
-    "qrcode-generator": "^2.0.4"
   }
 }

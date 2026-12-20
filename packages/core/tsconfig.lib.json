@@ -6,8 +6,8 @@
     "emitDeclarationOnly": true,
     "declarationMap": false,
     "outDir": "dist-lib/types",
-    "rootDir": "src",
+    "rootDir": "src/surface",
     "types": ["vite/client"]
   },
-  "include": ["src/sdk/**/*.ts", "src/iui/**/*.ts", "src/program/**/*.ts"]
+  "include": ["src/surface/**/*.ts"]
 }

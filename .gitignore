@@ -6,35 +6,9 @@ node_modules/
 dist/
 **/dist/
 **/dist-lib/
-**/dist-pkg/
-packages/dsh/lib/
 *.tgz
 *.tsbuildinfo
 
-# local tools / evidence (large, may contain session data)
-rea/
-recon/
-report/
-
-# local demo assets (third-party media, never shipped)
-clone/public/
-
-# benchmark reports (may contain model responses)
-bench/results/*
-!bench/results/.gitkeep
-
-# tests
-playwright-report/
-test-results/
-blob-report/
-coverage/
-
-# local benchmark and DSH smoke state
-.dsh-home/
-.dsh-smoke/
-
-# editors / env
-.vscode/
-.idea/
+# environment
 .env
 .env.*
