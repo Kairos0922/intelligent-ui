@@ -324,6 +324,64 @@ function makeLiteralExpr(value: unknown): { expr: SurfaceExpr; source: string } 
   };
 }
 
+const INLINE_TEXT_TAGS = new Set(["Text", "Badge", "Button"]);
+
+function fenceDetectionEnabled(stack: OpenFrame[]): boolean {
+  const top = stack[stack.length - 1];
+  return !top || !INLINE_TEXT_TAGS.has(top.node.tag);
+}
+
+interface FenceAtLine {
+  next: number;
+  closed: boolean;
+}
+
+/** Consume a backtick fenced code block starting at lineStart. */
+function consumeFenceAtLine(source: string, lineStart: number): FenceAtLine | null {
+  const firstEnd = source.indexOf("\n", lineStart);
+  const firstLine = source
+    .slice(lineStart, firstEnd < 0 ? source.length : firstEnd)
+    .replace(/\r$/, "");
+  const opening = /^[ \t]*(`{3,})/.exec(firstLine);
+  if (!opening?.[1]) return null;
+  const run = opening[1].length;
+  if (firstEnd < 0) return { next: source.length, closed: false };
+  let cursor = firstEnd + 1;
+  while (cursor < source.length) {
+    const lineEnd = source.indexOf("\n", cursor);
+    const line = source
+      .slice(cursor, lineEnd < 0 ? source.length : lineEnd)
+      .replace(/\r$/, "");
+    const closing = /^[ \t]*(`+)[ \t]*$/.exec(line);
+    if (closing?.[1] && closing[1].length >= run) {
+      return {
+        next: lineEnd < 0 ? source.length : lineEnd + 1,
+        closed: true,
+      };
+    }
+    if (lineEnd < 0) break;
+    cursor = lineEnd + 1;
+  }
+  return { next: source.length, closed: false };
+}
+
+function findClosingBacktickRun(
+  source: string,
+  from: number,
+  runLength: number,
+): number {
+  let cursor = from;
+  while (cursor < source.length) {
+    const tick = source.indexOf("`", cursor);
+    if (tick < 0) return -1;
+    let end = tick;
+    while (source[end] === "`") end += 1;
+    if (end - tick === runLength) return tick;
+    cursor = end;
+  }
+  return -1;
+}
+
 function findFrameIndex(stack: OpenFrame[], rawName: string): number {
   const wanted = rawName.toLowerCase();
   for (let index = stack.length - 1; index >= 0; index -= 1) {
@@ -533,62 +591,110 @@ export function parseSurfaceSource(
     stack.push({ node, text: "", offset: tagStart });
   };
 
+  let pendingText = "";
+  const appendPending = (chunk: string): void => {
+    if (chunk) pendingText += chunk;
+  };
+  const flushPendingText = (): void => {
+    if (!pendingText) return;
+    const chunk = pendingText;
+    pendingText = "";
+    appendCurrentText(chunk);
+  };
+
   while (cursor < source.length && !limitHit) {
     const inRoot = stack.length === 0;
-    const nextLt = source.indexOf("<", cursor);
-    const nextBrace = inRoot ? -1 : source.indexOf("{", cursor);
-
-    if (inRoot) {
-      if (nextLt < 0) {
-        appendCurrentText(source.slice(cursor));
-        break;
-      }
-      if (nextLt > cursor) {
-        appendCurrentText(source.slice(cursor, nextLt));
-        cursor = nextLt;
-      }
-    } else {
-      let next = -1;
-      if (nextLt >= 0 && nextBrace >= 0) next = Math.min(nextLt, nextBrace);
-      else if (nextLt >= 0) next = nextLt;
-      else if (nextBrace >= 0) next = nextBrace;
-      if (next < 0) {
-        appendCurrentText(source.slice(cursor));
-        cursor = source.length;
-        break;
-      }
-      if (next > cursor) {
-        appendCurrentText(source.slice(cursor, next));
-        cursor = next;
-      }
-      if (source[cursor] === "{") {
-        const end = findMatchingBrace(source, cursor);
-        if (end < 0) {
-          pending = true;
-          break;
-        }
-        const exprSource = source.slice(cursor + 1, end).trim();
-        try {
-          flushInterpolation(parseExpression(exprSource), exprSource);
-        } catch (error) {
-          pushDiagnostic({
-            code: "expression",
-            message: error instanceof Error ? error.message : "Invalid expression",
-            offset: cursor + 1,
-          });
-        }
-        cursor = end + 1;
+    if (
+      (cursor === 0 || source[cursor - 1] === "\n") &&
+      fenceDetectionEnabled(stack)
+    ) {
+      const fence = consumeFenceAtLine(source, cursor);
+      if (fence) {
+        appendPending(source.slice(cursor, fence.next));
+        cursor = fence.next;
+        if (!fence.closed && !options.final) pending = true;
         continue;
       }
     }
 
+    if (source[cursor] === "`") {
+      let runEnd = cursor;
+      while (source[runEnd] === "`") runEnd += 1;
+      const run = runEnd - cursor;
+      const close = findClosingBacktickRun(source, runEnd, run);
+      if (close >= 0) {
+        const closeEnd = close + run;
+        appendPending(source.slice(cursor, closeEnd));
+        cursor = closeEnd;
+        continue;
+      }
+      if (options.final) {
+        appendPending(source.slice(cursor, runEnd));
+        cursor = runEnd;
+        continue;
+      }
+      appendPending(source.slice(cursor));
+      cursor = source.length;
+      pending = true;
+      break;
+    }
+
+    const ch = source[cursor] ?? "";
+    if (ch === "\n") {
+      appendPending("\n");
+      cursor += 1;
+      continue;
+    }
+
+    const nextLt = source.indexOf("<", cursor);
+    const nextBrace = inRoot ? -1 : source.indexOf("{", cursor);
+    const nextTick = source.indexOf("`", cursor);
+    const nextNewline = source.indexOf("\n", cursor);
+    let next = source.length;
+    for (const candidate of [nextLt, nextBrace, nextTick, nextNewline]) {
+      if (candidate >= 0 && candidate < next) next = candidate;
+    }
+    if (next > cursor) {
+      appendPending(source.slice(cursor, next));
+      cursor = next;
+      continue;
+    }
+
+    if (!inRoot && ch === "{") {
+      const end = findMatchingBrace(source, cursor);
+      if (end < 0) {
+        pending = true;
+        break;
+      }
+      flushPendingText();
+      const exprSource = source.slice(cursor + 1, end).trim();
+      try {
+        flushInterpolation(parseExpression(exprSource), exprSource);
+      } catch (error) {
+        pushDiagnostic({
+          code: "expression",
+          message: error instanceof Error ? error.message : "Invalid expression",
+          offset: cursor + 1,
+        });
+      }
+      cursor = end + 1;
+      continue;
+    }
+
+    if (ch !== "<") {
+      appendPending(ch);
+      cursor += 1;
+      continue;
+    }
+
     const probe = probeTagStart(source, cursor);
     if (probe.kind === "none") {
-      appendCurrentText("<");
+      appendPending("<");
       cursor += 1;
       continue;
     }
     if (probe.kind === "incomplete") {
+      flushPendingText();
       pending = true;
       break;
     }
@@ -598,10 +704,12 @@ export function parseSurfaceSource(
         ? parseOpenTag(source, cursor, probe)
         : parseCloseTag(source, cursor, probe);
     if (parsed.status === "incomplete") {
+      flushPendingText();
       pending = true;
       break;
     }
     if (parsed.diagnostics) diagnostics.push(...parsed.diagnostics);
+    flushPendingText();
     cursor = parsed.end ?? cursor + 1;
     if (probe.kind === "close") {
       handleClose(probe.rawName, tagStart);
@@ -609,6 +717,7 @@ export function parseSurfaceSource(
     }
     handleOpen(probe.rawName, parsed.attrs ?? {}, Boolean(parsed.selfClosing), tagStart);
   }
+  flushPendingText();
 
   // Streaming auto-close: open frames are closed per pass so prefixes stay
   // renderable. A non-final pass with open frames is still pending.

@@ -1,7 +1,9 @@
+import { safeResolvedImageUrl, safeSurfaceUrl } from "./safety";
 import type {
   ActionCapability,
   ExtensionCapability,
   JsonSchema,
+  LinkCapability,
   SandboxProfile,
   SurfaceActionIntent,
   SurfaceHost,
@@ -47,6 +49,56 @@ export function allowedSandboxProfiles(host: SurfaceHost): SandboxProfile[] {
   if (requested.includes("visual")) allowed.push("visual");
   if (requested.includes("interactive")) allowed.push("interactive");
   return allowed;
+}
+
+/**
+ * Resolve an Image src under host ownership. Without a host resolver only
+ * inline raster data URLs are accepted, so model output cannot trigger
+ * arbitrary network requests.
+ */
+export function resolveHostImageSource(host: SurfaceHost, raw: unknown): string | null {
+  const images = host.capabilities?.images;
+  if (images === false) return null;
+  if (images && typeof images === "object" && typeof images.resolve === "function") {
+    if (typeof raw !== "string") return null;
+    try {
+      return safeResolvedImageUrl(images.resolve(raw));
+    } catch {
+      return null;
+    }
+  }
+  return safeSurfaceUrl(raw, "image");
+}
+
+export interface HostLinkPolicy {
+  allow(url: string): boolean;
+  open?: (url: string) => void;
+}
+
+/** Normalize the host link capability. Exceptions never widen the policy. */
+export function resolveHostLinkPolicy(host: SurfaceHost): HostLinkPolicy {
+  const links: LinkCapability | boolean | undefined = host.capabilities?.links;
+  if (links === false) return { allow: () => false };
+  if (!links || links === true) return { allow: () => true };
+  return {
+    allow: (url) => {
+      try {
+        return links.allow ? links.allow(url) : true;
+      } catch {
+        return false;
+      }
+    },
+    open:
+      typeof links.open === "function"
+        ? (url) => {
+            try {
+              links.open?.(url);
+            } catch {
+              // Host navigation handlers must not break rendering.
+            }
+          }
+        : undefined,
+  };
 }
 
 export function isPlainRecord(value: unknown): value is Record<string, unknown> {

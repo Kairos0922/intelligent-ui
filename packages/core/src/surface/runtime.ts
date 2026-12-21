@@ -10,6 +10,8 @@ import {
   checkSurfaceAction,
   findExtensionCapability,
   isPlainRecord,
+  resolveHostImageSource,
+  resolveHostLinkPolicy,
   resolveMessages,
 } from "./host";
 import { isValidStateName } from "./state-names";
@@ -515,6 +517,7 @@ export class SurfaceRuntime {
     if (this.destroyed) return;
     this.renderCount += 1;
     this.revision += 1;
+    const linkPolicy = resolveHostLinkPolicy(this.host);
     const context: ViewBuildContext = {
       locale: this.locale,
       idPrefix: this.idPrefix,
@@ -530,6 +533,9 @@ export class SurfaceRuntime {
       sandboxAllowed: (profile: SandboxProfile) =>
         allowedSandboxProfiles(this.host).includes(profile),
       rendererSupportsSandbox: () => this.renderer.supportsSandbox?.() === true,
+      resolveImage: (raw) => resolveHostImageSource(this.host, raw),
+      linkAllowed: (url) => linkPolicy.allow(url),
+      openLink: linkPolicy.open,
     };
     let view: SurfaceView;
     try {

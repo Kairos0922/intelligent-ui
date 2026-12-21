@@ -8,10 +8,11 @@
     "node": ">=22"
   },
   "workspaces": [
-    "packages/core"
+    "packages/core",
+    "packages/dsh"
   ],
   "scripts": {
-    "build": "npm run build -w @intelligent-ui/core",
-    "typecheck": "npm run typecheck -w @intelligent-ui/core"
+    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh",
+    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh"
   }
 }

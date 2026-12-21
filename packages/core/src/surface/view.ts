@@ -1,5 +1,9 @@
 import { validateJsonSchema } from "./host";
-import { renderInline, renderMarkdown } from "./markdown";
+import {
+  renderInline,
+  renderMarkdown,
+  type MarkdownRenderOptions,
+} from "./markdown";
 import { safeSurfaceUrl } from "./safety";
 import type {
   ExtensionCapability,
@@ -49,6 +53,19 @@ export interface ViewBuildContext {
   rendererSupportsExtension(name: string): boolean;
   sandboxAllowed(profile: SandboxProfile): boolean;
   rendererSupportsSandbox(): boolean;
+  /** Host image resolution; omitted means inline data:image URLs only. */
+  resolveImage?: (raw: unknown) => string | null;
+  /** Host Markdown link policy; omitted allows safe URLs with browser navigation. */
+  linkAllowed?: (url: string) => boolean;
+  /** Host-owned Markdown link activation; intercepts anchor clicks. */
+  openLink?: (url: string) => void;
+}
+
+function markdownOptions(ctx: ViewBuildContext): MarkdownRenderOptions {
+  return {
+    allowLink: (url) => (ctx.linkAllowed ? ctx.linkAllowed(url) : true),
+    openLink: ctx.openLink,
+  };
 }
 
 type ViewAttrs = Record<string, string | number | boolean | null | undefined>;
@@ -276,7 +293,12 @@ function buildFallbackView(
   const classes = ["iui-p-md", "iui-p-fallback", `iui-p-fallback--${kind}`];
   const attrs: ViewAttrs = { "data-fallback": kind };
   if (kind !== "empty") attrs.role = "status";
-  return el("div", classes, renderMarkdown(text), attrs);
+  return el(
+    "div",
+    classes,
+    renderMarkdown(text, markdownOptions(ctx)),
+    attrs,
+  );
 }
 
 function failureView(
@@ -290,8 +312,8 @@ function failureView(
   return buildFallbackView(fallback, kind, locals, path, ctx, defaultText);
 }
 
-function markdownBlock(source: string): ViewElementNode {
-  return el("div", ["iui-p-md"], renderMarkdown(source));
+function markdownBlock(source: string, ctx: ViewBuildContext): ViewElementNode {
+  return el("div", ["iui-p-md"], renderMarkdown(source, markdownOptions(ctx)));
 }
 
 function fieldShell(
@@ -496,7 +518,7 @@ function renderCoreElement(
       const source = inlineText(node, locals, path, ctx);
       if (!source.ok) return [failureView(node.fallback, locals, path, ctx)];
       const trimmed = source.text.trim();
-      return trimmed ? [markdownBlock(trimmed)] : [];
+      return trimmed ? [markdownBlock(trimmed, ctx)] : [];
     }
     case "Text": {
       const source = inlineText(node, locals, path, ctx);
@@ -516,7 +538,7 @@ function renderCoreElement(
         el(
           tag,
           ["iui-p-text", `iui-p-text--${variant}`, `iui-p-tone-${tone}`],
-          renderInline(source.text.trim()),
+          renderInline(source.text.trim(), markdownOptions(ctx)),
         ),
       ];
     }
@@ -567,11 +589,13 @@ function renderCoreElement(
       return [renderTable(props, locals, path, ctx, node)];
     case "Image": {
       const rawSrc = props.src;
-      const src = safeSurfaceUrl(rawSrc, "image");
+      const src = ctx.resolveImage
+        ? ctx.resolveImage(rawSrc)
+        : safeSurfaceUrl(rawSrc, "image");
       if (!src) {
         ctx.report({
           code: "unsafe-url",
-          message: "Image src is not a safe URL",
+          message: "Image src is not allowed by the host URL policy",
           path: `${path}.props.src`,
         });
         return [failureView(node.fallback, locals, path, ctx)];
@@ -1165,7 +1189,7 @@ export function renderBlocks(
             break;
           }
           const source = evaluated.text.trim();
-          if (source) out.push(withKey(markdownBlock(source), childKey));
+          if (source) out.push(withKey(markdownBlock(source, ctx), childKey));
           break;
         }
         case "element":

@@ -6,6 +6,7 @@ node_modules/
 dist/
 **/dist/
 **/dist-lib/
+packages/*/lib/
 *.tgz
 *.tsbuildinfo
 

@@ -62,17 +62,43 @@ function sandboxCsp(profile: SandboxProfile): string {
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
+    "navigate-to 'none'",
   ].join("; ");
+}
+
+function stripMetaRefresh(html: string): string {
+  return html.replace(/<meta\b[^>]*>/gi, (tag) => {
+    const refresh =
+      /\bhttp-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh(?=[\s/>]))/i.test(
+        tag,
+      );
+    return refresh ? "" : tag;
+  });
+}
+
+export interface SandboxDocumentOptions {
+  /** Trusted host CSS appended after the base sandbox styles. */
+  themeCSS?: string;
 }
 
 /**
  * Build an isolated srcdoc. The CSP meta comes first in head. The sandbox
  * iframe has an opaque origin and never receives allow-same-origin, forms,
- * popups, or top navigation.
+ * popups, or top navigation. L3 is defense-in-depth; hosts MUST add their own
+ * network/egress isolation when enabling it.
  */
-export function buildSandboxDocument(view: Pick<ViewSandboxNode, "html" | "profile">): string {
-  const body = view.html.replace(/^\s*<!doctype[^>]*>/i, "");
+export function buildSandboxDocument(
+  view: Pick<ViewSandboxNode, "html" | "profile">,
+  options: SandboxDocumentOptions = {},
+): string {
+  const body = stripMetaRefresh(
+    view.html.replace(/^\s*<!doctype[^>]*>/i, ""),
+  );
   const csp = sandboxCsp(view.profile);
+  const themeCSS = options.themeCSS?.trim();
+  const themeStyle = themeCSS
+    ? `<style>${themeCSS.replace(/<\/style/gi, "<\\/style")}</style>`
+    : "";
   return [
     "<!doctype html><html><head>",
     '<meta charset="utf-8">',
@@ -80,9 +106,13 @@ export function buildSandboxDocument(view: Pick<ViewSandboxNode, "html" | "profi
     `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
     "<style>",
     "html{color-scheme:light dark}",
-    "body{margin:0;padding:12px;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,sans-serif;color:#1c1a17;background:transparent}",
+    ":root{--iui-sandbox-text:#1c1a17;--iui-sandbox-bg:transparent;--iui-sandbox-font:ui-sans-serif,system-ui,-apple-system,sans-serif}",
+    "@media (prefers-color-scheme: dark){:root{--iui-sandbox-text:#f6f1e7}}",
+    "body{margin:0;padding:12px;font:14px/1.45 var(--iui-font,var(--iui-sandbox-font));color:var(--iui-text,var(--iui-sandbox-text));background:var(--iui-bg,var(--iui-sandbox-bg))}",
     prefersReducedMotionCss(),
-    "</style></head><body>",
+    "</style>",
+    themeStyle,
+    "</head><body>",
     body,
     "</body></html>",
   ].join("");
@@ -169,6 +199,7 @@ export class DomRenderer implements SurfaceRenderer {
 
   private readonly doc: Document;
   private readonly extensions: Record<string, DomExtensionRenderer>;
+  private readonly sandboxThemeCSS?: string;
   private readonly viewDom = new WeakMap<ViewNode, Node>();
   private readonly extMeta = new WeakMap<Node, ExtensionMeta>();
   private previous: SurfaceView | null = null;
@@ -179,6 +210,7 @@ export class DomRenderer implements SurfaceRenderer {
     if (!doc) throw new Error("DomRenderer requires a document");
     this.doc = doc;
     this.extensions = { ...(options.extensions ?? {}) };
+    this.sandboxThemeCSS = options.sandboxThemeCSS;
     this.root = doc.createElement("div");
     this.root.className = "iui-surface";
     this.root.setAttribute("data-iui-version", "2");
@@ -430,7 +462,10 @@ export class DomRenderer implements SurfaceRenderer {
       previous.profile !== next.profile ||
       !frame.hasAttribute("srcdoc")
     ) {
-      frame.setAttribute("srcdoc", buildSandboxDocument(next));
+      frame.setAttribute(
+        "srcdoc",
+        buildSandboxDocument(next, { themeCSS: this.sandboxThemeCSS }),
+      );
     }
     this.viewDom.set(next, frame);
   }
@@ -531,7 +566,8 @@ function compatible(previous: ViewNode, next: ViewNode): boolean {
 
 /** Convenience binder: creates a DOM adapter and a host-neutral runtime. */
 export function mountSurface(options: MountSurfaceOptions): SurfaceRuntime {
-  const { container, theme, extensions, ...runtimeOptions } = options;
+  const { container, theme, extensions, sandboxThemeCSS, ...runtimeOptions } =
+    options;
   const doc = container.ownerDocument;
   const resolvedLocale =
     runtimeOptions.locale?.trim() ||
@@ -542,6 +578,7 @@ export function mountSurface(options: MountSurfaceOptions): SurfaceRuntime {
     container,
     theme,
     extensions,
+    sandboxThemeCSS,
     document: doc ?? undefined,
     locale: resolvedLocale,
   });

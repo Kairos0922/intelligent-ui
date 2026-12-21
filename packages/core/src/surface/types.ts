@@ -261,10 +261,29 @@ export interface SandboxCapability {
   profiles?: readonly SandboxProfile[];
 }
 
+export interface ImageCapability {
+  /**
+   * Resolve a model-authored Image src to a trusted host URL, or return null
+   * to reject it. Omit to allow inline data:image URLs only.
+   */
+  resolve?: (source: string) => string | null;
+}
+
+export interface LinkCapability {
+  /** Return false to render a Markdown link as plain label text. */
+  allow?: (url: string) => boolean;
+  /** Host-owned activation for Markdown links. Return void; exceptions are contained. */
+  open?: (url: string) => void;
+}
+
 export interface HostCapabilities {
   actions?: readonly ActionCapability[];
   extensions?: readonly ExtensionCapability[];
   sandbox?: SandboxCapability | boolean;
+  /** false disables images; true or omitted allows inline data:image URLs only. */
+  images?: ImageCapability | boolean;
+  /** false disables Markdown links; true or omitted allows safe links with browser navigation. */
+  links?: LinkCapability | boolean;
 }
 
 export interface SurfaceMessages {
@@ -338,12 +357,16 @@ export interface DomRendererOptions {
   locale?: string;
   document?: Document;
   extensions?: Record<string, DomExtensionRenderer>;
+  /** Trusted host CSS inserted into L3 sandbox documents for theme continuity. */
+  sandboxThemeCSS?: string;
 }
 
 export interface MountSurfaceOptions extends Omit<SurfaceRuntimeOptions, "renderer"> {
   container: HTMLElement;
   theme?: SurfaceTheme;
   extensions?: Record<string, DomExtensionRenderer>;
+  /** Trusted host CSS inserted into L3 sandbox documents for theme continuity. */
+  sandboxThemeCSS?: string;
 }
 
 export interface SurfaceRuntimeStateOptions {

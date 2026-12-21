@@ -1,13 +1,28 @@
 import { safeSurfaceUrl } from "./safety";
-import type { ViewElementNode, ViewNode, ViewTextNode } from "./types";
+import type {
+  ViewElementNode,
+  ViewEventHandler,
+  ViewNode,
+  ViewTextNode,
+} from "./types";
+
+type ViewAttrs = Record<string, string | number | boolean | null | undefined>;
+
+export interface MarkdownRenderOptions {
+  /** Host policy for link URLs after safeSurfaceUrl validation. */
+  allowLink?: (url: string) => boolean;
+  /** Host-owned activation; when set, clicks are intercepted with preventDefault. */
+  openLink?: (url: string) => void;
+}
 
 function el(
   tag: string,
   classes: string[],
   children: ViewNode[],
-  attrs?: Record<string, string | number>,
+  attrs?: ViewAttrs,
+  events?: Record<string, ViewEventHandler>,
 ): ViewElementNode {
-  return { kind: "element", tag, classes, attrs, children };
+  return { kind: "element", tag, classes, attrs, events, children };
 }
 
 function txt(value: string): ViewTextNode {
@@ -15,10 +30,22 @@ function txt(value: string): ViewTextNode {
 }
 
 const INLINE_PATTERN =
-  /\*\*([^*]+?)\*\*|\*([^*\n]+?)\*|`([^`\n]+?)`|\[([^\]\n]+)\]\(([^)\s]+)\)/;
+  /\*\*([^*]+?)\*\*|\*([^*\n]+?)\*|(`+)([\s\S]*?)\3|\[([^\]\n]+)\]\(([^)\s]+)\)/;
+
+function isLinkAllowed(url: string, options?: MarkdownRenderOptions): boolean {
+  if (!options?.allowLink) return true;
+  try {
+    return options.allowLink(url);
+  } catch {
+    return false;
+  }
+}
 
 /** Render safe inline Markdown to host nodes. Raw HTML stays text. */
-export function renderInline(source: string): ViewNode[] {
+export function renderInline(
+  source: string,
+  options?: MarkdownRenderOptions,
+): ViewNode[] {
   const nodes: ViewNode[] = [];
   let rest = source;
   let guard = 0;
@@ -33,25 +60,39 @@ export function renderInline(source: string): ViewNode[] {
       nodes.push(txt(rest.slice(0, match.index)));
     }
     if (match[1] !== undefined) {
-      nodes.push(el("strong", [], renderInline(match[1])));
+      nodes.push(el("strong", [], renderInline(match[1], options)));
     } else if (match[2] !== undefined) {
-      nodes.push(el("em", [], renderInline(match[2])));
+      nodes.push(el("em", [], renderInline(match[2], options)));
     } else if (match[3] !== undefined) {
-      nodes.push(el("code", ["iui-p-md-code"], [txt(match[3])]));
-    } else if (match[4] !== undefined && match[5] !== undefined) {
-      const label = match[4];
-      const href = match[5];
+      nodes.push(el("code", ["iui-p-md-code"], [txt(match[4] ?? "")]));
+    } else if (match[5] !== undefined && match[6] !== undefined) {
+      const label = match[5];
+      const href = match[6];
       const safe = safeSurfaceUrl(href, "link");
-      if (safe) {
+      if (safe && isLinkAllowed(safe, options)) {
+        const events: Record<string, ViewEventHandler> | undefined = options?.openLink
+          ? {
+              click: (event) => {
+                event.preventDefault();
+                options.openLink?.(safe);
+              },
+            }
+          : undefined;
         nodes.push(
-          el("a", [], renderInline(label), {
-            href: safe,
-            target: "_blank",
-            rel: "noopener noreferrer",
-          }),
+          el(
+            "a",
+            [],
+            renderInline(label, options),
+            {
+              href: safe,
+              target: "_blank",
+              rel: "noopener noreferrer",
+            },
+            events,
+          ),
         );
       } else {
-        nodes.push(...renderInline(label));
+        nodes.push(...renderInline(label, options));
       }
     }
     rest = rest.slice(match.index + match[0].length);
@@ -104,7 +145,11 @@ function isBlockStart(lines: string[], index: number): boolean {
   return false;
 }
 
-function renderMarkdownTable(lines: string[], start: number): { node: ViewElementNode; next: number } {
+function renderMarkdownTable(
+  lines: string[],
+  start: number,
+  options?: MarkdownRenderOptions,
+): { node: ViewElementNode; next: number } {
   const headerCells = parseTableCells(lines[start] ?? "");
   const separatorCells = parseTableCells(lines[start + 1] ?? "");
   const alignments = headerCells.map((_, index) => {
@@ -116,7 +161,7 @@ function renderMarkdownTable(lines: string[], start: number): { node: ViewElemen
     return el(
       "th",
       classes ? [classes] : [],
-      renderInline(cell),
+      renderInline(cell, options),
       { scope: "col" },
     );
   });
@@ -129,7 +174,7 @@ function renderMarkdownTable(lines: string[], start: number): { node: ViewElemen
     const rowCells: ViewNode[] = headerCells.map((_, index) => {
       const value = cells[index] ?? "";
       const classes = alignClass(alignments[index] ?? null);
-      return el("td", classes ? [classes] : [], renderInline(value));
+      return el("td", classes ? [classes] : [], renderInline(value, options));
     });
     bodyRows.push(el("tr", [], rowCells));
     cursor += 1;
@@ -141,8 +186,25 @@ function renderMarkdownTable(lines: string[], start: number): { node: ViewElemen
   return { node: el("div", ["iui-p-table-wrap"], [table]), next: cursor };
 }
 
+function fenceOpening(line: string): { run: number; language?: string } | null {
+  const match = /^\s*(`{3,})(.*)$/.exec(line);
+  if (!match?.[1]) return null;
+  const run = match[1].length;
+  const info = (match[2] ?? "").trim();
+  const language = info && /^[A-Za-z0-9_-]+$/.test(info) ? info : undefined;
+  return { run, language };
+}
+
+function isFenceClose(line: string, run: number): boolean {
+  const match = /^\s*(`{3,})\s*$/.exec(line);
+  return Boolean(match?.[1] && match[1].length >= run);
+}
+
 /** Render a Markdown block string to host nodes with no HTML interpretation. */
-export function renderMarkdown(source: string): ViewNode[] {
+export function renderMarkdown(
+  source: string,
+  options?: MarkdownRenderOptions,
+): ViewNode[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const out: ViewNode[] = [];
   let cursor = 0;
@@ -152,29 +214,40 @@ export function renderMarkdown(source: string): ViewNode[] {
       cursor += 1;
       continue;
     }
-    if (/^\s*```/.test(line)) {
-      const language = line.match(/^\s*```([A-Za-z0-9_-]+)?\s*$/)?.[1];
+    const fence = fenceOpening(line);
+    if (fence) {
       const codeLines: string[] = [];
       cursor += 1;
-      while (cursor < lines.length && !/^\s*```\s*$/.test(lines[cursor] ?? "")) {
+      while (cursor < lines.length && !isFenceClose(lines[cursor] ?? "", fence.run)) {
         codeLines.push(lines[cursor] ?? "");
         cursor += 1;
       }
       if (cursor < lines.length) cursor += 1;
-      const attrs: Record<string, string> | undefined = language
-        ? { "data-lang": language }
+      const attrs: ViewAttrs | undefined = fence.language
+        ? { "data-lang": fence.language }
         : undefined;
       out.push(
-        el("pre", ["iui-p-md-pre"], [
-          el("code", ["iui-p-md-code-block"], [txt(codeLines.join("\n"))]),
-        ], attrs),
+        el(
+          "pre",
+          ["iui-p-md-pre"],
+          [
+            el("code", ["iui-p-md-code-block"], [txt(codeLines.join("\n"))]),
+          ],
+          attrs,
+        ),
       );
       continue;
     }
     const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
     if (heading) {
       const level = Math.min(6, (heading[1]?.length ?? 1) + 1);
-      out.push(el(`h${level}`, ["iui-p-md-heading"], renderInline(heading[2] ?? "")));
+      out.push(
+        el(
+          `h${level}`,
+          ["iui-p-md-heading"],
+          renderInline(heading[2] ?? "", options),
+        ),
+      );
       cursor += 1;
       continue;
     }
@@ -190,7 +263,11 @@ export function renderMarkdown(source: string): ViewNode[] {
         cursor += 1;
       }
       out.push(
-        el("blockquote", ["iui-p-md-quote"], renderMarkdown(quoteLines.join("\n"))),
+        el(
+          "blockquote",
+          ["iui-p-md-quote"],
+          renderMarkdown(quoteLines.join("\n"), options),
+        ),
       );
       continue;
     }
@@ -198,7 +275,14 @@ export function renderMarkdown(source: string): ViewNode[] {
       const items: ViewNode[] = [];
       while (cursor < lines.length && /^\s*[-*+]\s+/.test(lines[cursor] ?? "")) {
         items.push(
-          el("li", [], renderInline((lines[cursor] ?? "").replace(/^\s*[-*+]\s+/, ""))),
+          el(
+            "li",
+            [],
+            renderInline(
+              (lines[cursor] ?? "").replace(/^\s*[-*+]\s+/, ""),
+              options,
+            ),
+          ),
         );
         cursor += 1;
       }
@@ -212,16 +296,16 @@ export function renderMarkdown(source: string): ViewNode[] {
       while (cursor < lines.length) {
         const itemMatch = (lines[cursor] ?? "").match(/^\s*(\d+)[.)]\s+(.*)$/);
         if (!itemMatch) break;
-        items.push(el("li", [], renderInline(itemMatch[2] ?? "")));
+        items.push(el("li", [], renderInline(itemMatch[2] ?? "", options)));
         cursor += 1;
       }
-      const attrs: Record<string, number> = {};
+      const attrs: ViewAttrs = {};
       if (Number.isFinite(start) && start !== 1) attrs.start = start;
       out.push(el("ol", ["iui-p-md-list"], items, attrs));
       continue;
     }
     if (line.includes("|") && isTableSeparator(lines[cursor + 1] ?? "")) {
-      const table = renderMarkdownTable(lines, cursor);
+      const table = renderMarkdownTable(lines, cursor, options);
       out.push(table.node);
       cursor = table.next;
       continue;
@@ -232,7 +316,9 @@ export function renderMarkdown(source: string): ViewNode[] {
       paragraph.push((lines[cursor] ?? "").trim());
       cursor += 1;
     }
-    out.push(el("p", ["iui-p-md-p"], renderInline(paragraph.join(" "))));
+    out.push(
+      el("p", ["iui-p-md-p"], renderInline(paragraph.join(" "), options)),
+    );
   }
   return out;
 }

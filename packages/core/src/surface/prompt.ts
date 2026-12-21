@@ -36,7 +36,7 @@ Core primitives (L1):
 - Controls: Button(variant, disabled, onClick), Slider(label, value, min, max, step, suffix, onInput|onChange), NumberInput(label, value, min, max, step, placeholder, suffix, onInput|onChange), TextInput(label, value, placeholder, onInput|onChange), Select(label, value, options, onChange|onInput).
 - gap is sm|md|lg. tone on Metric/Text is default|muted|accent|success|warning|danger.
 - Table columns is an array of strings; rows is an array of arrays or objects keyed by column.
-- Every input needs a visible label. Image needs non-empty meaning in alt. Add fallback="short alternative" to any component or control-flow block that may be unavailable or fail.
+- Every input needs a visible label. Image needs non-empty meaning in alt. Image src must be an inline data:image URL; remote images are blocked unless the host exposes a trusted image resolver. Add fallback="short alternative" to any component or control-flow block that may be unavailable or fail.
 
 Control flow:
 - <Show when={condition} fallback="short alternative"> ... </Show>
@@ -51,7 +51,7 @@ Expressions and events:
 - action(name, args) only proposes an intent to the host. The host decides whether to show confirmation and whether to run it. Never say an action has run or succeeded. Irreversible actions are blocked.
 
 Safety and honesty:
-- Model output is untrusted to the host. Never request secrets or personal data unless the host explicitly declares an action for that purpose.
+- Model output is untrusted to the host. Never request secrets or personal data unless the host explicitly declares an action for that purpose. Never put personal data or secrets in Image src, Markdown links, or URL query strings.
 - Do not claim a tool result, payment, booking, deletion, or message was completed unless the host returned that fact.
 - Use plain, accessible labels. Do not rely on color alone.
 - If host extensions or actions are not listed below, do not use them.`;
@@ -123,7 +123,7 @@ function sandboxLines(profiles: readonly SandboxProfile[]): string[] {
   return [
     `Sandbox (L3): enabled profiles: ${profiles.join(", ")}.`,
     "Use <Sandbox title=\"...\" profile=\"visual|interactive\" height={240} html={...} fallback=\"...\" /> only for a self-contained visual, chart, or simulation.",
-    "The iframe has an opaque origin, no network access, and no host action bridge. Never put personal data in html. Use only the enabled profiles and always include title and fallback.",
+    "The iframe has an opaque origin, a restrictive CSP that disables external resources and connections, and no host action bridge. Do not attempt network requests, external URLs, forms, or navigation; treat L3 as defense-in-depth and never put personal data in html. Use only the enabled profiles and always include title and fallback.",
     profiles.includes("interactive")
       ? "The interactive profile allows inline scripts inside the isolated frame. The visual profile blocks scripts."
       : "The visual profile blocks scripts; use inline HTML, CSS, SVG, or canvas drawing without scripts.",

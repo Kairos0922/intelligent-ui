@@ -5,12 +5,15 @@ export {
   findActionCapability,
   findExtensionCapability,
   allowedSandboxProfiles,
+  resolveHostImageSource,
+  resolveHostLinkPolicy,
   resolveMessages,
   validateHostCapabilities,
   validateJsonSchema,
   type ActionCheckInput,
   type ActionCheckResult,
   type HostHealthIssue,
+  type HostLinkPolicy,
 } from "./host";
 export {
   compileSurface,
@@ -24,6 +27,7 @@ export {
   DomRenderer,
   buildSandboxDocument,
   mountSurface,
+  type SandboxDocumentOptions,
 } from "./dom-renderer";
 export {
   evaluateExpression,
@@ -37,7 +41,11 @@ export {
   type SurfaceEvalScope,
   type SurfaceExpr,
 } from "./expression";
-export { renderInline, renderMarkdown } from "./markdown";
+export {
+  renderInline,
+  renderMarkdown,
+  type MarkdownRenderOptions,
+} from "./markdown";
 export {
   chooseRepresentation,
   REPRESENTATION_POLICY,
@@ -53,7 +61,7 @@ export {
   type SurfacePromptOptions,
 } from "./prompt";
 export { SurfaceRuntime } from "./runtime";
-export { safeSurfaceUrl } from "./safety";
+export { safeResolvedImageUrl, safeSurfaceUrl } from "./safety";
 export { SurfaceState, type StateInitError } from "./state";
 export {
   FORBIDDEN_STATE_NAMES,
@@ -106,6 +114,7 @@ export {
   type DomRendererOptions,
   type ExtensionCapability,
   type HostCapabilities,
+  type ImageCapability,
   type IREachNode,
   type IRElementChildNode,
   type IRElementNode,
@@ -123,6 +132,7 @@ export {
   type JsonSchema,
   type JsonSchemaType,
   type JsonValue,
+  type LinkCapability,
   type MountSurfaceOptions,
   type RenderContext,
   type RiskLevel,
