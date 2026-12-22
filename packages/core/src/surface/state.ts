@@ -1,5 +1,5 @@
-import { isValidStateName } from "./state-names";
-import type { IRStateDeclaration } from "./types";
+import { isValidStateName } from "./state-names.js";
+import type { IRStateDeclaration } from "./types.js";
 
 export interface StateInitError {
   name: string;

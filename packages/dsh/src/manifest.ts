@@ -1,8 +1,4 @@
-import type {
-  ActionCapability,
-  HostCapabilities,
-  SandboxProfile,
-} from "@intelligent-ui/core";
+import type { ActionCapability, HostCapabilities, SandboxProfile } from "@intelligent-ui/core";
 
 export const DSH_TOOL_NAME = "render_surface";
 

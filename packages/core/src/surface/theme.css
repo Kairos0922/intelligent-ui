@@ -219,19 +219,6 @@
   min-width: 0;
 }
 
-.iui-p-row > .iui-p-metric {
-  flex: 1 1 132px;
-}
-
-.iui-p-row > .iui-p-box,
-.iui-p-row > .iui-p-md {
-  flex: 1 1 180px;
-}
-
-.iui-p-row > .iui-p-button {
-  flex: 0 0 auto;
-}
-
 .iui-p-grid {
   display: grid;
   min-width: 0;
@@ -753,13 +740,26 @@
   background: var(--ipg-accent-soft);
 }
 
-.iui-p-button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
 .iui-p-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.iui-p-row > .iui-p-metric {
+  flex: 1 1 132px;
+}
+
+.iui-p-row > .iui-p-box,
+.iui-p-row > .iui-p-md {
+  flex: 1 1 180px;
+}
+
+.iui-p-row > .iui-p-button {
+  flex: 0 0 auto;
+}
+
+.iui-p-button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 /* Fields */
@@ -872,7 +872,9 @@
   .iui-surface *,
   .iui-surface *::before,
   .iui-surface *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: Respect reduced-motion preferences across component states. */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Respect reduced-motion preferences across component states. */
     transition-duration: 0.01ms !important;
   }
 

@@ -1,10 +1,17 @@
 {
   "name": "@intelligent-ui/dsh",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "description": "DeepSeek Harness host binding for Intelligent UI: render_surface tool, keyed tool view, theme bridge, and host action handling.",
   "license": "MIT",
   "author": "Intelligent UI contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kairos0922/intelligent-ui.git",
+    "directory": "packages/dsh"
+  },
+  "bugs": "https://github.com/Kairos0922/intelligent-ui/issues",
+  "homepage": "https://github.com/Kairos0922/intelligent-ui#readme",
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
   "files": [
@@ -59,7 +66,18 @@
     }
   },
   "devDependencies": {
-    "@intelligent-ui/core": "0.2.2",
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-chat": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-tool": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-user-questions": "0.3.0-rc.4",
+    "@intelligent-ui/core": "0.3.0",
+    "@types/react": "18.3.33",
+    "react": "18.3.1",
     "typescript": "^5.6.0",
     "vite": "^6.4.6"
   }

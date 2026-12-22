@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Intelligent UI browser verification</title>
+<body>
+<div id="surface"></div>
+<pre id="result">Running</pre>
+<script type="module">
+  import { mountSurface } from "/core.js";
+
+  const result = document.getElementById("result");
+  const container = document.getElementById("surface");
+  const check = (condition, message) => { if (!condition) throw new Error(message); };
+  try {
+    const opened = [];
+    const runtime = mountSurface({
+      container,
+      host: { capabilities: { links: { open: (url) => opened.push(url) } } },
+    });
+    runtime.push(`<State name="Ada" /><State count={0} />
+<TextInput label="Name" value={name} onInput={set("name", event.value)} />
+<Button onClick={set("count", count + 1)}>Add</Button>`);
+    const input = container.querySelector("input");
+    const button = container.querySelector("button");
+    check(input && button, "Initial controls rendered");
+    input.focus();
+    input.value = "Grace";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    button.click();
+    runtime.push("\n\n[Example](https://example.com)");
+    runtime.finish();
+    check(runtime.getState().name === "Grace" && runtime.getState().count === 1, "State survives streaming");
+    check(container.querySelector("input") === input, "Input identity survives streaming");
+    check(document.activeElement === input, "Focus survives streaming");
+    const link = container.querySelector("a");
+    check(link, "Markdown link rendered");
+    const defaultAllowed = link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    check(!defaultAllowed && opened[0] === "https://example.com", "Host receives link activation");
+    runtime.destroy();
+    check(container.children.length === 0, "Renderer cleans up");
+    document.body.dataset.result = "pass";
+    result.textContent = "Browser verification passed";
+  } catch (error) {
+    document.body.dataset.result = "fail";
+    result.textContent = String(error?.stack ?? error);
+  }
+</script>
+</body>
+</html>

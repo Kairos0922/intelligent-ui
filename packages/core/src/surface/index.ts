@@ -14,21 +14,28 @@ export {
   type ActionCheckResult,
   type HostHealthIssue,
   type HostLinkPolicy,
-} from "./host";
+} from "./host.js";
 export {
   compileSurface,
   MAX_EXTENSION_NAME,
   MAX_IR_DEPTH,
   MAX_SANDBOX_HTML,
   SurfaceCompiler,
-} from "./compiler";
-export { componentSpec, primitiveSpecs, type ComponentSpec, type ChildMode, type PropSpec, type PropType } from "./components";
+} from "./compiler.js";
+export {
+  componentSpec,
+  primitiveSpecs,
+  type ComponentSpec,
+  type ChildMode,
+  type PropSpec,
+  type PropType,
+} from "./components.js";
 export {
   DomRenderer,
   buildSandboxDocument,
   mountSurface,
   type SandboxDocumentOptions,
-} from "./dom-renderer";
+} from "./dom-renderer.js";
 export {
   evaluateExpression,
   evaluateExpressionSource,
@@ -40,35 +47,35 @@ export {
   SurfaceExpressionError,
   type SurfaceEvalScope,
   type SurfaceExpr,
-} from "./expression";
+} from "./expression.js";
 export {
   renderInline,
   renderMarkdown,
   type MarkdownRenderOptions,
-} from "./markdown";
+} from "./markdown.js";
 export {
   chooseRepresentation,
   REPRESENTATION_POLICY,
   type RepresentationChoice,
   type RepresentationInput,
   type SurfaceRepresentation,
-} from "./policy";
+} from "./policy.js";
 export {
   buildSurfacePrompt,
   DEFAULT_PROMPT_MAX_CHARS,
   SURFACE_PROMPT,
   SURFACE_PROMPT_VERSION,
   type SurfacePromptOptions,
-} from "./prompt";
-export { SurfaceRuntime } from "./runtime";
-export { safeResolvedImageUrl, safeSurfaceUrl } from "./safety";
-export { SurfaceState, type StateInitError } from "./state";
+} from "./prompt.js";
+export { SurfaceRuntime } from "./runtime.js";
+export { safeResolvedImageUrl, safeSurfaceUrl } from "./safety.js";
+export { SurfaceState, type StateInitError } from "./state.js";
 export {
   FORBIDDEN_STATE_NAMES,
   STATE_NAME_PATTERN,
   isValidLocalName,
   isValidStateName,
-} from "./state-names";
+} from "./state-names.js";
 export {
   MAX_SOURCE_DEPTH,
   MAX_SOURCE_LENGTH,
@@ -86,7 +93,7 @@ export {
   type SourceStateDeclaration,
   type SourceStaticAttr,
   type SourceTextNode,
-} from "./syntax";
+} from "./syntax.js";
 export {
   CORE_TAGS,
   CONTROL_TAGS,
@@ -101,7 +108,7 @@ export {
   type CoreTag,
   type KnownTag,
   type PrimitiveTag,
-} from "./tags";
+} from "./tags.js";
 export {
   DEFAULT_SURFACE_MESSAGES,
   SURFACE_IR_VERSION,
@@ -154,11 +161,18 @@ export {
   type SurfaceTheme,
   type SurfaceView,
   type ViewElementNode,
+  type ViewEvent,
   type ViewEventHandler,
   type ViewExtensionNode,
   type ViewNode,
   type ViewSandboxNode,
   type ViewTextNode,
-} from "./types";
-export { validateSurfaceIR } from "./validate-ir";
-export { buildSurfaceView, countIRNodes, renderBlocks, type ViewBuildContext, type ViewEvalResult } from "./view";
+} from "./types.js";
+export { validateSurfaceIR } from "./validate-ir.js";
+export {
+  buildSurfaceView,
+  countIRNodes,
+  renderBlocks,
+  type ViewBuildContext,
+  type ViewEvalResult,
+} from "./view.js";

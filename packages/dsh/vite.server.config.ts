@@ -1,9 +1,7 @@
 import { defineConfig } from "vite";
 import { fileURLToPath, URL } from "node:url";
 
-const coreEntry = fileURLToPath(
-  new URL("../core/src/surface/index.ts", import.meta.url),
-);
+const coreEntry = fileURLToPath(new URL("../core/src/surface/index.ts", import.meta.url));
 
 /**
  * Node half: the Cordis plugin that registers `render_surface`.

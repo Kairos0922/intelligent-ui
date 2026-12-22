@@ -1,10 +1,5 @@
-import { REPRESENTATION_POLICY } from "./policy";
-import type {
-  ActionCapability,
-  ExtensionCapability,
-  JsonSchema,
-  SandboxProfile,
-} from "./types";
+import { REPRESENTATION_POLICY } from "./policy.js";
+import type { ActionCapability, ExtensionCapability, JsonSchema, SandboxProfile } from "./types.js";
 
 export const SURFACE_PROMPT_VERSION = "0.1.0" as const;
 export const DEFAULT_PROMPT_MAX_CHARS = 12_000;
@@ -122,7 +117,7 @@ function sandboxLines(profiles: readonly SandboxProfile[]): string[] {
   }
   return [
     `Sandbox (L3): enabled profiles: ${profiles.join(", ")}.`,
-    "Use <Sandbox title=\"...\" profile=\"visual|interactive\" height={240} html={...} fallback=\"...\" /> only for a self-contained visual, chart, or simulation.",
+    'Use <Sandbox title="..." profile="visual|interactive" height={240} html={...} fallback="..." /> only for a self-contained visual, chart, or simulation.',
     "The iframe has an opaque origin, a restrictive CSP that disables external resources and connections, and no host action bridge. Do not attempt network requests, external URLs, forms, or navigation; treat L3 as defense-in-depth and never put personal data in html. Use only the enabled profiles and always include title and fallback.",
     profiles.includes("interactive")
       ? "The interactive profile allows inline scripts inside the isolated frame. The visual profile blocks scripts."

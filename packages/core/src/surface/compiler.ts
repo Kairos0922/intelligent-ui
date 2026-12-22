@@ -1,8 +1,13 @@
-import { componentSpec, type ComponentSpec } from "./components";
-import type { SurfaceExpr } from "./expression";
-import { isValidLocalName, isValidStateName } from "./state-names";
-import { parseSurfaceSource, type SourceAttr, type SourceChild, type SourceElementNode } from "./syntax";
-import { isExtensionTagName, type KnownTag, type PrimitiveTag } from "./tags";
+import { componentSpec, type ComponentSpec } from "./components.js";
+import type { SurfaceExpr } from "./expression.js";
+import { isValidLocalName, isValidStateName } from "./state-names.js";
+import {
+  parseSurfaceSource,
+  type SourceAttr,
+  type SourceChild,
+  type SourceElementNode,
+} from "./syntax.js";
+import { isExtensionTagName, type KnownTag, type PrimitiveTag } from "./tags.js";
 import {
   SURFACE_IR_VERSION,
   type IREachNode,
@@ -23,7 +28,7 @@ import {
   type SurfaceCompileResult,
   type SurfaceDiagnostic,
   type SurfaceIR,
-} from "./types";
+} from "./types.js";
 
 export const MAX_IR_DEPTH = 64;
 export const MAX_SANDBOX_HTML = 80_000;
@@ -95,17 +100,15 @@ class IRBuilder {
     this.diagnostics.push({ code, message, path, severity });
   }
 
-  buildState(declarations: { name: string; expr: SurfaceExpr; source: string }[]): IRStateDeclaration[] {
+  buildState(
+    declarations: { name: string; expr: SurfaceExpr; source: string }[],
+  ): IRStateDeclaration[] {
     const out: IRStateDeclaration[] = [];
     const seen = new Set<string>();
     declarations.forEach((declaration, index) => {
       const path = `state.${index}`;
       if (!isValidStateName(declaration.name)) {
-        this.report(
-          "invalid-state",
-          `State name "${declaration.name}" is not allowed`,
-          path,
-        );
+        this.report("invalid-state", `State name "${declaration.name}" is not allowed`, path);
         return;
       }
       if (seen.has(declaration.name)) {
@@ -179,7 +182,11 @@ class IRBuilder {
     return segments;
   }
 
-  private buildTextChildren(children: SourceChild[], path: string, tag: string): IRElementChildNode[] {
+  private buildTextChildren(
+    children: SourceChild[],
+    path: string,
+    tag: string,
+  ): IRElementChildNode[] {
     const segments = this.inlineSegments(children, path, tag);
     if (!hasSegments(trimSegments(segments))) return [];
     const text: IRTextNode = { kind: "text", segments };
@@ -194,7 +201,9 @@ class IRBuilder {
   ): { children: IRElementChildNode[]; fallback?: IRValue } {
     switch (spec.childMode) {
       case "blocks":
-        return { children: this.buildBlocks(node.children, path, depth) as IRElementNode["children"] };
+        return {
+          children: this.buildBlocks(node.children, path, depth) as IRElementNode["children"],
+        };
       case "inline":
       case "markdown":
         return { children: this.buildTextChildren(node.children, path, spec.tag) };
@@ -226,10 +235,20 @@ class IRBuilder {
       }
     }
     if (prop.type === "number" && typeof attr.value !== "number") {
-      this.report("invalid-prop", `Prop "${name}" on <${spec.tag}> must be a number`, path, "warning");
+      this.report(
+        "invalid-prop",
+        `Prop "${name}" on <${spec.tag}> must be a number`,
+        path,
+        "warning",
+      );
     }
     if (prop.type === "boolean" && typeof attr.value !== "boolean") {
-      this.report("invalid-prop", `Prop "${name}" on <${spec.tag}> must be a boolean`, path, "warning");
+      this.report(
+        "invalid-prop",
+        `Prop "${name}" on <${spec.tag}> must be a boolean`,
+        path,
+        "warning",
+      );
     }
   }
 
@@ -281,11 +300,7 @@ class IRBuilder {
     }
     for (const [name, prop] of Object.entries(spec.props)) {
       if (prop.required && !(name in node.attrs)) {
-        this.report(
-          "missing-prop",
-          `Missing required prop "${name}" on <${spec.tag}>`,
-          path,
-        );
+        this.report("missing-prop", `Missing required prop "${name}" on <${spec.tag}>`, path);
       }
     }
     for (const name of Object.keys(events)) {
@@ -314,7 +329,12 @@ class IRBuilder {
       } else if (name === "fallback") {
         fallback = toIRValue(attr);
       } else {
-        this.report("unknown-prop", `Unknown prop "${name}" on <Show> was ignored`, path, "warning");
+        this.report(
+          "unknown-prop",
+          `Unknown prop "${name}" on <Show> was ignored`,
+          path,
+          "warning",
+        );
       }
     }
     if (!hasWhen) this.report("missing-prop", 'Missing required prop "when" on <Show>', path);
@@ -344,11 +364,7 @@ class IRBuilder {
           continue;
         }
         if (!isValidLocalName(staticAttr.value)) {
-          this.report(
-            "invalid-prop",
-            `Each item name "${staticAttr.value}" is not allowed`,
-            path,
-          );
+          this.report("invalid-prop", `Each item name "${staticAttr.value}" is not allowed`, path);
           continue;
         }
         asName = staticAttr.value;
@@ -357,7 +373,12 @@ class IRBuilder {
       } else if (name === "fallback") {
         fallback = toIRValue(attr);
       } else {
-        this.report("unknown-prop", `Unknown prop "${name}" on <Each> was ignored`, path, "warning");
+        this.report(
+          "unknown-prop",
+          `Unknown prop "${name}" on <Each> was ignored`,
+          path,
+          "warning",
+        );
       }
     }
     if (!hasItems) this.report("missing-prop", 'Missing required prop "items" on <Each>', path);
@@ -389,7 +410,10 @@ class IRBuilder {
         hasTitle = true;
       } else if (name === "profile") {
         const staticAttr = staticValue(attr);
-        if (!staticAttr.ok || (staticAttr.value !== "visual" && staticAttr.value !== "interactive")) {
+        if (
+          !staticAttr.ok ||
+          (staticAttr.value !== "visual" && staticAttr.value !== "interactive")
+        ) {
           this.report(
             "invalid-prop",
             'Prop "profile" on <Sandbox> must be "visual" or "interactive"',
@@ -401,16 +425,27 @@ class IRBuilder {
       } else if (name === "height") {
         const staticAttr = staticValue(attr);
         const raw = staticAttr.value;
-        const num = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : Number.NaN;
+        const num =
+          typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : Number.NaN;
         if (!staticAttr.ok || !Number.isFinite(num)) {
-          this.report("invalid-prop", 'Prop "height" on <Sandbox> must be a number', path, "warning");
+          this.report(
+            "invalid-prop",
+            'Prop "height" on <Sandbox> must be a number',
+            path,
+            "warning",
+          );
         } else {
           height = Math.max(120, Math.min(640, Math.round(num)));
         }
       } else if (name === "fallback") {
         fallback = toIRValue(attr);
       } else {
-        this.report("unknown-prop", `Unknown prop "${name}" on <Sandbox> was ignored`, path, "warning");
+        this.report(
+          "unknown-prop",
+          `Unknown prop "${name}" on <Sandbox> was ignored`,
+          path,
+          "warning",
+        );
       }
     }
     if (!hasHtml) this.report("missing-prop", 'Missing required prop "html" on <Sandbox>', path);
@@ -423,11 +458,7 @@ class IRBuilder {
         this.report("invalid-prop", 'Prop "html" on <Sandbox> must evaluate to a string', path);
         html = { kind: "static", value: "" };
       } else if (html.value.length > MAX_SANDBOX_HTML) {
-        this.report(
-          "limit",
-          `Sandbox html exceeds ${MAX_SANDBOX_HTML} characters`,
-          path,
-        );
+        this.report("limit", `Sandbox html exceeds ${MAX_SANDBOX_HTML} characters`, path);
         html = { kind: "static", value: "" };
       }
     }
@@ -437,7 +468,11 @@ class IRBuilder {
     return ir;
   }
 
-  private buildExtension(node: SourceElementNode, path: string, depth: number): IRExtensionNode | null {
+  private buildExtension(
+    node: SourceElementNode,
+    path: string,
+    depth: number,
+  ): IRExtensionNode | null {
     const name = node.tag;
     if (!isExtensionTagName(name)) {
       this.report("unknown-tag", `Unknown tag <${name}> was ignored`, path);
@@ -472,7 +507,11 @@ class IRBuilder {
         continue;
       }
       if (propName === "__proto__" || propName === "prototype" || propName === "constructor") {
-        this.report("invalid-prop", `Reserved prop name "${propName}" on <${name}> was ignored`, path);
+        this.report(
+          "invalid-prop",
+          `Reserved prop name "${propName}" on <${name}> was ignored`,
+          path,
+        );
         continue;
       }
       props[propName] = toIRValue(attr);
@@ -506,7 +545,10 @@ class IRBuilder {
  * Compile source to versioned Surface IR. This is a pure function: it does
  * not evaluate expressions, run actions, or touch a renderer.
  */
-export function compileSurface(source: string, options: { final?: boolean } = {}): SurfaceCompileResult {
+export function compileSurface(
+  source: string,
+  options: { final?: boolean } = {},
+): SurfaceCompileResult {
   const parsed = parseSurfaceSource(source, { final: options.final });
   const builder = new IRBuilder();
   const state = builder.buildState(parsed.document.state);

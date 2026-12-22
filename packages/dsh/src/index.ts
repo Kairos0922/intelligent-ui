@@ -1,6 +1,6 @@
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import type { Context } from "@deepseek-ai/cordis";
-import { compileSurface } from "@intelligent-ui/core";
+import { compileSurface, type JsonValue } from "@intelligent-ui/core";
 import { DSH_TOOL_NAME } from "./manifest.js";
 import { DSH_SYSTEM_PROMPT, DSH_TOOL_DESCRIPTION } from "./prompt.js";
 
@@ -9,8 +9,8 @@ export const name = "intelligent-ui";
 export const inject = ["tools"];
 
 interface SurfaceToolValue {
-  ir: unknown;
-  diagnostics: unknown[];
+  ir: JsonValue;
+  diagnostics: JsonValue[];
 }
 
 function diagnosticText(diagnostics: readonly unknown[]): string {
@@ -20,8 +20,7 @@ function diagnosticText(diagnostics: readonly unknown[]): string {
       if (item && typeof item === "object") {
         const record = item as { path?: unknown; message?: unknown };
         const path = typeof record.path === "string" ? record.path : "surface";
-        const message =
-          typeof record.message === "string" ? record.message : String(item);
+        const message = typeof record.message === "string" ? record.message : String(item);
         return `${path}: ${message}`;
       }
       return String(item);
@@ -83,16 +82,10 @@ export function apply(ctx: Context): void {
             },
           },
         },
-        render(
-          _args: unknown,
-          value: SurfaceToolValue,
-        ) {
+        render(_args: unknown, value: SurfaceToolValue) {
           return [{ type: "text", text: renderModelResult(value) }];
         },
-        presentationMeta(
-          _args: unknown,
-          value: SurfaceToolValue,
-        ) {
+        presentationMeta(_args: unknown, value: SurfaceToolValue) {
           return { ir: value.ir, diagnostics: value.diagnostics };
         },
       },
@@ -108,10 +101,13 @@ export function apply(ctx: Context): void {
       },
       async execute(args: { source: string }): Promise<SurfaceToolValue> {
         const result = compileSurface(args.source, { final: true });
-        return {
-          ir: result.ir,
-          diagnostics: result.diagnostics,
-        };
+        // The tool's canonical output is JSON, including expression ASTs.
+        return JSON.parse(
+          JSON.stringify({
+            ir: result.ir,
+            diagnostics: result.diagnostics,
+          }),
+        ) as SurfaceToolValue;
       },
     }),
   );

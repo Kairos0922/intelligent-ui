@@ -1,21 +1,21 @@
-import type { PrimitiveTag } from "./tags";
+import type { PrimitiveTag } from "./tags.js";
 
 export type PropType = "string" | "number" | "boolean" | "enum" | "array" | "any" | "event";
 
 export interface PropSpec {
-  type: PropType;
-  values?: readonly string[];
-  required?: boolean;
-  min?: number;
-  max?: number;
+  readonly type: PropType;
+  readonly values?: readonly string[];
+  readonly required?: boolean;
+  readonly min?: number;
+  readonly max?: number;
 }
 
 export type ChildMode = "blocks" | "inline" | "markdown" | "none";
 
 export interface ComponentSpec {
-  tag: PrimitiveTag;
-  childMode: ChildMode;
-  props: Record<string, PropSpec>;
+  readonly tag: PrimitiveTag;
+  readonly childMode: ChildMode;
+  readonly props: Readonly<Record<string, PropSpec>>;
 }
 
 const str: PropSpec = { type: "string" };
@@ -181,6 +181,18 @@ const SPEC_LIST: ComponentSpec[] = [
     },
   },
 ];
+
+// The registry is shared by the compiler and consumers. Freeze its nested
+// descriptors so a consumer cannot change the protocol for other runtimes.
+for (const spec of SPEC_LIST) {
+  for (const prop of Object.values(spec.props)) {
+    if (prop.values) Object.freeze(prop.values);
+    Object.freeze(prop);
+  }
+  Object.freeze(spec.props);
+  Object.freeze(spec);
+}
+Object.freeze(SPEC_LIST);
 
 const SPEC_MAP = new Map<string, ComponentSpec>(
   SPEC_LIST.map((spec) => [spec.tag.toLowerCase(), spec] as const),

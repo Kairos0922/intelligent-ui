@@ -1,5 +1,7 @@
 import * as React from "react";
 import type { Context } from "@deepseek-ai/cordis";
+import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
+import type { ToolCallViewProps } from "@deepseek-ai/dsh-client-ui-tool/client";
 import {
   compileSurface,
   mountSurface,
@@ -8,17 +10,13 @@ import {
   type SurfaceRuntime,
 } from "@intelligent-ui/core";
 import coreCss from "../../core/src/surface/theme.css?raw";
-import {
-  DSH_CAPABILITIES,
-  DSH_TOOL_NAME,
-  isAllowedDshLinkUrl,
-} from "./manifest.js";
+import { DSH_CAPABILITIES, DSH_TOOL_NAME, isAllowedDshLinkUrl } from "./manifest.js";
 
 export const name = "intelligent-ui";
 
 export const inject = ["slots"];
 
-type Phase = "preparing" | "start" | "result";
+type Phase = ToolCallViewProps["phase"];
 
 interface BlockLike {
   args?: {
@@ -28,12 +26,7 @@ interface BlockLike {
   meta?: unknown;
 }
 
-interface ToolViewProps {
-  phase: Phase;
-  block: BlockLike;
-  callId: string;
-  sessionId?: string;
-}
+type ToolViewProps = ToolCallViewProps;
 
 interface Payload {
   ir: SurfaceIR | null;
@@ -114,8 +107,7 @@ function issueText(value: unknown): string[] {
     if (item && typeof item === "object") {
       const record = item as { path?: unknown; message?: unknown };
       const path = typeof record.path === "string" ? record.path : "surface";
-      const message =
-        typeof record.message === "string" ? record.message : String(item);
+      const message = typeof record.message === "string" ? record.message : String(item);
       return `${path}: ${message}`;
     }
     return String(item);
@@ -183,133 +175,116 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function createToolView() {
-  return function SurfaceToolView(props: ToolViewProps): unknown {
-    const mountRef = React.useRef<HTMLDivElement | null>(null);
-    const runtimeRef = React.useRef<SurfaceRuntime | null>(null);
-    const [status, setStatus] = React.useState<string | null>(null);
-    const [actionError, setActionError] = React.useState<string | null>(null);
-    const payload = React.useMemo(
-      () => readPayload(props.block, props.phase),
-      [props.block, props.phase],
-    );
-    const irKey = payload.ir === null ? "" : JSON.stringify(payload.ir);
-    const issuesKey = payload.issues.join("\u0000");
+function SurfaceToolView(props: ToolViewProps): React.ReactElement {
+  return React.createElement(SurfaceToolContent, { ...props, key: props.callId });
+}
 
-    React.useEffect(() => {
-      const container = mountRef.current;
-      if (!container) return;
+function SurfaceToolContent(props: ToolViewProps): React.ReactElement {
+  const mountRef = React.useRef<HTMLDivElement | null>(null);
+  const runtimeRef = React.useRef<SurfaceRuntime | null>(null);
+  const [status, setStatus] = React.useState<string | null>(null);
+  const [actionError, setActionError] = React.useState<string | null>(null);
+  // Host blocks may be updated in place during streaming. Compare the
+  // serialized payload so effects follow the content of each revision.
+  const payloadKey = JSON.stringify(readPayload(props.block, props.phase));
 
-      const handleAction = async (intent: SurfaceActionIntent): Promise<void> => {
-        setActionError(null);
-        try {
-          if (intent.name === "copy_text") {
-            const text = intent.args.text;
-            if (typeof text !== "string" || !text) {
-              throw new Error("copy_text requires text.");
-            }
-            if (!navigator.clipboard?.writeText) {
-              throw new Error("Clipboard access is not available in this host.");
-            }
-            await navigator.clipboard.writeText(text);
-            return;
+  React.useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const handleAction = async (intent: SurfaceActionIntent): Promise<void> => {
+      setActionError(null);
+      try {
+        if (intent.name === "copy_text") {
+          const text = intent.args.text;
+          if (typeof text !== "string" || !text) {
+            throw new Error("copy_text requires text.");
           }
-          if (intent.name === "open_link") {
-            const url = intent.args.url;
-            if (typeof url !== "string") {
-              throw new Error("open_link requires a URL.");
-            }
-            if (typeof url !== "string" || !isAllowedDshLinkUrl(url)) {
-              throw new Error("open_link only accepts https URLs.");
-            }
-            openDshUrl(url);
-            return;
+          if (!navigator.clipboard?.writeText) {
+            throw new Error("Clipboard access is not available in this host.");
           }
-          throw new Error(`Unsupported host action: ${intent.name}`);
-        } catch (error) {
-          setActionError(errorMessage(error));
+          await navigator.clipboard.writeText(text);
+          return;
         }
-      };
+        if (intent.name === "open_link") {
+          const url = intent.args.url;
+          if (typeof url !== "string") {
+            throw new Error("open_link requires a URL.");
+          }
+          if (typeof url !== "string" || !isAllowedDshLinkUrl(url)) {
+            throw new Error("open_link only accepts https URLs.");
+          }
+          openDshUrl(url);
+          return;
+        }
+        throw new Error(`Unsupported host action: ${intent.name}`);
+      } catch (error) {
+        setActionError(errorMessage(error));
+      }
+    };
 
-      const runtime = mountSurface({
-        container,
-        theme: "inherit",
-        locale:
-          (typeof document !== "undefined" && document.documentElement.lang) ||
-          "en-US",
-        host: {
-          capabilities: {
-            ...DSH_CAPABILITIES,
-            links: DSH_LINK_CAPABILITY,
-          },
-          onAction: handleAction,
+    const runtime = mountSurface({
+      container,
+      theme: "inherit",
+      locale: (typeof document !== "undefined" && document.documentElement.lang) || "en-US",
+      host: {
+        capabilities: {
+          ...DSH_CAPABILITIES,
+          links: DSH_LINK_CAPABILITY,
         },
-      });
-      runtimeRef.current = runtime;
-      return () => {
-        runtime.destroy();
-        runtimeRef.current = null;
-      };
-    }, [props.callId]);
+        onAction: handleAction,
+      },
+    });
+    runtimeRef.current = runtime;
+    return () => {
+      runtime.destroy();
+      runtimeRef.current = null;
+    };
+  }, []);
 
-    React.useEffect(() => {
-      const runtime = runtimeRef.current;
-      if (!runtime) return;
-      if (payload.ir !== null) {
-        const ok = runtime.updateIR(payload.ir);
-        if (ok) {
-          setStatus(payload.issues.length > 0 ? payload.issues.join("; ") : null);
-        } else {
-          const reasons = runtime.diagnostics
-            .slice(0, 6)
-            .map((item) => `${item.path ?? "surface"}: ${item.message}`)
-            .join("; ");
-          setStatus(reasons || "The interface could not be rendered.");
-        }
-        return;
+  React.useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    const payload = JSON.parse(payloadKey) as Payload;
+    if (payload.ir !== null) {
+      const ok = runtime.updateIR(payload.ir);
+      if (ok) {
+        setStatus(payload.issues.length > 0 ? payload.issues.join("; ") : null);
+      } else {
+        const reasons = runtime.diagnostics
+          .slice(0, 6)
+          .map((item) => `${item.path ?? "surface"}: ${item.message}`)
+          .join("; ");
+        setStatus(reasons || "The interface could not be rendered.");
       }
-      if (payload.issues.length > 0) {
-        setStatus(payload.issues.join("; "));
-        return;
-      }
-      setStatus(
-        props.phase !== "result"
-          ? "Preparing interface…"
-          : "No renderable interface.",
-      );
-    }, [irKey, issuesKey, props.phase]);
+      return;
+    }
+    if (payload.issues.length > 0) {
+      setStatus(payload.issues.join("; "));
+      return;
+    }
+    setStatus(props.phase !== "result" ? "Preparing interface…" : "No renderable interface.");
+  }, [payloadKey, props.phase]);
 
-    return React.createElement(
-      "div",
-      { className: "iui-dsh-tool", "data-iui-phase": props.phase },
-      React.createElement("div", {
-        ref: mountRef,
-        className: "iui-dsh-mount",
-      }),
-      status
-        ? React.createElement(
-            "div",
-            { className: "iui-dsh-status", role: "status" },
-            status,
-          )
-        : null,
-      actionError
-        ? React.createElement(
-            "div",
-            { className: "iui-dsh-error", role: "status" },
-            actionError,
-          )
-        : null,
-    );
-  };
+  return React.createElement(
+    "div",
+    { className: "iui-dsh-tool", "data-iui-phase": props.phase },
+    React.createElement("div", {
+      ref: mountRef,
+      className: "iui-dsh-mount",
+    }),
+    status
+      ? React.createElement("div", { className: "iui-dsh-status", role: "status" }, status)
+      : null,
+    actionError
+      ? React.createElement("div", { className: "iui-dsh-error", role: "status" }, actionError)
+      : null,
+  );
 }
 
 export function apply(ctx: Context): void {
   ctx.effect(() => installStyles(), "intelligent-ui: styles");
   ctx.slots.inject("tool.call.toolview", () =>
-    ctx.slots.register(
-      { name: "tool.call.toolview", key: DSH_TOOL_NAME },
-      createToolView(),
-    ),
+    ctx.slots.register({ name: "tool.call.toolview", key: DSH_TOOL_NAME }, SurfaceToolView),
   );
 }

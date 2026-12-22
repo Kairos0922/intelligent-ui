@@ -1,10 +1,17 @@
 {
   "name": "@intelligent-ui/core",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "description": "Host-neutral IUI-2 answer-surface protocol and reference runtime.",
   "license": "MIT",
   "author": "Intelligent UI contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kairos0922/intelligent-ui.git",
+    "directory": "packages/core"
+  },
+  "bugs": "https://github.com/Kairos0922/intelligent-ui/issues",
+  "homepage": "https://github.com/Kairos0922/intelligent-ui#readme",
   "engines": {
     "node": ">=22"
   },
@@ -18,7 +25,10 @@
       "types": "./dist-lib/types/index.d.ts",
       "import": "./dist-lib/index.js"
     },
-    "./styles.css": "./dist-lib/surface.css",
+    "./styles.css": {
+      "types": "./dist-lib/surface.css.d.ts",
+      "default": "./dist-lib/surface.css"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

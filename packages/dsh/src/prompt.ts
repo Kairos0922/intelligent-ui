@@ -1,9 +1,5 @@
 import { buildSurfacePrompt } from "@intelligent-ui/core";
-import {
-  DSH_ACTIONS,
-  DSH_SANDBOX_PROFILES,
-  DSH_TOOL_NAME,
-} from "./manifest.js";
+import { DSH_ACTIONS, DSH_SANDBOX_PROFILES, DSH_TOOL_NAME } from "./manifest.js";
 
 const DSH_HOST_RULES = `Host rules for DeepSeek Harness:
 - Use ${DSH_TOOL_NAME} for an answer that needs a structured or interactive surface. Send the complete surface in one call; only retry when the tool reports diagnostics.

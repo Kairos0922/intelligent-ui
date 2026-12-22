@@ -162,11 +162,7 @@ class Parser {
   }
 
   private fail(message: string, incomplete: boolean, offset = this.pos): never {
-    throw new SurfaceExpressionError(
-      `${message} at offset ${offset}`,
-      offset,
-      incomplete,
-    );
+    throw new SurfaceExpressionError(`${message} at offset ${offset}`, offset, incomplete);
   }
 
   private enter(): void {
@@ -648,10 +644,7 @@ export function parseExpression(source: string): SurfaceExpr {
  */
 export function findMatchingBrace(source: string, openIndex: number): number {
   if (source[openIndex] !== "{") return -1;
-  type Context =
-    | { kind: "brace" }
-    | { kind: "template" }
-    | { kind: "string"; quote: string };
+  type Context = { kind: "brace" } | { kind: "template" } | { kind: "string"; quote: string };
   const stack: Context[] = [{ kind: "brace" }];
   let index = openIndex + 1;
   while (index < source.length) {
@@ -833,9 +826,7 @@ function evaluate(expr: SurfaceExpr, scope: SurfaceEvalScope): unknown {
         throw new SurfaceEvaluationError(`Identifier "${expr.name}" is not allowed`);
       }
       if (expr.name === "undefined") return undefined;
-      return Object.hasOwn(scope.values, expr.name)
-        ? scope.values[expr.name]
-        : undefined;
+      return Object.hasOwn(scope.values, expr.name) ? scope.values[expr.name] : undefined;
     }
     case "array":
       return expr.items.map((item) => evaluate(item, scope));

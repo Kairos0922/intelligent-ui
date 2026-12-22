@@ -1,17 +1,12 @@
-import { safeSurfaceUrl } from "./safety";
-import type {
-  ViewElementNode,
-  ViewEventHandler,
-  ViewNode,
-  ViewTextNode,
-} from "./types";
+import { safeSurfaceUrl } from "./safety.js";
+import type { ViewElementNode, ViewEventHandler, ViewNode, ViewTextNode } from "./types.js";
 
 type ViewAttrs = Record<string, string | number | boolean | null | undefined>;
 
 export interface MarkdownRenderOptions {
   /** Host policy for link URLs after safeSurfaceUrl validation. */
   allowLink?: (url: string) => boolean;
-  /** Host-owned activation; when set, clicks are intercepted with preventDefault. */
+  /** Host-owned activation; when set, clicks cancel the renderer's default. */
   openLink?: (url: string) => void;
 }
 
@@ -42,10 +37,7 @@ function isLinkAllowed(url: string, options?: MarkdownRenderOptions): boolean {
 }
 
 /** Render safe inline Markdown to host nodes. Raw HTML stays text. */
-export function renderInline(
-  source: string,
-  options?: MarkdownRenderOptions,
-): ViewNode[] {
+export function renderInline(source: string, options?: MarkdownRenderOptions): ViewNode[] {
   const nodes: ViewNode[] = [];
   let rest = source;
   let guard = 0;
@@ -158,12 +150,7 @@ function renderMarkdownTable(
   });
   const headCells: ViewNode[] = headerCells.map((cell, index) => {
     const classes = alignClass(alignments[index] ?? null);
-    return el(
-      "th",
-      classes ? [classes] : [],
-      renderInline(cell, options),
-      { scope: "col" },
-    );
+    return el("th", classes ? [classes] : [], renderInline(cell, options), { scope: "col" });
   });
   const bodyRows: ViewNode[] = [];
   let cursor = start + 2;
@@ -179,10 +166,11 @@ function renderMarkdownTable(
     bodyRows.push(el("tr", [], rowCells));
     cursor += 1;
   }
-  const table = el("table", ["iui-p-table", "iui-p-md-table"], [
-    el("thead", [], [el("tr", [], headCells)]),
-    el("tbody", [], bodyRows),
-  ]);
+  const table = el(
+    "table",
+    ["iui-p-table", "iui-p-md-table"],
+    [el("thead", [], [el("tr", [], headCells)]), el("tbody", [], bodyRows)],
+  );
   return { node: el("div", ["iui-p-table-wrap"], [table]), next: cursor };
 }
 
@@ -201,10 +189,7 @@ function isFenceClose(line: string, run: number): boolean {
 }
 
 /** Render a Markdown block string to host nodes with no HTML interpretation. */
-export function renderMarkdown(
-  source: string,
-  options?: MarkdownRenderOptions,
-): ViewNode[] {
+export function renderMarkdown(source: string, options?: MarkdownRenderOptions): ViewNode[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const out: ViewNode[] = [];
   let cursor = 0;
@@ -230,9 +215,7 @@ export function renderMarkdown(
         el(
           "pre",
           ["iui-p-md-pre"],
-          [
-            el("code", ["iui-p-md-code-block"], [txt(codeLines.join("\n"))]),
-          ],
+          [el("code", ["iui-p-md-code-block"], [txt(codeLines.join("\n"))])],
           attrs,
         ),
       );
@@ -241,13 +224,7 @@ export function renderMarkdown(
     const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
     if (heading) {
       const level = Math.min(6, (heading[1]?.length ?? 1) + 1);
-      out.push(
-        el(
-          `h${level}`,
-          ["iui-p-md-heading"],
-          renderInline(heading[2] ?? "", options),
-        ),
-      );
+      out.push(el(`h${level}`, ["iui-p-md-heading"], renderInline(heading[2] ?? "", options)));
       cursor += 1;
       continue;
     }
@@ -263,11 +240,7 @@ export function renderMarkdown(
         cursor += 1;
       }
       out.push(
-        el(
-          "blockquote",
-          ["iui-p-md-quote"],
-          renderMarkdown(quoteLines.join("\n"), options),
-        ),
+        el("blockquote", ["iui-p-md-quote"], renderMarkdown(quoteLines.join("\n"), options)),
       );
       continue;
     }
@@ -275,14 +248,7 @@ export function renderMarkdown(
       const items: ViewNode[] = [];
       while (cursor < lines.length && /^\s*[-*+]\s+/.test(lines[cursor] ?? "")) {
         items.push(
-          el(
-            "li",
-            [],
-            renderInline(
-              (lines[cursor] ?? "").replace(/^\s*[-*+]\s+/, ""),
-              options,
-            ),
-          ),
+          el("li", [], renderInline((lines[cursor] ?? "").replace(/^\s*[-*+]\s+/, ""), options)),
         );
         cursor += 1;
       }
@@ -316,9 +282,7 @@ export function renderMarkdown(
       paragraph.push((lines[cursor] ?? "").trim());
       cursor += 1;
     }
-    out.push(
-      el("p", ["iui-p-md-p"], renderInline(paragraph.join(" "), options)),
-    );
+    out.push(el("p", ["iui-p-md-p"], renderInline(paragraph.join(" "), options)));
   }
   return out;
 }

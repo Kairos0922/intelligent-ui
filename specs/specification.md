@@ -4,7 +4,7 @@ Intelligent UI is a small declarative format for interactive answers from AI ass
 
 A host embeds the `@intelligent-ui/core` runtime. The assistant writes source that mixes Markdown with tags such as `<Stack>`, `<Text>`, and `<Button>`. The runtime compiles the source, manages local state and events, and builds a renderer-neutral view. The package includes a DOM renderer and default stylesheet for web hosts. Model output is always treated as untrusted input: the runtime never executes model text as JavaScript, and actions are only proposals for the host to approve and run.
 
-`IUI-2` is only the protocol identifier used in code and generated prompts (`SURFACE_PROTOCOL`). It names version 2 of the Intelligent UI format. The package version (`0.2.2`) and IR schema version (`0.1.0`) are separate.
+`IUI-2` is only the protocol identifier used in code and generated prompts (`SURFACE_PROTOCOL`). It names version 2 of the Intelligent UI format. The package version (`0.3.0`) and IR schema version (`0.1.0`) are separate.
 
 ## A small example
 
@@ -83,19 +83,20 @@ For streamed model output, call `push(chunk)` as chunks arrive and `finish()` at
 | Field | Value |
 | --- | --- |
 | Document | Intelligent UI core specification |
-| Revision | 1.0.2 |
+| Revision | 1.1.0 |
 | Status | Normative specification |
-| Date | 2026-12-22 |
+| Date | Unreleased |
 | Protocol identifier | `IUI-2` |
 | Protocol layer | `v2` |
 | IR schema version | `0.1.0` |
-| Package | `@intelligent-ui/core@0.2.2` |
+| Package | `@intelligent-ui/core@0.3.0` |
 | Supersedes | Deleted non-normative architecture draft |
 
 ## Revision history
 
 | Revision | Date | Change |
 | --- | --- | --- |
+| 1.1.0 | Unreleased | Normalize renderer events, add a terminal renderer example and retained verification, and document project participation and build checks. |
 | 1.0.0 | 2026-12-20 | Initial normative specification; replaces the previous architecture draft and aligns requirements with the retained core implementation. |
 | 1.0.1 | 2026-12-21 | Documented the approved DSH host binding package and current verification evidence; core protocol and runtime are unchanged. |
 | 1.0.2 | 2026-12-22 | Fixed network-boundary and parser defects: host-governed Image and Markdown link policies, code-fence/inline-code-aware parsing, sandbox theme/CSP/meta-refresh hardening with explicit host egress-isolation requirement, DSH sandbox disabled and partial-source streaming, and updated verification evidence. |
@@ -795,7 +796,7 @@ export type ViewNode =
       classes?: string[];
       attrs?: Record<string, string | number | boolean | null | undefined>;
       props?: Record<string, unknown>;
-      events?: Record<string, (event: Event) => void>;
+      events?: Record<string, (event: ViewEvent) => void>;
       children: ViewNode[];
     }
   | {
@@ -821,6 +822,16 @@ export type ViewNode =
       signature: string;
     };
 ```
+
+```ts
+export interface ViewEvent {
+  type: string;
+  value?: string;
+  preventDefault(): void;
+}
+```
+
+Element renderers MUST pass a normalized `ViewEvent` to the matching handler. For `input` and `change` controls, `value` is the displayed text. `preventDefault()` cancels the native default when one exists and may be a no-op otherwise. The DOM renderer translates native events to this contract. Custom renderers using the earlier DOM `Event` signature must update their event translation. This is a package API change and leaves IUI-2 source and IR unchanged.
 
 Key and fallback rules:
 
@@ -990,18 +1001,20 @@ The iframe content MUST NOT receive host cookies, host storage, host DOM access,
 
 ### 11.1 Package and build contract
 
-The retained repository contains the minimal core implementation, this normative specification, and one approved thin host binding:
+The repository contains the core implementation, this normative specification, one packaged host binding, and a terminal renderer example:
 
-- core package `@intelligent-ui/core@0.2.2`, ESM (`"type": "module"`), Node >= 22;
+- core package `@intelligent-ui/core@0.3.0`, ESM (`"type": "module"`), Node >= 22;
 - core exports:
   - `.` -> `dist-lib/index.js` + declaration entry `dist-lib/types/index.d.ts`;
   - `./styles.css` -> `dist-lib/surface.css`;
   - `./package.json` -> package metadata;
 - build command: `npm run build` (core Vite library build targeting ES2022, TypeScript declarations via `tsc -p tsconfig.lib.json`, postbuild CSS declaration stub, then the DSH host binding build);
 - typecheck command: `npm run typecheck`;
+- formatting and lint command: `npm run check`
+- package consumer verification: `npm run test:package`
 - core source location: `packages/core/src/surface`;
 - public entry `src/surface/index.ts` exports the APIs and types defined in this specification: version constants (`SURFACE_PROTOCOL`, `SURFACE_LAYER`, `SURFACE_IR_VERSION`), parser (`parseSurfaceSource`, `probeTagStart`, `SurfaceCompiler`, `compileSurface`) and limit constants, IR validator (`validateSurfaceIR`), expression parser/evaluator (`parseExpression`, `evaluateExpression`, `evaluateExpressionSource`, `findMatchingBrace`, `SurfaceExpressionError`, `SurfaceEvaluationError`), runtime/state (`SurfaceRuntime`, `SurfaceState`, state-name helpers), host helpers (`checkSurfaceAction`, `validateJsonSchema`, `validateHostCapabilities`, `allowedSandboxProfiles`, `resolveHostImageSource`, `resolveHostLinkPolicy`, `HostLinkPolicy`, capability lookup, `resolveMessages`), view builders (`buildSurfaceView`, `renderBlocks`, `countIRNodes`), Markdown/URL helpers (`renderMarkdown`, `renderInline`, `MarkdownRenderOptions`, `safeSurfaceUrl`, `safeResolvedImageUrl`), policy/prompt APIs, component/tag metadata, DOM adapter (`DomRenderer`, `mountSurface`, `buildSandboxDocument`, `SandboxDocumentOptions`), messages, and all supporting TypeScript types including `ImageCapability` and `LinkCapability`;
-- host binding package `@intelligent-ui/dsh@0.2.2` under `packages/dsh`, built into `packages/dsh/lib` with server entry `index.js` and client entry `client.js`; it bundles the core runtime, registers the `render_surface` tool with the IUI-2 prompt, mounts compiled Surface IR through `DomRenderer` in the keyed `tool.call.toolview`, and handles only the declared read-only `copy_text` and `open_link` actions (`open_link` accepts absolute HTTPS URLs and opens with `noopener,noreferrer`). The binding disables all L3 sandbox profiles (`DSH_SANDBOX_PROFILES = []`), allows only absolute HTTPS Markdown links through a host link capability and host click handler, permits only inline raster `data:image` URLs (no host image resolver), renders valid partial `source` while arguments stream without transient diagnostics, and keeps final presentation metadata with a source replay fallback. Its README is operational documentation and does not modify this core specification;
+- host binding package `@intelligent-ui/dsh@0.3.0` under `packages/dsh`, built into `packages/dsh/lib` with server entry `index.js` and client entry `client.js`; it bundles the core runtime, registers the `render_surface` tool with the IUI-2 prompt, mounts compiled Surface IR through `DomRenderer` in the keyed `tool.call.toolview`, and handles only the declared read-only `copy_text` and `open_link` actions (`open_link` accepts absolute HTTPS URLs and opens with `noopener,noreferrer`). The binding disables all L3 sandbox profiles (`DSH_SANDBOX_PROFILES = []`), allows only absolute HTTPS Markdown links through a host link capability and host click handler, permits only inline raster `data:image` URLs (no host image resolver), renders valid partial `source` while arguments stream without transient diagnostics, and keeps final presentation metadata with a source replay fallback. Its README is operational documentation and does not modify this core specification;
 - a host must explicitly import `@intelligent-ui/core/styles.css`; no framework adapter package or shared host framework is part of the retained tree.
 
 Build and packaging constraints:
@@ -1009,8 +1022,9 @@ Build and packaging constraints:
 - Production build and typecheck MUST pass under strict TypeScript settings (`strict` and `noUncheckedIndexedAccess`); the build emits ESM output, CSS, and declarations at the exported paths above.
 - Core runtime code MUST have no runtime dependencies; only build/dev tooling may depend on Vite and TypeScript. The DSH binding bundles core into its package and relies only on host-provided DSH packages and React.
 - `specs/specification.md` MUST be the single normative document. Protocol, IR schema, and package versions MUST remain explicit in code and documentation.
+- Component metadata returned by `componentSpec` and `primitiveSpecs` MUST be recursively frozen and exposed through readonly types.
 - Public exports MUST match the documented API surface. Behavior changes MUST update this specification in the same change set.
-- The repository MUST NOT reintroduce legacy catalogs, compatibility layers, framework adapter packages, generated build output, or test/CI artifacts without explicit approval. The DSH host binding is the only approved host package beyond core.
+- The repository MUST NOT reintroduce legacy catalogs, compatibility layers, or generated build output without explicit approval. The DSH host binding is the only packaged host beyond core. The repository includes a terminal renderer example, deterministic tests, browser verification, CI, and project participation documents.
 
 ### 11.2 Engineering and change-control standards
 
@@ -1019,29 +1033,27 @@ Build and packaging constraints:
 - **Untrusted-by-default review.** Changes touching parsing, expression evaluation, URL/Markdown rendering, DOM patching, extensions, or sandboxing MUST include a security review of trust boundaries and safe fallback behavior.
 - **Deterministic verification first.** Prefer focused deterministic tests or type/build checks over live model runs. Live model tests require explicit token-budget approval.
 - **Honest evidence.** Do not claim security, accessibility, compatibility, or performance conformance without recorded evidence. State gaps explicitly in the verification section.
-- **Minimal repository surface.** Keep only build-required source/configuration and this specification. Do not add auxiliary docs, experiments, evaluation data, or generated outputs to the repository without explicit approval.
+- **Minimal repository surface.** Keep source, documentation, examples, and verification relevant to the supported contracts. Keep generated outputs out of version control.
 - **Versioning.** Use Semantic Versioning for the package and specification revision. Protocol (`IUI-2`), IR schema (`0.1.0`), and package versions are distinct and MUST be updated when their contracts change. Breaking protocol or schema changes require a new version, not silent reinterpretation.
 - **No unsafe primitives.** New runtime features MUST NOT introduce `eval`, `new Function`, arbitrary script execution, `innerHTML` for model content, prototype-key access, or unbounded recursion without explicit design review and bounded fallbacks.
 - **Accessibility by construction.** New primitives MUST define semantic labels/roles, keyboard and focus behavior, error/fallback announcements, and reduced-motion/theme behavior in this specification before implementation.
+- **Code style.** Biome formats and checks TypeScript, JavaScript modules, CSS, and package configuration. Run `npm run format` to apply formatting and `npm run check` to verify it.
 - **Build gate.** A change is not complete until `npm run build` and `npm run typecheck` pass and this specification is updated for changed behavior.
 
 ### 11.3 Current verification status and known limitations
 
-As of revision 1.0.2, the retained tree was checked with:
+Revision 1.1.0 retains the following verification paths.
 
-- `npm run typecheck` — passed under `strict` and `noUncheckedIndexedAccess` for core and the DSH binding;
-- `npm run build` — passed, producing core `dist-lib/index.js` (ESM), `dist-lib/surface.css`, declarations under `dist-lib/types`, and DSH `packages/dsh/lib/index.js`, `packages/dsh/lib/client.js`, and declarations;
-- a temporary deterministic Node harness against the built core — passed checks for fenced-code and inline-code suppression of tags/interpolations (including streaming pending states and multi-backtick spans), default rejection of remote/relative images with fallback, host image resolver allow/reject/throw paths, Markdown link allow/open interception and denial, and sandbox document meta-refresh stripping, CSP/theme injection, and `</style` escaping;
-- a temporary headless Chrome harness against the built DSH client bundle — verified compiled IR rendering and local state updates, `copy_text` and `open_link` host action handling, HTTPS-only Markdown links with host click interception and no location change, remote image blocking with zero requests to a local `/hit` endpoint, inline data-image rendering, code fence/inline-code literals, partial-source streaming through `args.text("source")` with state preserved across preparing/start/result revisions, replay compilation diagnostics, and disabled L3 sandbox fallback with no iframe;
-- DSH 0.3.0-rc.4 `web` profile startup with a temporary profile — the server plugin activated, the client module loaded in headless Chrome, the stylesheet applied (`#iui-dsh-styles` present), and no browser exceptions were recorded;
-- a temporary headless Chrome core sandbox experiment using `mountSurface` and `buildSandboxDocument` — the `visual` iframe had `navigate-to 'none'`, injected `sandboxThemeCSS`, stripped meta refresh, blocked scripts, and made zero `/hit` requests; the `interactive` iframe executed an inline script that requested `/hit?via=interactive-script` despite `navigate-to 'none'`, confirming that core interactive L3 needs host-enforced egress isolation and is correctly disabled by DSH.
+| Contract | Source | Verification |
+| --- | --- | --- |
+| Sections 6–7, normalized view events | `packages/core/src/surface/types.ts`, `view.ts`, `markdown.ts` | `npm test` exercises renderer-independent input, selection, clicks, state, actions, and link activation. |
+| Section 9, DOM event translation and lifecycle | `packages/core/src/surface/dom-renderer.ts` | `npm run test:browser` runs the retained Chrome/Chromium browser check for input, clicks, streaming, focus, links, and teardown. |
+| Sections 2 and 7, renderer integration | `examples/terminal-renderer.mjs` | `npm test` exercises the terminal renderer as a non-DOM target. |
+| Section 11, build and types | Both packages | `npm run check`, `npm run typecheck`, and `npm test` verify formatting, types, and behavior. |
+| Sections 3 and 11, metadata and packages | `components.ts`, package manifests, declaration postbuild | `npm test` checks immutable metadata and DSH tool registration. `npm run test:package` checks packed files and strict NodeNext and Bundler consumers. |
 
-The check harnesses and temporary profile were not added to the repository. The repository does **not** currently contain an automated test suite, CI workflow, browser test harness, accessibility audit, or independent security review. Consequently:
+The CI workflow runs these checks on Node.js 22 and 24. Browser verification requires a local Chrome or Chromium executable. The terminal example linearizes layout and uses fallbacks for extensions and sandbox nodes.
 
-- functional conformance of parser, IR validation, expressions, runtime, primitives, extensions, DOM patching, sandboxing, and host contract is implemented in source and checked by the temporary deterministic harnesses above, but is not continuously verified by retained tests;
-- images are inline-data-only by default and Markdown links are checked by the URL scheme and host link policy in the reference runtime; DSH applies its stricter HTTPS-link/sandbox-disabled policy, but any core host that enables `interactive` L3 must supply its own egress isolation;
-- the view model remains DOM-shaped and only the DOM renderer is implemented; DSH renders surfaces in tool rows;
-- accessibility conformance is a design target, not a certified result;
-- live-model behavior, a full DSH turn with a real model, and external integrations are outside this revision's verification evidence; no live model calls were run.
+The only packaged host integration is DSH. The terminal example demonstrates a rendering target and does not establish compatibility with a particular agent product. A live model turn, full DSH session, additional host products, formal accessibility conformance, and independent review remain outside the current verification evidence. Performance and model token efficiency have not been benchmarked here.
 
-Any future change MUST update this section with the actual commands run, results, and any newly added deterministic verification. No conformance claim may exceed the evidence recorded here.
+Revision 1.0.2 recorded temporary deterministic and headless-browser checks and a DSH web-profile startup. Those historical checks are not part of the retained suite and do not establish current release conformance.

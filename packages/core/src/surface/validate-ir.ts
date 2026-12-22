@@ -1,14 +1,14 @@
-import { MAX_EXPRESSION_LENGTH } from "./expression";
-import { componentSpec } from "./components";
-import { isValidLocalName, isValidStateName } from "./state-names";
-import { isExtensionTagName } from "./tags";
+import { MAX_EXPRESSION_LENGTH } from "./expression.js";
+import { componentSpec } from "./components.js";
+import { isValidLocalName, isValidStateName } from "./state-names.js";
+import { isExtensionTagName } from "./tags.js";
 import {
   SURFACE_IR_VERSION,
   type IRValue,
   type SurfaceDiagnostic,
   type SurfaceIRValidation,
-} from "./types";
-import type { SurfaceExpr as Expr } from "./expression";
+} from "./types.js";
+import type { SurfaceExpr as Expr } from "./expression.js";
 
 const MAX_EXPR_DEPTH = 64;
 const MAX_JSON_DEPTH = 32;
@@ -130,11 +130,7 @@ function validateExpr(
           diagnostics.push({ code: "limit", message: "Object expression is too large", path });
         }
         value.entries.forEach((entry, index) => {
-          if (
-            !isRecord(entry) ||
-            typeof entry.key !== "string" ||
-            FORBIDDEN_KEYS.has(entry.key)
-          ) {
+          if (!isRecord(entry) || typeof entry.key !== "string" || FORBIDDEN_KEYS.has(entry.key)) {
             diagnostics.push({
               code: "invalid-ir",
               message: "Invalid object expression entry",
@@ -193,7 +189,11 @@ function validateExpr(
         diagnostics.push({ code: "invalid-ir", message: "Call expression needs args", path });
       } else {
         if (value.args.length > 256) {
-          diagnostics.push({ code: "limit", message: "Call expression has too many arguments", path });
+          diagnostics.push({
+            code: "limit",
+            message: "Call expression has too many arguments",
+            path,
+          });
         }
         value.args.forEach((arg, index) => {
           validateExpr(arg, `${path}.args.${index}`, diagnostics, depth + 1);
@@ -237,11 +237,7 @@ function validateIRValue(
   return validateExpr(value.expr, `${path}.expr`, diagnostics);
 }
 
-function validateSegments(
-  value: unknown,
-  path: string,
-  diagnostics: SurfaceDiagnostic[],
-): void {
+function validateSegments(value: unknown, path: string, diagnostics: SurfaceDiagnostic[]): void {
   if (!Array.isArray(value)) {
     diagnostics.push({ code: "invalid-ir", message: "Segments must be an array", path });
     return;
@@ -254,13 +250,25 @@ function validateSegments(
     }
     if (segment.kind === "text") {
       if (typeof segment.value !== "string") {
-        diagnostics.push({ code: "invalid-ir", message: "Text segment must be a string", path: segPath });
+        diagnostics.push({
+          code: "invalid-ir",
+          message: "Text segment must be a string",
+          path: segPath,
+        });
       }
     } else if (segment.kind === "expr") {
       if (typeof segment.source !== "string") {
-        diagnostics.push({ code: "invalid-ir", message: "Expression segment needs source", path: segPath });
+        diagnostics.push({
+          code: "invalid-ir",
+          message: "Expression segment needs source",
+          path: segPath,
+        });
       } else if (segment.source.length > MAX_EXPRESSION_LENGTH) {
-        diagnostics.push({ code: "limit", message: "Expression source is too long", path: segPath });
+        diagnostics.push({
+          code: "limit",
+          message: "Expression source is too long",
+          path: segPath,
+        });
       }
       validateExpr(segment.expr, `${segPath}.expr`, diagnostics);
     } else {
@@ -269,11 +277,7 @@ function validateSegments(
   });
 }
 
-function validateBindings(
-  value: unknown,
-  path: string,
-  diagnostics: SurfaceDiagnostic[],
-): void {
+function validateBindings(value: unknown, path: string, diagnostics: SurfaceDiagnostic[]): void {
   if (!isRecord(value)) {
     diagnostics.push({ code: "invalid-ir", message: "Events must be an object", path });
     return;
@@ -288,17 +292,17 @@ function validateBindings(
       continue;
     }
     if (binding.source.length > MAX_EXPRESSION_LENGTH) {
-      diagnostics.push({ code: "limit", message: "Event source is too long", path: `${path}.${name}` });
+      diagnostics.push({
+        code: "limit",
+        message: "Event source is too long",
+        path: `${path}.${name}`,
+      });
     }
     validateExpr(binding.expr, `${path}.${name}.expr`, diagnostics);
   }
 }
 
-function validateIRValueMap(
-  value: unknown,
-  path: string,
-  diagnostics: SurfaceDiagnostic[],
-): void {
+function validateIRValueMap(value: unknown, path: string, diagnostics: SurfaceDiagnostic[]): void {
   if (!isRecord(value)) {
     diagnostics.push({ code: "invalid-ir", message: "Props must be an object", path });
     return;
@@ -412,7 +416,14 @@ function validateNode(
           validateIRValue(node.fallback, `${path}.fallback`, diagnostics);
         }
         if (spec.childMode === "blocks") {
-          validateNodes(node.children, `${path}.children`, diagnostics, ancestors, state, depth + 1);
+          validateNodes(
+            node.children,
+            `${path}.children`,
+            diagnostics,
+            ancestors,
+            state,
+            depth + 1,
+          );
         } else {
           if (!Array.isArray(node.children)) {
             diagnostics.push({ code: "invalid-ir", message: "Children must be an array", path });
@@ -519,7 +530,11 @@ export function validateSurfaceIR(value: unknown): SurfaceIRValidation {
   const stateList = value.state;
   const seenState = new Set<string>();
   if (!Array.isArray(stateList)) {
-    diagnostics.push({ code: "invalid-ir", message: "Surface IR state must be an array", path: "state" });
+    diagnostics.push({
+      code: "invalid-ir",
+      message: "Surface IR state must be an array",
+      path: "state",
+    });
   } else {
     stateList.forEach((declaration, index) => {
       const path = `state.${index}`;

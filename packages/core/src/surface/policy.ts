@@ -1,8 +1,5 @@
-import {
-  allowedSandboxProfiles,
-  findExtensionCapability,
-} from "./host";
-import type { SandboxProfile, SurfaceHost } from "./types";
+import { allowedSandboxProfiles, findExtensionCapability } from "./host.js";
+import type { SandboxProfile, SurfaceHost } from "./types.js";
 
 export type SurfaceRepresentation = "markdown" | "core" | "extension" | "sandbox";
 

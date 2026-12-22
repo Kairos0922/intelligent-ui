@@ -14,8 +14,8 @@ import type {
   ViewExtensionNode,
   ViewNode,
   ViewSandboxNode,
-} from "./types";
-import { SurfaceRuntime } from "./runtime";
+} from "./types.js";
+import { SurfaceRuntime } from "./runtime.js";
 
 interface EventMeta {
   handlers: Record<string, ViewEventHandler>;
@@ -69,9 +69,7 @@ function sandboxCsp(profile: SandboxProfile): string {
 function stripMetaRefresh(html: string): string {
   return html.replace(/<meta\b[^>]*>/gi, (tag) => {
     const refresh =
-      /\bhttp-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh(?=[\s/>]))/i.test(
-        tag,
-      );
+      /\bhttp-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh(?=[\s/>]))/i.test(tag);
     return refresh ? "" : tag;
   });
 }
@@ -91,9 +89,7 @@ export function buildSandboxDocument(
   view: Pick<ViewSandboxNode, "html" | "profile">,
   options: SandboxDocumentOptions = {},
 ): string {
-  const body = stripMetaRefresh(
-    view.html.replace(/^\s*<!doctype[^>]*>/i, ""),
-  );
+  const body = stripMetaRefresh(view.html.replace(/^\s*<!doctype[^>]*>/i, ""));
   const csp = sandboxCsp(view.profile);
   const themeCSS = options.themeCSS?.trim();
   const themeStyle = themeCSS
@@ -153,7 +149,14 @@ function syncEvents(element: Element, events: Record<string, ViewEventHandler> |
     const listener: EventListener = (event) => {
       const current = EVENT_META.get(element);
       const handler = current?.handlers[type];
-      if (handler) handler(event);
+      if (!handler) return;
+      const tag = element.tagName.toUpperCase();
+      const value =
+        (type === "input" || type === "change") &&
+        (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA")
+          ? (element as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value
+          : undefined;
+      handler({ type: event.type, value, preventDefault: () => event.preventDefault() });
     };
     element.addEventListener(type, listener);
     meta.listeners.set(type, listener);
@@ -278,10 +281,7 @@ export class DomRenderer implements SurfaceRenderer {
         return;
       }
     }
-    if (
-      snapshot.selectionStart !== undefined &&
-      snapshot.selectionEnd !== undefined
-    ) {
+    if (snapshot.selectionStart !== undefined && snapshot.selectionEnd !== undefined) {
       try {
         const control = element as HTMLInputElement | HTMLTextAreaElement;
         control.setSelectionRange(
@@ -407,7 +407,10 @@ export class DomRenderer implements SurfaceRenderer {
       return dom;
     }
     if (previous.kind === "element" && next.kind === "element") {
-      if (dom.nodeType !== 1 || (dom as Element).localName.toLowerCase() !== next.tag.toLowerCase()) {
+      if (
+        dom.nodeType !== 1 ||
+        (dom as Element).localName.toLowerCase() !== next.tag.toLowerCase()
+      ) {
         this.removeDom(dom);
         return this.createNode(next);
       }
@@ -434,7 +437,11 @@ export class DomRenderer implements SurfaceRenderer {
     if (parent) parent.removeChild(dom);
   }
 
-  private syncElement(element: HTMLElement, previous: ViewElementNode | null, next: ViewElementNode): void {
+  private syncElement(
+    element: HTMLElement,
+    previous: ViewElementNode | null,
+    next: ViewElementNode,
+  ): void {
     const className = next.classes?.join(" ") ?? "";
     if (element.className !== className) element.className = className;
     syncAttrs(element, previous?.attrs, next.attrs);
@@ -462,21 +469,14 @@ export class DomRenderer implements SurfaceRenderer {
       previous.profile !== next.profile ||
       !frame.hasAttribute("srcdoc")
     ) {
-      frame.setAttribute(
-        "srcdoc",
-        buildSandboxDocument(next, { themeCSS: this.sandboxThemeCSS }),
-      );
+      frame.setAttribute("srcdoc", buildSandboxDocument(next, { themeCSS: this.sandboxThemeCSS }));
     }
     this.viewDom.set(next, frame);
   }
 
   private patchExtension(previous: ViewExtensionNode, dom: Node, next: ViewExtensionNode): Node {
     const meta = this.extMeta.get(dom);
-    if (
-      meta &&
-      previous.name === next.name &&
-      previous.signature === next.signature
-    ) {
+    if (meta && previous.name === next.name && previous.signature === next.signature) {
       meta.view = next;
       this.viewDom.set(next, dom);
       return dom;
@@ -566,8 +566,7 @@ function compatible(previous: ViewNode, next: ViewNode): boolean {
 
 /** Convenience binder: creates a DOM adapter and a host-neutral runtime. */
 export function mountSurface(options: MountSurfaceOptions): SurfaceRuntime {
-  const { container, theme, extensions, sandboxThemeCSS, ...runtimeOptions } =
-    options;
+  const { container, theme, extensions, sandboxThemeCSS, ...runtimeOptions } = options;
   const doc = container.ownerDocument;
   const resolvedLocale =
     runtimeOptions.locale?.trim() ||

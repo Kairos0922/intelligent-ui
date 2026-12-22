@@ -1,4 +1,4 @@
-import { safeResolvedImageUrl, safeSurfaceUrl } from "./safety";
+import { safeResolvedImageUrl, safeSurfaceUrl } from "./safety.js";
 import type {
   ActionCapability,
   ExtensionCapability,
@@ -8,8 +8,8 @@ import type {
   SurfaceActionIntent,
   SurfaceHost,
   SurfaceMessages,
-} from "./types";
-import { DEFAULT_SURFACE_MESSAGES } from "./types";
+} from "./types.js";
+import { DEFAULT_SURFACE_MESSAGES } from "./types.js";
 
 export interface ActionCheckInput {
   name: string;
@@ -19,8 +19,7 @@ export interface ActionCheckInput {
 }
 
 export type ActionCheckResult =
-  | { ok: true; intent: SurfaceActionIntent }
-  | { ok: false; message: string };
+  { ok: true; intent: SurfaceActionIntent } | { ok: false; message: string };
 
 export function resolveMessages(host: SurfaceHost): SurfaceMessages {
   return { ...DEFAULT_SURFACE_MESSAGES, ...(host.messages ?? {}) };
@@ -144,7 +143,9 @@ export function validateJsonSchema(
   if (depth > 32) return [`${path}: schema is too deep`];
   const issues: string[] = [];
   if (schema.type && !typeMatches(schema.type, value)) {
-    issues.push(`${path}: expected ${Array.isArray(schema.type) ? schema.type.join(" or ") : schema.type}`);
+    issues.push(
+      `${path}: expected ${Array.isArray(schema.type) ? schema.type.join(" or ") : schema.type}`,
+    );
     return issues;
   }
   if (schema.enum && !schema.enum.some((item) => Object.is(item, value))) {
@@ -184,7 +185,9 @@ export function validateJsonSchema(
     }
     if (schema.items) {
       value.forEach((item, index) => {
-        issues.push(...validateJsonSchema(schema.items as JsonSchema, item, `${path}[${index}]`, depth + 1));
+        issues.push(
+          ...validateJsonSchema(schema.items as JsonSchema, item, `${path}[${index}]`, depth + 1),
+        );
       });
     }
   }
@@ -195,7 +198,9 @@ export function validateJsonSchema(
     }
     for (const [key, item] of Object.entries(value)) {
       if (Object.hasOwn(properties, key)) {
-        issues.push(...validateJsonSchema(properties[key] as JsonSchema, item, `${path}.${key}`, depth + 1));
+        issues.push(
+          ...validateJsonSchema(properties[key] as JsonSchema, item, `${path}.${key}`, depth + 1),
+        );
         continue;
       }
       if (schema.additionalProperties === false) {
@@ -218,7 +223,10 @@ export function checkSurfaceAction(input: ActionCheckInput): ActionCheckResult {
   const { name, args, host, hasHandler } = input;
   if (!name.trim()) return { ok: false, message: "Action name is required." };
   if (!hasHandler) {
-    return { ok: false, message: `Action "${name}" was not proposed because no host handler is set.` };
+    return {
+      ok: false,
+      message: `Action "${name}" was not proposed because no host handler is set.`,
+    };
   }
   const capability = findActionCapability(host, name);
   if (!capability) {
@@ -255,7 +263,8 @@ export function validateHostCapabilities(host: SurfaceHost): HostHealthIssue[] {
   const issues: HostHealthIssue[] = [];
   const actionNames = new Set<string>();
   for (const action of host.capabilities?.actions ?? []) {
-    if (!action.name.trim()) issues.push({ code: "invalid-action", message: "Action name is empty" });
+    if (!action.name.trim())
+      issues.push({ code: "invalid-action", message: "Action name is empty" });
     if (actionNames.has(action.name)) {
       issues.push({ code: "duplicate-action", message: `Duplicate action "${action.name}"` });
     }

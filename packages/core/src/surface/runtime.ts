@@ -1,10 +1,10 @@
-import { SurfaceCompiler } from "./compiler";
+import { SurfaceCompiler } from "./compiler.js";
 import {
   evaluateExpression,
   SurfaceEvaluationError,
   type SurfaceEvalScope,
   type SurfaceExpr,
-} from "./expression";
+} from "./expression.js";
 import {
   allowedSandboxProfiles,
   checkSurfaceAction,
@@ -13,9 +13,9 @@ import {
   resolveHostImageSource,
   resolveHostLinkPolicy,
   resolveMessages,
-} from "./host";
-import { isValidStateName } from "./state-names";
-import { SurfaceState } from "./state";
+} from "./host.js";
+import { isValidStateName } from "./state-names.js";
+import { SurfaceState } from "./state.js";
 import {
   SURFACE_IR_VERSION,
   type IRStateDeclaration,
@@ -32,14 +32,14 @@ import {
   type SurfaceRenderer,
   type SurfaceRuntimeOptions,
   type SurfaceView,
-} from "./types";
-import { validateSurfaceIR } from "./validate-ir";
+} from "./types.js";
+import { validateSurfaceIR } from "./validate-ir.js";
 import {
   buildSurfaceView,
   countIRNodes,
   type ViewBuildContext,
   type ViewEvalResult,
-} from "./view";
+} from "./view.js";
 
 const EMPTY_IR: SurfaceIR = {
   kind: "surface-ir",
@@ -129,8 +129,7 @@ export class SurfaceRuntime {
     this.renderer = options.renderer;
     this.host = options.host ?? {};
     this.messages = resolveMessages(this.host);
-    this.locale =
-      options.locale?.trim() || this.host.locale?.trim() || "en-US";
+    this.locale = options.locale?.trim() || this.host.locale?.trim() || "en-US";
     this.state = new SurfaceState(options.initialState ?? {});
     this.onDiagnostic = options.onDiagnostic;
     surfaceInstanceCounter += 1;
@@ -418,10 +417,7 @@ export class SurfaceRuntime {
     this.actionIntentCount += 1;
     try {
       const result = handler(check.intent);
-      if (
-        result &&
-        typeof (result as PromiseLike<void>).then === "function"
-      ) {
+      if (result && typeof (result as PromiseLike<void>).then === "function") {
         void Promise.resolve(result).catch((error: unknown) => {
           if (this.destroyed) return;
           this.report({
@@ -440,11 +436,7 @@ export class SurfaceRuntime {
     }
   }
 
-  private evaluate(
-    value: IRValue,
-    locals: Record<string, unknown>,
-    path: string,
-  ): ViewEvalResult {
+  private evaluate(value: IRValue, locals: Record<string, unknown>, path: string): ViewEvalResult {
     if (value.kind === "static") return { ok: true, value: value.value };
     try {
       return {

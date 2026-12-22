@@ -1,10 +1,6 @@
-import { validateJsonSchema } from "./host";
-import {
-  renderInline,
-  renderMarkdown,
-  type MarkdownRenderOptions,
-} from "./markdown";
-import { safeSurfaceUrl } from "./safety";
+import { validateJsonSchema } from "./host.js";
+import { renderInline, renderMarkdown, type MarkdownRenderOptions } from "./markdown.js";
+import { safeSurfaceUrl } from "./safety.js";
 import type {
   ExtensionCapability,
   IREachNode,
@@ -27,8 +23,8 @@ import type {
   ViewElementNode,
   ViewEventHandler,
   ViewNode,
-} from "./types";
-import { MAX_SANDBOX_HTML } from "./compiler";
+} from "./types.js";
+import { MAX_SANDBOX_HTML } from "./compiler.js";
 
 export type ViewEvalResult = { ok: true; value: unknown } | { ok: false };
 
@@ -36,11 +32,7 @@ export interface ViewBuildContext {
   locale: string;
   idPrefix: string;
   messages: SurfaceMessages;
-  evaluate(
-    value: IRValue,
-    locals: Record<string, unknown>,
-    path: string,
-  ): ViewEvalResult;
+  evaluate(value: IRValue, locals: Record<string, unknown>, path: string): ViewEvalResult;
   dispatch(
     expr: SurfaceExpr,
     source: string,
@@ -293,12 +285,7 @@ function buildFallbackView(
   const classes = ["iui-p-md", "iui-p-fallback", `iui-p-fallback--${kind}`];
   const attrs: ViewAttrs = { "data-fallback": kind };
   if (kind !== "empty") attrs.role = "status";
-  return el(
-    "div",
-    classes,
-    renderMarkdown(text, markdownOptions(ctx)),
-    attrs,
-  );
+  return el("div", classes, renderMarkdown(text, markdownOptions(ctx)), attrs);
 }
 
 function failureView(
@@ -322,10 +309,11 @@ function fieldShell(
   control: ViewNode[],
   extraClass?: string,
 ): ViewElementNode {
-  return el("div", ["iui-p-field", ...(extraClass ? [extraClass] : [])], [
-    el("label", ["iui-p-field-label"], [txt(label)], { for: id }),
-    ...control,
-  ]);
+  return el(
+    "div",
+    ["iui-p-field", ...(extraClass ? [extraClass] : [])],
+    [el("label", ["iui-p-field-label"], [txt(label)], { for: id }), ...control],
+  );
 }
 
 interface NormalizedOption {
@@ -411,12 +399,9 @@ function renderTable(
   });
   const caption = asString(props.caption, "").trim();
   const headCells = columns.map((column, columnIndex) =>
-    el(
-      "th",
-      numericColumn[columnIndex] ? ["iui-p-align-end"] : [],
-      [txt(column)],
-      { scope: "col" },
-    ),
+    el("th", numericColumn[columnIndex] ? ["iui-p-align-end"] : [], [txt(column)], {
+      scope: "col",
+    }),
   );
   const bodyRows = rows.map((row) =>
     el(
@@ -441,16 +426,263 @@ function renderTable(
     tableChildren,
     caption ? undefined : { "aria-label": ctx.messages.tableLabel },
   );
-  return el(
-    "div",
-    ["iui-p-table-wrap"],
-    [table],
-    {
-      role: "region",
-      tabindex: 0,
-      "aria-label": caption || ctx.messages.tableLabel,
-    },
+  return el("div", ["iui-p-table-wrap"], [table], {
+    role: "region",
+    tabindex: 0,
+    "aria-label": caption || ctx.messages.tableLabel,
+  });
+}
+
+function renderButton(
+  node: IRElementNode,
+  props: Record<string, unknown>,
+  locals: Record<string, unknown>,
+  path: string,
+  ctx: ViewBuildContext,
+): ViewNode[] {
+  const variant = asEnum(props.variant, ["primary", "secondary", "quiet"] as const, "primary");
+  const disabled = asBoolean(props.disabled, false);
+  const source = inlineText(node, locals, path, ctx);
+  if (!source.ok) return [failureView(node.fallback, locals, path, ctx)];
+  const label = source.text.trim();
+  if (!label) {
+    ctx.report({
+      code: "empty-label",
+      message: "Button needs a visible label",
+      path,
+    });
+    return [failureView(node.fallback, locals, path, ctx, "error", ctx.messages.buttonLabel)];
+  }
+  const binding = eventBinding(node, "onClick");
+  const events: Record<string, ViewEventHandler> | undefined =
+    binding && !disabled
+      ? {
+          click: () => {
+            ctx.dispatch(
+              binding.expr,
+              binding.source,
+              `${path}.events.onClick`,
+              { type: "click" },
+              locals,
+            );
+          },
+        }
+      : undefined;
+  return [
+    el(
+      "button",
+      ["iui-p-button", `iui-p-button--${variant}`],
+      [txt(label)],
+      { type: "button", disabled },
+      undefined,
+      events,
+    ),
+  ];
+}
+
+function renderSlider(
+  node: IRElementNode,
+  props: Record<string, unknown>,
+  locals: Record<string, unknown>,
+  path: string,
+  ctx: ViewBuildContext,
+): ViewNode[] {
+  const label = asString(props.label, "Slider");
+  const min = asNumber(props.min, 0);
+  const rawMax = asNumber(props.max, 100);
+  const max = rawMax > min ? rawMax : min + 1;
+  const step = Math.max(0.0001, asNumber(props.step, 1));
+  const value = Math.min(max, Math.max(min, asNumber(props.value, min)));
+  const suffix = asString(props.suffix, "");
+  const id = sanitizeId(ctx.idPrefix, path);
+  const name = eventBinding(node, "onInput") ? "onInput" : "onChange";
+  const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
+    ? {
+        input: (event) => {
+          const binding = eventBinding(node, name);
+          if (!binding || typeof event.value !== "string") return;
+          const next = Number(event.value);
+          ctx.dispatch(
+            binding.expr,
+            binding.source,
+            `${path}.events.${name}`,
+            { type: "input", value: Number.isFinite(next) ? next : value },
+            locals,
+          );
+        },
+      }
+    : undefined;
+  const output = `${formatMetric(value, ctx.locale)}${suffix}`;
+  return [
+    el(
+      "div",
+      ["iui-p-field", "iui-p-field--range"],
+      [
+        el(
+          "div",
+          ["iui-p-field-head"],
+          [
+            el("label", ["iui-p-field-label"], [txt(label)], { for: id }),
+            el("output", ["iui-p-field-output"], [txt(output)], { for: id }),
+          ],
+        ),
+        el(
+          "input",
+          ["iui-p-range"],
+          [],
+          {
+            type: "range",
+            id,
+            min,
+            max,
+            step,
+            "aria-valuetext": output,
+          },
+          { value: String(value) },
+          events,
+        ),
+      ],
+    ),
+  ];
+}
+
+function renderNumberInput(
+  node: IRElementNode,
+  props: Record<string, unknown>,
+  locals: Record<string, unknown>,
+  path: string,
+  ctx: ViewBuildContext,
+): ViewNode[] {
+  const label = asString(props.label, "Number");
+  const rawValue = props.value;
+  const valueText =
+    rawValue === null || rawValue === undefined
+      ? ""
+      : typeof rawValue === "number" && Number.isFinite(rawValue)
+        ? String(rawValue)
+        : asString(rawValue, "");
+  const id = sanitizeId(ctx.idPrefix, path);
+  const name = eventBinding(node, "onInput") ? "onInput" : "onChange";
+  const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
+    ? {
+        input: (event) => {
+          const binding = eventBinding(node, name);
+          if (!binding || typeof event.value !== "string") return;
+          const raw = event.value;
+          const parsed = raw.trim() === "" ? null : Number(raw);
+          ctx.dispatch(
+            binding.expr,
+            binding.source,
+            `${path}.events.${name}`,
+            {
+              type: "input",
+              value: parsed !== null && Number.isFinite(parsed) ? parsed : null,
+            },
+            locals,
+          );
+        },
+      }
+    : undefined;
+  const attrs: ViewAttrs = { type: "number", id, inputmode: "decimal" };
+  if (typeof props.min === "number" && Number.isFinite(props.min)) attrs.min = props.min;
+  if (typeof props.max === "number" && Number.isFinite(props.max)) attrs.max = props.max;
+  if (typeof props.step === "number" && Number.isFinite(props.step)) attrs.step = props.step;
+  const placeholder = asString(props.placeholder, "");
+  if (placeholder) attrs.placeholder = placeholder;
+  const suffix = asString(props.suffix, "");
+  const input = el("input", ["iui-p-input"], [], attrs, { value: valueText }, events);
+  const control: ViewNode[] = suffix
+    ? [el("div", ["iui-p-control"], [input, el("span", ["iui-p-suffix"], [txt(suffix)])])]
+    : [input];
+  return [fieldShell(id, label, control)];
+}
+
+function renderTextInput(
+  node: IRElementNode,
+  props: Record<string, unknown>,
+  locals: Record<string, unknown>,
+  path: string,
+  ctx: ViewBuildContext,
+): ViewNode[] {
+  const label = asString(props.label, "Text");
+  const valueText = asString(props.value, "");
+  const id = sanitizeId(ctx.idPrefix, path);
+  const name = eventBinding(node, "onInput") ? "onInput" : "onChange";
+  const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
+    ? {
+        input: (event) => {
+          const binding = eventBinding(node, name);
+          if (!binding || typeof event.value !== "string") return;
+          ctx.dispatch(
+            binding.expr,
+            binding.source,
+            `${path}.events.${name}`,
+            { type: "input", value: event.value },
+            locals,
+          );
+        },
+      }
+    : undefined;
+  const attrs: ViewAttrs = { type: "text", id };
+  const placeholder = asString(props.placeholder, "");
+  if (placeholder) attrs.placeholder = placeholder;
+  return [
+    fieldShell(id, label, [el("input", ["iui-p-input"], [], attrs, { value: valueText }, events)]),
+  ];
+}
+
+function renderSelect(
+  node: IRElementNode,
+  props: Record<string, unknown>,
+  locals: Record<string, unknown>,
+  path: string,
+  ctx: ViewBuildContext,
+): ViewNode[] {
+  const label = asString(props.label, "Select");
+  if (!Array.isArray(props.options)) {
+    ctx.report({
+      code: "invalid-prop",
+      message: "Select options must be an array",
+      path: `${path}.props.options`,
+    });
+    return [failureView(node.fallback, locals, path, ctx)];
+  }
+  const id = sanitizeId(ctx.idPrefix, path);
+  const options = normalizeOptions(props.options);
+  if (options.length === 0) {
+    ctx.report({
+      code: "invalid-prop",
+      message: "Select needs at least one valid option",
+      path: `${path}.props.options`,
+    });
+    return [failureView(node.fallback, locals, path, ctx)];
+  }
+  const valueText = props.value === null || props.value === undefined ? "" : toText(props.value);
+  const name = eventBinding(node, "onChange") ? "onChange" : "onInput";
+  const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
+    ? {
+        change: (event) => {
+          const binding = eventBinding(node, name);
+          if (!binding || typeof event.value !== "string") return;
+          ctx.dispatch(
+            binding.expr,
+            binding.source,
+            `${path}.events.${name}`,
+            { type: "change", value: event.value },
+            locals,
+          );
+        },
+      }
+    : undefined;
+  const select = el(
+    "select",
+    ["iui-p-input", "iui-p-select"],
+    options.map((option) => el("option", [], [txt(option.label)], { value: option.value })),
+    { id },
+    { value: valueText },
+    events,
   );
+  return [fieldShell(id, label, [select])];
 }
 
 function renderCoreElement(
@@ -461,8 +693,7 @@ function renderCoreElement(
   ctx: ViewBuildContext,
   keyPrefix: string,
 ): ViewNode[] {
-  const children = (): ViewNode[] =>
-    renderBlocks(node.children, locals, path, keyPrefix, ctx);
+  const children = (): ViewNode[] => renderBlocks(node.children, locals, path, keyPrefix, ctx);
 
   switch (node.tag) {
     case "Stack": {
@@ -471,11 +702,7 @@ function renderCoreElement(
     }
     case "Row": {
       const gap = asEnum(props.gap, ["sm", "md", "lg"] as const, "md");
-      const align = asEnum(
-        props.align,
-        ["start", "center", "end", "stretch"] as const,
-        "stretch",
-      );
+      const align = asEnum(props.align, ["start", "center", "end", "stretch"] as const, "stretch");
       const justify = asEnum(
         props.justify,
         ["start", "center", "end", "between"] as const,
@@ -499,9 +726,7 @@ function renderCoreElement(
     case "Grid": {
       const columns = Math.max(1, Math.min(4, Math.round(asNumber(props.columns, 2))));
       const gap = asEnum(props.gap, ["sm", "md", "lg"] as const, "md");
-      return [
-        el("div", ["iui-p-grid", `iui-p-cols-${columns}`, `iui-p-gap-${gap}`], children()),
-      ];
+      return [el("div", ["iui-p-grid", `iui-p-cols-${columns}`, `iui-p-gap-${gap}`], children())];
     }
     case "Box": {
       const tone = asEnum(
@@ -510,9 +735,7 @@ function renderCoreElement(
         "surface",
       );
       const padding = asEnum(props.padding, ["none", "sm", "md", "lg"] as const, "md");
-      return [
-        el("div", ["iui-p-box", `iui-p-box--${tone}`, `iui-p-pad-${padding}`], children()),
-      ];
+      return [el("div", ["iui-p-box", `iui-p-box--${tone}`, `iui-p-pad-${padding}`], children())];
     }
     case "Markdown": {
       const source = inlineText(node, locals, path, ctx);
@@ -543,11 +766,7 @@ function renderCoreElement(
       ];
     }
     case "Callout": {
-      const tone = asEnum(
-        props.tone,
-        ["info", "success", "warning", "danger"] as const,
-        "info",
-      );
+      const tone = asEnum(props.tone, ["info", "success", "warning", "danger"] as const, "info");
       const title = asString(props.title, "").trim();
       const content: ViewNode[] = [];
       if (title) content.push(el("p", ["iui-p-callout-title"], [txt(title)]));
@@ -589,9 +808,7 @@ function renderCoreElement(
       return [renderTable(props, locals, path, ctx, node)];
     case "Image": {
       const rawSrc = props.src;
-      const src = ctx.resolveImage
-        ? ctx.resolveImage(rawSrc)
-        : safeSurfaceUrl(rawSrc, "image");
+      const src = ctx.resolveImage ? ctx.resolveImage(rawSrc) : safeSurfaceUrl(rawSrc, "image");
       if (!src) {
         ctx.report({
           code: "unsafe-url",
@@ -620,231 +837,16 @@ function renderCoreElement(
       if (caption) content.push(el("figcaption", ["iui-p-figure-caption"], [txt(caption)]));
       return [el("figure", ["iui-p-figure"], content)];
     }
-    case "Button": {
-      const variant = asEnum(props.variant, ["primary", "secondary", "quiet"] as const, "primary");
-      const disabled = asBoolean(props.disabled, false);
-      const source = inlineText(node, locals, path, ctx);
-      if (!source.ok) return [failureView(node.fallback, locals, path, ctx)];
-      const label = source.text.trim();
-      if (!label) {
-        ctx.report({
-          code: "empty-label",
-          message: "Button needs a visible label",
-          path,
-        });
-        return [failureView(node.fallback, locals, path, ctx, "error", ctx.messages.buttonLabel)];
-      }
-      const binding = eventBinding(node, "onClick");
-      const events: Record<string, ViewEventHandler> | undefined =
-        binding && !disabled
-          ? {
-              click: () => {
-                ctx.dispatch(
-                  binding.expr,
-                  binding.source,
-                  `${path}.events.onClick`,
-                  { type: "click" },
-                  locals,
-                );
-              },
-            }
-          : undefined;
-      return [
-        el(
-          "button",
-          ["iui-p-button", `iui-p-button--${variant}`],
-          [txt(label)],
-          { type: "button", disabled },
-          undefined,
-          events,
-        ),
-      ];
-    }
-    case "Slider": {
-      const label = asString(props.label, "Slider");
-      const min = asNumber(props.min, 0);
-      const rawMax = asNumber(props.max, 100);
-      const max = rawMax > min ? rawMax : min + 1;
-      const step = Math.max(0.0001, asNumber(props.step, 1));
-      const value = Math.min(max, Math.max(min, asNumber(props.value, min)));
-      const suffix = asString(props.suffix, "");
-      const id = sanitizeId(ctx.idPrefix, path);
-      const name = eventBinding(node, "onInput") ? "onInput" : "onChange";
-      const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
-        ? {
-            input: (event) => {
-              const binding = eventBinding(node, name);
-              const target = event.target as HTMLInputElement | null;
-              if (!binding || !target) return;
-              const next = Number(target.value);
-              ctx.dispatch(
-                binding.expr,
-                binding.source,
-                `${path}.events.${name}`,
-                { type: "input", value: Number.isFinite(next) ? next : value },
-                locals,
-              );
-            },
-          }
-        : undefined;
-      const output = `${formatMetric(value, ctx.locale)}${suffix}`;
-      return [
-        el("div", ["iui-p-field", "iui-p-field--range"], [
-          el("div", ["iui-p-field-head"], [
-            el("label", ["iui-p-field-label"], [txt(label)], { for: id }),
-            el("output", ["iui-p-field-output"], [txt(output)], { for: id }),
-          ]),
-          el(
-            "input",
-            ["iui-p-range"],
-            [],
-            {
-              type: "range",
-              id,
-              min,
-              max,
-              step,
-              "aria-valuetext": output,
-            },
-            { value: String(value) },
-            events,
-          ),
-        ]),
-      ];
-    }
-    case "NumberInput": {
-      const label = asString(props.label, "Number");
-      const rawValue = props.value;
-      const valueText =
-        rawValue === null || rawValue === undefined
-          ? ""
-          : typeof rawValue === "number" && Number.isFinite(rawValue)
-            ? String(rawValue)
-            : asString(rawValue, "");
-      const id = sanitizeId(ctx.idPrefix, path);
-      const name = eventBinding(node, "onInput") ? "onInput" : "onChange";
-      const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
-        ? {
-            input: (event) => {
-              const binding = eventBinding(node, name);
-              const target = event.target as HTMLInputElement | null;
-              if (!binding || !target) return;
-              const raw = target.value;
-              const parsed = raw.trim() === "" ? null : Number(raw);
-              ctx.dispatch(
-                binding.expr,
-                binding.source,
-                `${path}.events.${name}`,
-                {
-                  type: "input",
-                  value: parsed !== null && Number.isFinite(parsed) ? parsed : null,
-                },
-                locals,
-              );
-            },
-          }
-        : undefined;
-      const attrs: ViewAttrs = { type: "number", id, inputmode: "decimal" };
-      if (typeof props.min === "number" && Number.isFinite(props.min)) attrs.min = props.min;
-      if (typeof props.max === "number" && Number.isFinite(props.max)) attrs.max = props.max;
-      if (typeof props.step === "number" && Number.isFinite(props.step)) attrs.step = props.step;
-      const placeholder = asString(props.placeholder, "");
-      if (placeholder) attrs.placeholder = placeholder;
-      const suffix = asString(props.suffix, "");
-      const input = el(
-        "input",
-        ["iui-p-input"],
-        [],
-        attrs,
-        { value: valueText },
-        events,
-      );
-      const control: ViewNode[] = suffix
-        ? [el("div", ["iui-p-control"], [input, el("span", ["iui-p-suffix"], [txt(suffix)])])]
-        : [input];
-      return [fieldShell(id, label, control)];
-    }
-    case "TextInput": {
-      const label = asString(props.label, "Text");
-      const valueText = asString(props.value, "");
-      const id = sanitizeId(ctx.idPrefix, path);
-      const name = eventBinding(node, "onInput") ? "onInput" : "onChange";
-      const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
-        ? {
-            input: (event) => {
-              const binding = eventBinding(node, name);
-              const target = event.target as HTMLInputElement | null;
-              if (!binding || !target) return;
-              ctx.dispatch(
-                binding.expr,
-                binding.source,
-                `${path}.events.${name}`,
-                { type: "input", value: target.value },
-                locals,
-              );
-            },
-          }
-        : undefined;
-      const attrs: ViewAttrs = { type: "text", id };
-      const placeholder = asString(props.placeholder, "");
-      if (placeholder) attrs.placeholder = placeholder;
-      return [
-        fieldShell(id, label, [
-          el("input", ["iui-p-input"], [], attrs, { value: valueText }, events),
-        ]),
-      ];
-    }
-    case "Select": {
-      const label = asString(props.label, "Select");
-      if (!Array.isArray(props.options)) {
-        ctx.report({
-          code: "invalid-prop",
-          message: "Select options must be an array",
-          path: `${path}.props.options`,
-        });
-        return [failureView(node.fallback, locals, path, ctx)];
-      }
-      const id = sanitizeId(ctx.idPrefix, path);
-      const options = normalizeOptions(props.options);
-      if (options.length === 0) {
-        ctx.report({
-          code: "invalid-prop",
-          message: "Select needs at least one valid option",
-          path: `${path}.props.options`,
-        });
-        return [failureView(node.fallback, locals, path, ctx)];
-      }
-      const valueText =
-        props.value === null || props.value === undefined ? "" : toText(props.value);
-      const name = eventBinding(node, "onChange") ? "onChange" : "onInput";
-      const events: Record<string, ViewEventHandler> | undefined = eventBinding(node, name)
-        ? {
-            change: (event) => {
-              const binding = eventBinding(node, name);
-              const target = event.target as HTMLSelectElement | null;
-              if (!binding || !target) return;
-              ctx.dispatch(
-                binding.expr,
-                binding.source,
-                `${path}.events.${name}`,
-                { type: "change", value: target.value },
-                locals,
-              );
-            },
-          }
-        : undefined;
-      const select = el(
-        "select",
-        ["iui-p-input", "iui-p-select"],
-        options.map((option) =>
-          el("option", [], [txt(option.label)], { value: option.value }),
-        ),
-        { id },
-        { value: valueText },
-        events,
-      );
-      return [fieldShell(id, label, [select])];
-    }
+    case "Button":
+      return renderButton(node, props, locals, path, ctx);
+    case "Slider":
+      return renderSlider(node, props, locals, path, ctx);
+    case "NumberInput":
+      return renderNumberInput(node, props, locals, path, ctx);
+    case "TextInput":
+      return renderTextInput(node, props, locals, path, ctx);
+    case "Select":
+      return renderSelect(node, props, locals, path, ctx);
   }
 }
 
@@ -1065,7 +1067,14 @@ function renderExtensionNode(
     });
     return [
       withKey(
-        failureView(node.fallback, locals, path, ctx, "unavailable", ctx.messages.extensionUnavailable),
+        failureView(
+          node.fallback,
+          locals,
+          path,
+          ctx,
+          "unavailable",
+          ctx.messages.extensionUnavailable,
+        ),
         keyPrefix,
       ),
     ];
@@ -1079,7 +1088,14 @@ function renderExtensionNode(
     });
     return [
       withKey(
-        failureView(node.fallback, locals, path, ctx, "unavailable", ctx.messages.extensionUnavailable),
+        failureView(
+          node.fallback,
+          locals,
+          path,
+          ctx,
+          "unavailable",
+          ctx.messages.extensionUnavailable,
+        ),
         keyPrefix,
       ),
     ];
@@ -1180,12 +1196,7 @@ export function renderBlocks(
         case "text": {
           const evaluated = evaluateSegments(child.segments, locals, childPath, ctx);
           if (!evaluated.ok) {
-            out.push(
-              withKey(
-                failureView(undefined, locals, childPath, ctx),
-                childKey,
-              ),
-            );
+            out.push(withKey(failureView(undefined, locals, childPath, ctx), childKey));
             break;
           }
           const source = evaluated.text.trim();
@@ -1238,7 +1249,8 @@ export function countIRNodes(ir: SurfaceIR): number {
   const walk = (nodes: readonly { kind: string; children?: readonly unknown[] }[]): void => {
     for (const node of nodes) {
       count += 1;
-      if (Array.isArray(node.children)) walk(node.children as { kind: string; children?: readonly unknown[] }[]);
+      if (Array.isArray(node.children))
+        walk(node.children as { kind: string; children?: readonly unknown[] }[]);
     }
   };
   walk(ir.nodes);

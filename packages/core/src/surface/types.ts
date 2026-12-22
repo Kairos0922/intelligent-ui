@@ -1,7 +1,7 @@
-import type { SurfaceExpr } from "./expression";
-import type { PrimitiveTag } from "./tags";
+import type { SurfaceExpr } from "./expression.js";
+import type { PrimitiveTag } from "./tags.js";
 
-export type { SurfaceExpr } from "./expression";
+export type { SurfaceExpr } from "./expression.js";
 
 export const SURFACE_IR_VERSION = "0.1.0" as const;
 export const SURFACE_PROTOCOL = "IUI-2" as const;
@@ -27,12 +27,10 @@ export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue
 
 /** One value slot in the versioned IR. It is always JSON data. */
 export type IRValue =
-  | { kind: "static"; value: JsonValue }
-  | { kind: "expr"; expr: SurfaceExpr; source: string };
+  { kind: "static"; value: JsonValue } | { kind: "expr"; expr: SurfaceExpr; source: string };
 
 export type IRSegment =
-  | { kind: "text"; value: string }
-  | { kind: "expr"; expr: SurfaceExpr; source: string };
+  { kind: "text"; value: string } | { kind: "expr"; expr: SurfaceExpr; source: string };
 
 export interface IREventBinding {
   expr: SurfaceExpr;
@@ -137,8 +135,15 @@ export interface SurfaceEvent {
   value?: unknown;
 }
 
-/** Renderer-neutral handler map used by the DOM adapter. */
-export type ViewEventHandler = (event: Event) => void;
+/** A renderer's normalized interaction. Control values use their displayed text. */
+export interface ViewEvent {
+  type: string;
+  value?: string;
+  /** Cancel the renderer's native default when one exists. */
+  preventDefault(): void;
+}
+
+export type ViewEventHandler = (event: ViewEvent) => void;
 
 export interface ViewTextNode {
   kind: "text";
@@ -181,11 +186,7 @@ export interface ViewSandboxNode {
   signature: string;
 }
 
-export type ViewNode =
-  | ViewTextNode
-  | ViewElementNode
-  | ViewExtensionNode
-  | ViewSandboxNode;
+export type ViewNode = ViewTextNode | ViewElementNode | ViewExtensionNode | ViewSandboxNode;
 
 export interface SurfaceView {
   kind: "surface-view";
@@ -233,13 +234,7 @@ export interface JsonSchema {
 }
 
 export type JsonSchemaType =
-  | "object"
-  | "array"
-  | "string"
-  | "number"
-  | "integer"
-  | "boolean"
-  | "null";
+  "object" | "array" | "string" | "number" | "integer" | "boolean" | "null";
 
 export interface ActionCapability {
   name: string;

@@ -1,7 +1,7 @@
 {
   "name": "intelligent-ui",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -13,6 +13,15 @@
   ],
   "scripts": {
     "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh",
-    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh"
+    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh",
+    "check": "biome check .",
+    "format": "biome format --write .",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "npm run build -w @intelligent-ui/core && node scripts/test-browser.mjs",
+    "demo:terminal": "npm run build -w @intelligent-ui/core && node examples/terminal-agent.mjs",
+    "test:package": "npm run build && node scripts/test-package-types.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
   }
 }
