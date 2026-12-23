@@ -19,7 +19,11 @@ jobs:
       - run: npm run check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run eval
       - run: npm run test:package
       - run: npm run test:browser
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+      - run: npm run test:product-browser
         env:
           CHROME_BIN: /usr/bin/google-chrome

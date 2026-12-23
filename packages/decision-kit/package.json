@@ -1,0 +1,21 @@
+{
+  "name": "@intelligent-ui/decision-kit",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic plan comparison and budget simulation for IUI-2.",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

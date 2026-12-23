@@ -3,7 +3,10 @@
 ## Unreleased
 
 - Adds an opt-in DSH travel planner with deterministic replanning and a local DSH Web acceptance test.
+- Adds a private decision toolkit and an editable plan comparison playground.
+- Adds a private MCP Apps server and view prototype with a text fallback.
 - Adds explicit task-signal representation recommendations and a text rendering helper to core.
+- Adds synthetic evaluation tasks, external result summaries, and local browser verification for the prototypes.
 
 ## 0.3.0
 

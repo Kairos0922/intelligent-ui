@@ -10,17 +10,24 @@
   "workspaces": [
     "packages/core",
     "packages/dsh",
+    "packages/decision-kit",
+    "packages/mcp-apps",
     "examples/dsh-travel-planner"
   ],
   "scripts": {
-    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh && npm run build -w @intelligent-ui/dsh-travel-planner",
-    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh && npm run typecheck -w @intelligent-ui/dsh-travel-planner",
+    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh && npm run build -w @intelligent-ui/decision-kit && npm run build -w @intelligent-ui/mcp-apps && npm run build -w @intelligent-ui/dsh-travel-planner",
+    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh && npm run typecheck -w @intelligent-ui/decision-kit && npm run typecheck -w @intelligent-ui/mcp-apps && tsc -p examples/playground/tsconfig.json && npm run typecheck -w @intelligent-ui/dsh-travel-planner",
     "check": "biome check .",
     "format": "biome format --write .",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "npm run build -w @intelligent-ui/core && node scripts/test-browser.mjs",
     "demo:terminal": "npm run build -w @intelligent-ui/core && node examples/terminal-agent.mjs",
     "test:package": "npm run build && node scripts/test-package-types.mjs",
+    "demo:playground": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/decision-kit && vite examples/playground --host 127.0.0.1",
+    "build:playground": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/decision-kit && vite build examples/playground",
+    "eval": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/decision-kit && node scripts/evaluate.mjs",
+    "test:product-browser": "npm run build && node scripts/test-product-browser.mjs",
+    "eval:tasks": "node scripts/export-eval.mjs",
     "test:dsh-travel": "npm run build && node examples/dsh-travel-planner/scripts/test-dsh.mjs"
   },
   "devDependencies": {

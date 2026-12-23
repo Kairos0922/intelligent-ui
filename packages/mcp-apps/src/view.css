@@ -1,0 +1,33 @@
+body {
+  margin: 0;
+}
+#surface .iui-surface {
+  --iui-bg: var(--color-background-primary, #fffdf8);
+  --iui-text: var(--color-text-primary, #1c1a17);
+  --iui-muted: var(--color-text-secondary, #625b51);
+  --iui-border: var(--color-border-primary, #ddd5c7);
+  --iui-border-strong: var(--color-border-secondary, #c7bdab);
+  --iui-surface: var(--color-background-secondary, #fffdf8);
+  --iui-accent: var(--color-text-info, #1d4ed8);
+  --iui-focus: var(--color-ring-primary, #2563eb);
+  --iui-control-bg: var(--color-background-primary, #fffdf8);
+}
+#surface[data-host-theme="dark"] .iui-surface {
+  --iui-bg: var(--color-background-primary, #1c1a17);
+  --iui-text: var(--color-text-primary, #f6f1e7);
+  --iui-muted: var(--color-text-secondary, #c8c0b2);
+  --iui-border: var(--color-border-primary, #3b352d);
+  --iui-border-strong: var(--color-border-secondary, #554d40);
+  --iui-surface: var(--color-background-secondary, #26231e);
+  --iui-accent: var(--color-text-info, #9ab8ff);
+  --iui-control-bg: var(--color-background-primary, #1c1a17);
+}
+#status {
+  margin: 8px 12px;
+  font:
+    0.9rem / 1.4 system-ui,
+    sans-serif;
+}
+#status:empty {
+  display: none;
+}

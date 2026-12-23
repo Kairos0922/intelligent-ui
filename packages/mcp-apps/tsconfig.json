@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@intelligent-ui/core": ["../core/src/surface/index.ts"],
+      "@intelligent-ui/decision-kit": ["../decision-kit/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

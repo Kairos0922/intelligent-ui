@@ -2,7 +2,7 @@
 
 Intelligent UI is a compact format and runtime for interactive answers in agent applications. A model writes Markdown and composable IUI-2 tags. The host renders the answer, owns actions, and chooses which capabilities to expose.
 
-The project includes a TypeScript core, a DeepSeek Harness (DSH) binding, and a terminal renderer example. The core produces a serializable Surface IR and a renderer-facing view. DSH is the only packaged host binding today.
+The project includes a TypeScript core, a DeepSeek Harness (DSH) binding, a plan comparison toolkit, and an MCP Apps prototype. The core produces a serializable Surface IR and a renderer-facing view. The MCP Apps workspace is private and has been verified against a local test host.
 
 ## Get started
 
@@ -17,7 +17,15 @@ npm run test:package
 npm run demo:terminal
 ```
 
-`npm test` builds both packages and runs the deterministic tests. For a real-browser check, run `npm run test:browser` with Chrome or Chromium installed. Set `CHROME_BIN` to its executable if it is in a nonstandard location.
+`npm test` builds the workspaces and runs the deterministic tests. Run `npm run eval` for the synthetic evaluation. For browser checks, run `npm run test:browser` and `npm run test:product-browser` with Chrome or Chromium installed. Set `CHROME_BIN` to its executable if it is in a nonstandard location.
+
+## Try the decision playground
+
+```sh
+npm run demo:playground
+```
+
+Open the local URL printed by Vite. Change seats, usage, or budget to compare monthly costs. Edit the JSON case to try your own plans. The playground also shows a Markdown baseline. See the [decision toolkit guide](packages/decision-kit/README.md) and [evaluation guide](evals/README.md).
 
 ## How it fits together
 
@@ -25,11 +33,15 @@ npm run demo:terminal
 | --- | --- |
 | [`packages/core`](packages/core) | Parser, compiler, runtime, view model, default DOM renderer and theme |
 | [`packages/dsh`](packages/dsh) | DSH tool registration and tool-view integration |
-| [`examples/dsh-travel-planner`](examples/dsh-travel-planner) | Interactive DSH travel planning example |
+| [`packages/decision-kit`](packages/decision-kit) | Deterministic cost simulation and interactive plan comparison |
+| [`packages/mcp-apps`](packages/mcp-apps) | MCP Apps server and web view prototype |
+| [`examples/playground`](examples/playground) | Editable developer playground and Markdown baseline |
+| [`examples/dsh-travel-planner`](examples/dsh-travel-planner) | Flagship DSH travel planning and replanning example |
+| [`evals`](evals) | Synthetic tasks and tools for evaluating external model and user results |
 | [`examples/terminal-renderer.mjs`](examples/terminal-renderer.mjs) | Non-DOM renderer for terminal hosts |
 | [`specs/specification.md`](specs/specification.md) | Normative protocol and implementation contract |
 
-For a three-day itinerary with interactive replanning and local DSH Web verification, see the [DSH travel planner](examples/dsh-travel-planner/README.md).
+For a full agent workflow, see the [DSH travel planner](examples/dsh-travel-planner/README.md). It includes a deterministic itinerary engine and an optional local DSH Web acceptance test.
 
 ## Install the core in another project
 
@@ -65,7 +77,7 @@ For streamed output, call `push` for each chunk and `finish` when complete. For 
 3. Connect the host's rendering layer through `SurfaceRenderer`, or use `mountSurface` for web containers.
 4. Handle declared action intents in `host.onAction` and release the runtime when the answer is removed.
 
-See the [DSH binding guide](packages/dsh/README.md) for DSH setup. Other agent products require their own lifecycle and tool integration. The terminal example demonstrates the renderer contract and does not certify compatibility with a particular agent product.
+See the [DSH binding guide](packages/dsh/README.md) and [MCP Apps guide](packages/mcp-apps/README.md) for setup. The [host compatibility guide](docs/host-compatibility.md) describes tested coverage and the A2UI assessment. Other agent products require their own lifecycle and tool integration. The terminal example demonstrates the renderer contract and does not certify compatibility with a particular agent product.
 
 ## Versioning and contributions
 

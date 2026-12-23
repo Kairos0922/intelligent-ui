@@ -96,7 +96,7 @@ For streamed model output, call `push(chunk)` as chunks arrive and `finish()` at
 
 | Revision | Date | Change |
 | --- | --- | --- |
-| 1.2.0 | Unreleased | Document task-signal recommendations and text fallbacks. |
+| 1.2.0 | Unreleased | Document task-signal recommendations, text fallback and private decision and MCP Apps prototypes. |
 | 1.1.1 | Unreleased | Document the opt-in DSH travel example and its acceptance verification. |
 | 1.1.0 | Unreleased | Normalize renderer events, add a terminal renderer example and retained verification, and document project participation and build checks. |
 | 1.0.0 | 2026-12-20 | Initial normative specification; replaces the previous architecture draft and aligns requirements with the retained core implementation. |
@@ -1007,7 +1007,7 @@ The iframe content MUST NOT receive host cookies, host storage, host DOM access,
 
 ### 11.1 Package and build contract
 
-The repository contains the core implementation, this normative specification, one packaged host binding, and a terminal renderer example:
+The repository contains the core implementation, this normative specification, a packaged DSH binding, a terminal renderer example, and private decision toolkit and MCP Apps prototypes, and an opt-in DSH travel example:
 
 - core package `@intelligent-ui/core@0.3.0`, ESM (`"type": "module"`), Node >= 22;
 - core exports:
@@ -1021,7 +1021,8 @@ The repository contains the core implementation, this normative specification, o
 - core source location: `packages/core/src/surface`;
 - public entry `src/surface/index.ts` exports the APIs and types defined in this specification: version constants (`SURFACE_PROTOCOL`, `SURFACE_LAYER`, `SURFACE_IR_VERSION`), parser (`parseSurfaceSource`, `probeTagStart`, `SurfaceCompiler`, `compileSurface`) and limit constants, IR validator (`validateSurfaceIR`), expression parser/evaluator (`parseExpression`, `evaluateExpression`, `evaluateExpressionSource`, `findMatchingBrace`, `SurfaceExpressionError`, `SurfaceEvaluationError`), runtime/state (`SurfaceRuntime`, `SurfaceState`, state-name helpers), host helpers (`checkSurfaceAction`, `validateJsonSchema`, `validateHostCapabilities`, `allowedSandboxProfiles`, `resolveHostImageSource`, `resolveHostLinkPolicy`, `HostLinkPolicy`, capability lookup, `resolveMessages`), view builders (`buildSurfaceView`, `renderBlocks`, `countIRNodes`), Markdown/URL helpers (`renderMarkdown`, `renderInline`, `MarkdownRenderOptions`, `safeSurfaceUrl`, `safeResolvedImageUrl`), policy/prompt APIs, component/tag metadata, DOM adapter (`DomRenderer`, `mountSurface`, `buildSandboxDocument`, `SandboxDocumentOptions`), messages, and all supporting TypeScript types including `ImageCapability` and `LinkCapability`;
 - host binding package `@intelligent-ui/dsh@0.3.0` under `packages/dsh`, built into `packages/dsh/lib` with server entry `index.js` and client entry `client.js`; it bundles the core runtime, registers the `render_surface` tool with the IUI-2 prompt, mounts compiled Surface IR through `DomRenderer` in the keyed `tool.call.toolview`, and handles only the declared read-only `copy_text` and `open_link` actions (`open_link` accepts absolute HTTPS URLs and opens with `noopener,noreferrer`). The binding disables all L3 sandbox profiles (`DSH_SANDBOX_PROFILES = []`), allows only absolute HTTPS Markdown links through a host link capability and host click handler, permits only inline raster `data:image` URLs (no host image resolver), renders valid partial `source` while arguments stream without transient diagnostics, and keeps final presentation metadata with a source replay fallback. Its README is operational documentation and does not modify this core specification;
-- the opt-in DSH travel example registers `plan_trip` using the shared DSH surface view. Its simulated planning rules and acceptance procedure are documented in `examples/dsh-travel-planner/README.md`.
+- private workspaces `@intelligent-ui/decision-kit` and `@intelligent-ui/mcp-apps` provide a deterministic plan comparison example and an MCP Apps server and view. These prototypes do not change the IUI-2 protocol or IR schema.
+- the DSH travel example reuses the surface view for its `plan_trip` tool. Its simulated planning rules and acceptance procedure are documented in `examples/dsh-travel-planner/README.md`.
 - a host must explicitly import `@intelligent-ui/core/styles.css`; no framework adapter package or shared host framework is part of the retained tree.
 
 Build and packaging constraints:
@@ -1031,7 +1032,7 @@ Build and packaging constraints:
 - `specs/specification.md` MUST be the single normative document. Protocol, IR schema, and package versions MUST remain explicit in code and documentation.
 - Component metadata returned by `componentSpec` and `primitiveSpecs` MUST be recursively frozen and exposed through readonly types.
 - Public exports MUST match the documented API surface. Behavior changes MUST update this specification in the same change set.
-- The repository MUST NOT reintroduce legacy catalogs, compatibility layers, or generated build output without explicit approval. The DSH host binding is the only packaged host beyond core. The repository includes a terminal renderer example, deterministic tests, browser verification, CI, and project participation documents.
+- The repository MUST NOT reintroduce legacy catalogs, compatibility layers, or generated build output without explicit approval. DSH is the packaged host binding. The private MCP Apps prototype, terminal example, playground, evaluation tools, deterministic tests, browser verification, CI and project participation documents are also retained.
 
 ### 11.2 Engineering and change-control standards
 
@@ -1056,13 +1057,14 @@ Revision 1.2.0 retains the following verification paths.
 | Sections 6–7, normalized view events | `packages/core/src/surface/types.ts`, `view.ts`, `markdown.ts` | `npm test` exercises renderer-independent input, selection, clicks, state, actions, and link activation. |
 | Section 9, DOM event translation and lifecycle | `packages/core/src/surface/dom-renderer.ts` | `npm run test:browser` runs the retained Chrome/Chromium browser check for input, clicks, streaming, focus, links, and teardown. |
 | Sections 2 and 7, renderer integration | `examples/terminal-renderer.mjs` | `npm test` exercises the terminal renderer as a non-DOM target. |
+| Sections 6 and 11, task signals and text fallback | `policy.ts`, `text-renderer.ts` | `npm test` and `npm run eval` check explicit signals and text output. |
+| Section 11, private prototypes | `packages/decision-kit`, `packages/mcp-apps`, `examples/playground` | `npm test`, `npm run eval` and `npm run test:product-browser` check calculations, MCP tool integration and a local browser host. |
 | Section 11, DSH travel example | `examples/dsh-travel-planner` | `npm test` checks planning constraints and surface behavior. `npm run test:dsh-travel` exercises a local DSH Web profile with a fixture model. |
-| Sections 6 and 11, task signals and text fallback | `policy.ts`, `text-renderer.ts` | `npm test` checks explicit signals and text output. |
-| Section 11, build and types | Both packages | `npm run check`, `npm run typecheck`, and `npm test` verify formatting, types, and behavior. |
+| Section 11, build and types | Workspaces | `npm run check`, `npm run typecheck`, and `npm test` verify formatting, types, and behavior. |
 | Sections 3 and 11, metadata and packages | `components.ts`, package manifests, declaration postbuild | `npm test` checks immutable metadata and DSH tool registration. `npm run test:package` checks packed files and strict NodeNext and Bundler consumers. |
 
 The CI workflow runs these checks on Node.js 22 and 24. Browser verification requires a local Chrome or Chromium executable. The terminal example linearizes layout and uses fallbacks for extensions and sandbox nodes.
 
-The only packaged host integration is DSH. The travel example is verified in local DSH Web with a fixture model. The terminal example demonstrates a rendering target. Live model behavior, additional host products, formal accessibility conformance, and independent review remain outside the current verification evidence. Model token efficiency and user outcomes have not been benchmarked here.
+DSH is the packaged host integration. The travel example is verified in local DSH Web with a fixture model. The private MCP Apps prototype is tested with an in-memory client and a local browser bridge. The terminal example demonstrates a rendering target. Live model behavior, external MCP Apps host products, A2UI conformance, formal accessibility conformance and independent review remain outside the current verification evidence. Synthetic evaluation reports local compile and render timings. Model token efficiency and user outcomes require external measurements.
 
 Revision 1.0.2 recorded temporary deterministic and headless-browser checks and a DSH web-profile startup. Those historical checks are not part of the retained suite and do not establish current release conformance.

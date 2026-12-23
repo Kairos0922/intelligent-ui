@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intelligent UI decision playground</title>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Intelligent UI · Developer playground</p>
+      <h1>Compare plans</h1>
+      <p>Adjust the inputs and compare the interactive answer with its text fallback.</p>
+    </header>
+    <div class="layout">
+      <section aria-labelledby="interactive-title">
+        <h2 id="interactive-title">Interactive surface</h2>
+        <div id="surface"></div>
+        <p id="action-status" role="status"></p>
+      </section>
+      <section aria-labelledby="baseline-title">
+        <h2 id="baseline-title">Markdown fallback</h2>
+        <pre id="baseline"></pre>
+        <h2>Format recommendation</h2>
+        <p id="policy"></p>
+      </section>
+    </div>
+    <details>
+      <summary>Edit the example data</summary>
+      <label for="scenario">Decision case JSON</label>
+      <textarea id="scenario" rows="18" spellcheck="false"></textarea>
+      <button id="apply-case" type="button">Apply case</button>
+    </details>
+    <details>
+      <summary>Inspect or edit IUI-2 source</summary>
+      <label for="source">Surface source</label>
+      <textarea id="source" rows="16" spellcheck="false"></textarea>
+      <button id="run-source" type="button">Run source</button>
+    </details>
+    <p id="message" role="status"></p>
+  </main>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>
