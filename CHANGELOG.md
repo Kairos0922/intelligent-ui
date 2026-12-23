@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Adds an opt-in DSH travel planner with deterministic replanning and a local DSH Web acceptance test.
+- Adds explicit task-signal representation recommendations and a text rendering helper to core.
 
 ## 0.3.0
 

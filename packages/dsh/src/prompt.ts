@@ -2,7 +2,7 @@ import { buildSurfacePrompt } from "@intelligent-ui/core";
 import { DSH_ACTIONS, DSH_SANDBOX_PROFILES, DSH_TOOL_NAME } from "./manifest.js";
 
 const DSH_HOST_RULES = `Host rules for DeepSeek Harness:
-- Use ${DSH_TOOL_NAME} for an answer that needs a structured or interactive surface. Send the complete surface in one call; only retry when the tool reports diagnostics.
+- Prefer a normal Markdown answer for explanations and simple static comparisons. Use ${DSH_TOOL_NAME} when editable inputs, repeated exploration, or a custom layout materially helps the user. Send the complete surface in one call; only retry when the tool reports diagnostics.
 - Each call contains the complete surface source. Never send patches or deltas. The host may render valid partial source while the call is still streaming.
 - Local state updates stay inside the surface. Declared actions are proposals; the host decides whether to execute them.
 - Sandbox (L3) is not enabled in this host. Do not use <Sandbox>.

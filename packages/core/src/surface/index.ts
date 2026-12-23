@@ -55,6 +55,9 @@ export {
 } from "./markdown.js";
 export {
   chooseRepresentation,
+  recommendRepresentation,
+  type AnswerSignals,
+  type AnswerTask,
   REPRESENTATION_POLICY,
   type RepresentationChoice,
   type RepresentationInput,
@@ -176,3 +179,5 @@ export {
   type ViewBuildContext,
   type ViewEvalResult,
 } from "./view.js";
+
+export { surfaceViewToText } from "./text-renderer.js";

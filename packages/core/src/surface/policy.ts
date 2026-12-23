@@ -77,3 +77,45 @@ export function chooseRepresentation(input: RepresentationInput): Representation
     ...(unavailable ? { fallback: "markdown" as const } : {}),
   };
 }
+
+export type AnswerTask = "explain" | "compare" | "calculate" | "explore" | "collect";
+
+export interface AnswerSignals {
+  task: AnswerTask;
+  /** True when changing inputs or inspecting details improves the task. */
+  interactionUseful?: boolean;
+  /** Number of fields the user needs to supply together. */
+  inputFields?: number;
+  /** The host needs a layout beyond a simple Markdown table. */
+  customLayout?: boolean;
+  needsExtension?: string;
+  needsSandbox?: boolean;
+  sandboxProfile?: SandboxProfile;
+  host?: SurfaceHost;
+}
+
+/**
+ * Select a representation from explicit task signals supplied by the host.
+ * This is a deterministic baseline for evaluation, not a natural-language classifier.
+ */
+export function recommendRepresentation(signals: AnswerSignals): RepresentationChoice {
+  const collect = signals.task === "collect" && (signals.inputFields ?? 0) > 1;
+  const interactive = signals.interactionUseful === true || collect;
+  const choice = chooseRepresentation({
+    interactive,
+    structured: signals.customLayout === true,
+    needsExtension: signals.needsExtension,
+    needsSandbox: signals.needsSandbox,
+    sandboxProfile: signals.sandboxProfile,
+    host: signals.host,
+  });
+  if (choice.requires || choice.fallback) return choice;
+  return {
+    ...choice,
+    reason: interactive
+      ? "The task benefits from changing or collecting inputs in place."
+      : signals.customLayout
+        ? "The task needs a structured layout beyond a simple table."
+        : "A text answer or Markdown table can express the result.",
+  };
+}

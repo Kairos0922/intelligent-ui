@@ -83,7 +83,7 @@ For streamed model output, call `push(chunk)` as chunks arrive and `finish()` at
 | Field | Value |
 | --- | --- |
 | Document | Intelligent UI core specification |
-| Revision | 1.1.1 |
+| Revision | 1.2.0 |
 | Status | Normative specification |
 | Date | Unreleased |
 | Protocol identifier | `IUI-2` |
@@ -96,6 +96,7 @@ For streamed model output, call `push(chunk)` as chunks arrive and `finish()` at
 
 | Revision | Date | Change |
 | --- | --- | --- |
+| 1.2.0 | Unreleased | Document task-signal recommendations and text fallbacks. |
 | 1.1.1 | Unreleased | Document the opt-in DSH travel example and its acceptance verification. |
 | 1.1.0 | Unreleased | Normalize renderer events, add a terminal renderer example and retained verification, and document project participation and build checks. |
 | 1.0.0 | 2026-12-20 | Initial normative specification; replaces the previous architecture draft and aligns requirements with the retained core implementation. |
@@ -764,6 +765,10 @@ Unsupported JSON Schema keywords are outside this contract. An invalid schema/ar
 
 `chooseRepresentation(input)` prefers sandbox when `needsSandbox` is true and the requested profile (default `visual`) is allowed; otherwise it considers a declared `needsExtension`, then `core` when `interactive` or `structured`, then `markdown`. If the requested sandbox is unavailable, selection still proceeds to an available declared extension or the `core`/`markdown` fallback; if the requested extension is undeclared, it immediately returns the best available fallback (`core` for interactive/structured, otherwise `markdown`). The result carries a reason and, when applicable, `requires` and `fallback` fields.
 
+`recommendRepresentation(signals)` applies the layer policy to explicit host-provided task signals. It recommends core for useful interaction, custom layout, or collection of multiple fields. It retains capability requirements and fallbacks from `chooseRepresentation`. It does not classify natural-language requests.
+
+`surfaceViewToText(view)` produces a linear text fallback from a renderer-facing view, including table rows, control values and extension or sandbox fallbacks. Layout and interactive behavior may be lost.
+
 `buildSurfacePrompt(options)` produces a host-specific authoring prompt with:
 
 - base IUI-2 authoring rules and `REPRESENTATION_POLICY`, including inline-data-only default images and sandbox egress caution;
@@ -1044,7 +1049,7 @@ Build and packaging constraints:
 
 ### 11.3 Current verification status and known limitations
 
-Revision 1.1.1 retains the following verification paths.
+Revision 1.2.0 retains the following verification paths.
 
 | Contract | Source | Verification |
 | --- | --- | --- |
@@ -1052,11 +1057,12 @@ Revision 1.1.1 retains the following verification paths.
 | Section 9, DOM event translation and lifecycle | `packages/core/src/surface/dom-renderer.ts` | `npm run test:browser` runs the retained Chrome/Chromium browser check for input, clicks, streaming, focus, links, and teardown. |
 | Sections 2 and 7, renderer integration | `examples/terminal-renderer.mjs` | `npm test` exercises the terminal renderer as a non-DOM target. |
 | Section 11, DSH travel example | `examples/dsh-travel-planner` | `npm test` checks planning constraints and surface behavior. `npm run test:dsh-travel` exercises a local DSH Web profile with a fixture model. |
+| Sections 6 and 11, task signals and text fallback | `policy.ts`, `text-renderer.ts` | `npm test` checks explicit signals and text output. |
 | Section 11, build and types | Both packages | `npm run check`, `npm run typecheck`, and `npm test` verify formatting, types, and behavior. |
 | Sections 3 and 11, metadata and packages | `components.ts`, package manifests, declaration postbuild | `npm test` checks immutable metadata and DSH tool registration. `npm run test:package` checks packed files and strict NodeNext and Bundler consumers. |
 
 The CI workflow runs these checks on Node.js 22 and 24. Browser verification requires a local Chrome or Chromium executable. The terminal example linearizes layout and uses fallbacks for extensions and sandbox nodes.
 
-The only packaged host integration is DSH. The terminal example demonstrates a rendering target and does not establish compatibility with a particular agent product. A live model turn, full DSH session, additional host products, formal accessibility conformance, and independent review remain outside the current verification evidence. Performance and model token efficiency have not been benchmarked here.
+The only packaged host integration is DSH. The travel example is verified in local DSH Web with a fixture model. The terminal example demonstrates a rendering target. Live model behavior, additional host products, formal accessibility conformance, and independent review remain outside the current verification evidence. Model token efficiency and user outcomes have not been benchmarked here.
 
 Revision 1.0.2 recorded temporary deterministic and headless-browser checks and a DSH web-profile startup. Those historical checks are not part of the retained suite and do not establish current release conformance.
