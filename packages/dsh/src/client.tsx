@@ -90,10 +90,10 @@ const VIEW_CSS = `
 }
 `;
 
-function installStyles(): () => void {
-  document.getElementById(STYLE_ID)?.remove();
+function installStyles(styleId = STYLE_ID): () => void {
+  document.getElementById(styleId)?.remove();
   const style = document.createElement("style");
-  style.id = STYLE_ID;
+  style.id = styleId;
   style.textContent = coreCss + VIEW_CSS;
   document.head.append(style);
   return () => {
@@ -282,9 +282,14 @@ function SurfaceToolContent(props: ToolViewProps): React.ReactElement {
   );
 }
 
-export function apply(ctx: Context): void {
-  ctx.effect(() => installStyles(), "intelligent-ui: styles");
+/** Register the shared surface view for a host tool. */
+export function registerSurfaceToolView(ctx: Context, toolName: string, styleId = STYLE_ID): void {
+  ctx.effect(() => installStyles(styleId), `intelligent-ui: styles ${toolName}`);
   ctx.slots.inject("tool.call.toolview", () =>
-    ctx.slots.register({ name: "tool.call.toolview", key: DSH_TOOL_NAME }, SurfaceToolView),
+    ctx.slots.register({ name: "tool.call.toolview", key: toolName }, SurfaceToolView),
   );
+}
+
+export function apply(ctx: Context): void {
+  registerSurfaceToolView(ctx, DSH_TOOL_NAME);
 }

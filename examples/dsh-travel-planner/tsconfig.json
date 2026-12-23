@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client", "react"],
+    "paths": {
+      "@intelligent-ui/core": ["../../packages/core/src/surface/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

@@ -25,8 +25,11 @@ npm run demo:terminal
 | --- | --- |
 | [`packages/core`](packages/core) | Parser, compiler, runtime, view model, default DOM renderer and theme |
 | [`packages/dsh`](packages/dsh) | DSH tool registration and tool-view integration |
+| [`examples/dsh-travel-planner`](examples/dsh-travel-planner) | Interactive DSH travel planning example |
 | [`examples/terminal-renderer.mjs`](examples/terminal-renderer.mjs) | Non-DOM renderer for terminal hosts |
 | [`specs/specification.md`](specs/specification.md) | Normative protocol and implementation contract |
+
+For a three-day itinerary with interactive replanning and local DSH Web verification, see the [DSH travel planner](examples/dsh-travel-planner/README.md).
 
 ## Install the core in another project
 

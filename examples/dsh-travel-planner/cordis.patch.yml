@@ -1,0 +1,3 @@
+- insert:
+    - id: iui-travel-planner
+      name: '@intelligent-ui/dsh-travel-planner'

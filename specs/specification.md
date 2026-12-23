@@ -83,7 +83,7 @@ For streamed model output, call `push(chunk)` as chunks arrive and `finish()` at
 | Field | Value |
 | --- | --- |
 | Document | Intelligent UI core specification |
-| Revision | 1.1.0 |
+| Revision | 1.1.1 |
 | Status | Normative specification |
 | Date | Unreleased |
 | Protocol identifier | `IUI-2` |
@@ -96,6 +96,7 @@ For streamed model output, call `push(chunk)` as chunks arrive and `finish()` at
 
 | Revision | Date | Change |
 | --- | --- | --- |
+| 1.1.1 | Unreleased | Document the opt-in DSH travel example and its acceptance verification. |
 | 1.1.0 | Unreleased | Normalize renderer events, add a terminal renderer example and retained verification, and document project participation and build checks. |
 | 1.0.0 | 2026-12-20 | Initial normative specification; replaces the previous architecture draft and aligns requirements with the retained core implementation. |
 | 1.0.1 | 2026-12-21 | Documented the approved DSH host binding package and current verification evidence; core protocol and runtime are unchanged. |
@@ -1015,6 +1016,7 @@ The repository contains the core implementation, this normative specification, o
 - core source location: `packages/core/src/surface`;
 - public entry `src/surface/index.ts` exports the APIs and types defined in this specification: version constants (`SURFACE_PROTOCOL`, `SURFACE_LAYER`, `SURFACE_IR_VERSION`), parser (`parseSurfaceSource`, `probeTagStart`, `SurfaceCompiler`, `compileSurface`) and limit constants, IR validator (`validateSurfaceIR`), expression parser/evaluator (`parseExpression`, `evaluateExpression`, `evaluateExpressionSource`, `findMatchingBrace`, `SurfaceExpressionError`, `SurfaceEvaluationError`), runtime/state (`SurfaceRuntime`, `SurfaceState`, state-name helpers), host helpers (`checkSurfaceAction`, `validateJsonSchema`, `validateHostCapabilities`, `allowedSandboxProfiles`, `resolveHostImageSource`, `resolveHostLinkPolicy`, `HostLinkPolicy`, capability lookup, `resolveMessages`), view builders (`buildSurfaceView`, `renderBlocks`, `countIRNodes`), Markdown/URL helpers (`renderMarkdown`, `renderInline`, `MarkdownRenderOptions`, `safeSurfaceUrl`, `safeResolvedImageUrl`), policy/prompt APIs, component/tag metadata, DOM adapter (`DomRenderer`, `mountSurface`, `buildSandboxDocument`, `SandboxDocumentOptions`), messages, and all supporting TypeScript types including `ImageCapability` and `LinkCapability`;
 - host binding package `@intelligent-ui/dsh@0.3.0` under `packages/dsh`, built into `packages/dsh/lib` with server entry `index.js` and client entry `client.js`; it bundles the core runtime, registers the `render_surface` tool with the IUI-2 prompt, mounts compiled Surface IR through `DomRenderer` in the keyed `tool.call.toolview`, and handles only the declared read-only `copy_text` and `open_link` actions (`open_link` accepts absolute HTTPS URLs and opens with `noopener,noreferrer`). The binding disables all L3 sandbox profiles (`DSH_SANDBOX_PROFILES = []`), allows only absolute HTTPS Markdown links through a host link capability and host click handler, permits only inline raster `data:image` URLs (no host image resolver), renders valid partial `source` while arguments stream without transient diagnostics, and keeps final presentation metadata with a source replay fallback. Its README is operational documentation and does not modify this core specification;
+- the opt-in DSH travel example registers `plan_trip` using the shared DSH surface view. Its simulated planning rules and acceptance procedure are documented in `examples/dsh-travel-planner/README.md`.
 - a host must explicitly import `@intelligent-ui/core/styles.css`; no framework adapter package or shared host framework is part of the retained tree.
 
 Build and packaging constraints:
@@ -1042,13 +1044,14 @@ Build and packaging constraints:
 
 ### 11.3 Current verification status and known limitations
 
-Revision 1.1.0 retains the following verification paths.
+Revision 1.1.1 retains the following verification paths.
 
 | Contract | Source | Verification |
 | --- | --- | --- |
 | Sections 6–7, normalized view events | `packages/core/src/surface/types.ts`, `view.ts`, `markdown.ts` | `npm test` exercises renderer-independent input, selection, clicks, state, actions, and link activation. |
 | Section 9, DOM event translation and lifecycle | `packages/core/src/surface/dom-renderer.ts` | `npm run test:browser` runs the retained Chrome/Chromium browser check for input, clicks, streaming, focus, links, and teardown. |
 | Sections 2 and 7, renderer integration | `examples/terminal-renderer.mjs` | `npm test` exercises the terminal renderer as a non-DOM target. |
+| Section 11, DSH travel example | `examples/dsh-travel-planner` | `npm test` checks planning constraints and surface behavior. `npm run test:dsh-travel` exercises a local DSH Web profile with a fixture model. |
 | Section 11, build and types | Both packages | `npm run check`, `npm run typecheck`, and `npm test` verify formatting, types, and behavior. |
 | Sections 3 and 11, metadata and packages | `components.ts`, package manifests, declaration postbuild | `npm test` checks immutable metadata and DSH tool registration. `npm run test:package` checks packed files and strict NodeNext and Bundler consumers. |
 

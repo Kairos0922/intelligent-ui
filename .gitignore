@@ -13,3 +13,6 @@ packages/*/lib/
 # environment
 .env
 .env.*
+
+# example plugin build output
+examples/dsh-travel-planner/lib/

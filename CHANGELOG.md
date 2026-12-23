@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adds an opt-in DSH travel planner with deterministic replanning and a local DSH Web acceptance test.
+
 ## 0.3.0
 
 - Introduces the host-neutral `ViewEvent` contract for renderer input. Custom renderers must translate platform events into this contract.

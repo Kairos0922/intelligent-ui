@@ -9,17 +9,19 @@
   },
   "workspaces": [
     "packages/core",
-    "packages/dsh"
+    "packages/dsh",
+    "examples/dsh-travel-planner"
   ],
   "scripts": {
-    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh",
-    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh",
+    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh && npm run build -w @intelligent-ui/dsh-travel-planner",
+    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh && npm run typecheck -w @intelligent-ui/dsh-travel-planner",
     "check": "biome check .",
     "format": "biome format --write .",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "npm run build -w @intelligent-ui/core && node scripts/test-browser.mjs",
     "demo:terminal": "npm run build -w @intelligent-ui/core && node examples/terminal-agent.mjs",
-    "test:package": "npm run build && node scripts/test-package-types.mjs"
+    "test:package": "npm run build && node scripts/test-package-types.mjs",
+    "test:dsh-travel": "npm run build && node examples/dsh-travel-planner/scripts/test-dsh.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11"
