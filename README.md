@@ -37,11 +37,12 @@ Open the local URL printed by Vite. Change seats, usage, or budget to compare mo
 | [`packages/mcp-apps`](packages/mcp-apps) | MCP Apps server and web view prototype |
 | [`examples/playground`](examples/playground) | Editable developer playground and Markdown baseline |
 | [`examples/dsh-travel-planner`](examples/dsh-travel-planner) | Flagship DSH travel planning and replanning example |
+| [`examples/a2ui-travel-comparison`](examples/a2ui-travel-comparison) | A2UI travel comparison for DSH and a standalone Lit host |
 | [`evals`](evals) | Synthetic tasks and tools for evaluating external model and user results |
 | [`examples/terminal-renderer.mjs`](examples/terminal-renderer.mjs) | Non-DOM renderer for terminal hosts |
 | [`specs/specification.md`](specs/specification.md) | Normative protocol and implementation contract |
 
-For a full agent workflow, see the [DSH travel planner](examples/dsh-travel-planner/README.md). It includes a deterministic itinerary engine and an optional local DSH Web acceptance test.
+For a full agent workflow, see the [DSH travel planner](examples/dsh-travel-planner/README.md). It includes a deterministic itinerary engine and an optional local DSH Web acceptance test. The [architecture decision](docs/architecture-direction.md) and [A2UI comparison](examples/a2ui-travel-comparison/README.md) cover the interoperability experiment.
 
 ## Install the core in another project
 

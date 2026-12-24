@@ -12,14 +12,15 @@
     "packages/dsh",
     "packages/decision-kit",
     "packages/mcp-apps",
-    "examples/dsh-travel-planner"
+    "examples/dsh-travel-planner",
+    "examples/a2ui-travel-comparison"
   ],
   "scripts": {
-    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh && npm run build -w @intelligent-ui/decision-kit && npm run build -w @intelligent-ui/mcp-apps && npm run build -w @intelligent-ui/dsh-travel-planner",
-    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh && npm run typecheck -w @intelligent-ui/decision-kit && npm run typecheck -w @intelligent-ui/mcp-apps && tsc -p examples/playground/tsconfig.json && npm run typecheck -w @intelligent-ui/dsh-travel-planner",
+    "build": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/dsh && npm run build -w @intelligent-ui/decision-kit && npm run build -w @intelligent-ui/mcp-apps && npm run build -w @intelligent-ui/dsh-travel-planner && npm run build -w @intelligent-ui/a2ui-travel-comparison",
+    "typecheck": "npm run typecheck -w @intelligent-ui/core && npm run typecheck -w @intelligent-ui/dsh && npm run typecheck -w @intelligent-ui/decision-kit && npm run typecheck -w @intelligent-ui/mcp-apps && tsc -p examples/playground/tsconfig.json && npm run typecheck -w @intelligent-ui/dsh-travel-planner && npm run typecheck -w @intelligent-ui/a2ui-travel-comparison",
     "check": "biome check .",
     "format": "biome format --write .",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs examples/a2ui-travel-comparison/test/*.test.mjs",
     "test:browser": "npm run build -w @intelligent-ui/core && node scripts/test-browser.mjs",
     "demo:terminal": "npm run build -w @intelligent-ui/core && node examples/terminal-agent.mjs",
     "test:package": "npm run build && node scripts/test-package-types.mjs",
@@ -28,7 +29,11 @@
     "eval": "npm run build -w @intelligent-ui/core && npm run build -w @intelligent-ui/decision-kit && node scripts/evaluate.mjs",
     "test:product-browser": "npm run build && node scripts/test-product-browser.mjs",
     "eval:tasks": "node scripts/export-eval.mjs",
-    "test:dsh-travel": "npm run build && node examples/dsh-travel-planner/scripts/test-dsh.mjs"
+    "test:dsh-travel": "npm run build && node examples/dsh-travel-planner/scripts/test-dsh.mjs",
+    "test:a2ui-travel": "npm run build && node examples/a2ui-travel-comparison/scripts/test-hosts.mjs && node examples/a2ui-travel-comparison/scripts/test-mcp.mjs",
+    "demo:a2ui-travel": "npm run dev -w @intelligent-ui/a2ui-travel-comparison",
+    "bench:a2ui-travel": "npm run build && node examples/a2ui-travel-comparison/scripts/benchmark.mjs",
+    "test:a2ui-mcp": "npm run build && node examples/a2ui-travel-comparison/scripts/test-mcp.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11"

@@ -16,3 +16,4 @@ packages/*/lib/
 
 # example plugin build output
 examples/dsh-travel-planner/lib/
+examples/a2ui-travel-comparison/lib/
